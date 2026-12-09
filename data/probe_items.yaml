@@ -136,14 +136,15 @@ items:
     node: P03b
     kind: 應用
     format: 單選
-    statement: \lim_{x\to-\infty}\frac{\sqrt{x^2+1}}{x} 等於多少？
-    choices: {A: "1", B: "-1", C: "0", D: "\\infty"}
-    answer: B
-    check: {expr: "limit(sqrt(x**2 + 1)/x, x, -oo)", expect: "-1"}
+    statement: x < 0 時，把 \sqrt{x^2+1} 提出 x，可以寫成什麼？
+    choices: {A: "-x\\sqrt{1+\\frac{1}{x^2}}", B: "x\\sqrt{1+\\frac{1}{x^2}}", C: "x+1", D: "-x\\sqrt{1+\\frac{1}{x}}"}
+    answer: A
+    check: {expr: "(-x*sqrt(1 + 1/x**2) - sqrt(x**2 + 1)).subs(x, -Rational(7, 3))", expect: "0"}
     distractors:
-      A: {why: 提出 √(x²) 時當成 x，沒注意 x < 0 時是 −x, points_to: P01b}
-      C: {why: 以為分子分母同為無窮大，比值趨近 0, points_to: L11}
-    explain: x < 0 時 √(x² + 1) = |x|√(1 + 1/x²) = −x√(1 + 1/x²)，所以比值 → −1。
+      B: {why: 提出 √(x²) 時當成 x，沒注意 x < 0 時是 −x, points_to: P01b}
+      C: {why: 把根號拆成各項分別開根號, points_to: P03a}
+      D: {why: 從根號裡提出 x² 時，1 要除以 x² 而不是 x}
+    explain: √(x² + 1) = √(x²)·√(1 + 1/x²) = |x|√(1 + 1/x²)；x < 0 時 |x| = −x，所以等於 −x√(1 + 1/x²)。
 
   # ───────────── P03c 有理化 ─────────────
 
@@ -253,26 +254,29 @@ items:
     node: P06a
     kind: 應用
     format: 單選
-    statement: 要用 \lim_{u\to0}\frac{\sin u}{u}=1 求 \lim_{x\to0}\frac{\sin 3x}{3x}，應該令 u 等於什麼？
-    choices: {A: "3x", B: "x", C: "\\sin x", D: "\\frac{1}{3x}"}
+    statement: 把 h(x) = \frac{1}{2x-3} 寫成 f(g(x))，其中內層 g(x) = 2x - 3。外層 f(u) 是什麼？
+    choices: {A: "\\frac{1}{u}", B: "\\frac{1}{2u-3}", C: "2u-3", D: "\\frac{1}{2u}"}
     answer: A
+    check: {expr: "(1/x).subs(x, 2*x - 3)", expect: "1/(2*x - 3)"}
     distractors:
-      B: {why: 沒看出 sin 裡面和分母必須是同一個式子}
-      D: {why: 代換後 u → ∞，不符合特殊極限 u → 0 的前提}
-    explain: 令 u = 3x，x → 0 時 u → 0，式子就變成 sin u / u。
+      B: {why: 內層已經是 2x − 3，外層又寫一次，代回去會變成 1/(2(2x − 3) − 3)}
+      C: {why: 把內層當成外層，內外層搞反}
+      D: {why: 只把 x 換成 u，沒有把 2x − 3 整個看成一個整體}
+    explain: 把 2x − 3 整個看成 u，h 就是 1/u；所以 f(u) = 1/u，f(g(x)) = 1/(2x − 3)。
 
   - id: PRB-P06a-3
     node: P06a
     kind: 應用
     format: 單選
-    statement: 求 \lim_{x\to\infty}\frac{\sin(1/x)}{1/x} 時令 u = 1/x。當 x → ∞ 時，u 趨近多少？
-    choices: {A: "0", B: "\\infty", C: "1", D: "-\\infty"}
+    statement: 令 u = x^2 + 1，\sqrt{x^2+1} + \frac{1}{x^2+1} 可以寫成什麼？
+    choices: {A: "\\sqrt{u} + \\frac{1}{u}", B: "\\sqrt{u} + \\frac{1}{x^2+1}", C: "u + \\frac{1}{u}", D: "\\sqrt{u^2+1} + \\frac{1}{u^2+1}"}
     answer: A
-    check: {expr: "limit(1/x, x, oo)", expect: "0"}
+    check: {expr: "(sqrt(x) + 1/x).subs(x, x**2 + 1)", expect: "sqrt(x**2 + 1) + 1/(x**2 + 1)"}
     distractors:
-      B: {why: 代換後沒有一起更新極限的趨近點}
-      C: {why: 和特殊極限的值 1 混淆}
-    explain: 代換時趨近點也要跟著換：x → ∞ 時 u = 1/x → 0，所以原極限 = lim_{u→0} sin u / u = 1。
+      B: {why: 只換了一處，同一個內層出現幾次就要換幾次}
+      C: {why: 把根號也吃進 u 裡，u 只代表 x² + 1}
+      D: {why: 換成 u 之後又把 u 當成 x 套一次}
+    explain: 每個 x² + 1 都換成 u：√(x² + 1) → √u，1/(x² + 1) → 1/u。
 
   # ───────────── P08c 三角函數的值域 ─────────────
 
@@ -1117,18 +1121,18 @@ items:
     node: P08a
     kind: 應用
     format: 單選
-    statement: 計算機設定成「角度模式」時，sin(0.01)/0.01 約為 0.01745，而不是接近 1。原因是什麼？
+    statement: 計算機設定成「角度模式」時輸入 sin(π/6)，得到約 0.00914 而不是 0.5。原因是什麼？
     choices:
-      A: "特殊極限 sin θ / θ → 1 只在 θ 用弧度時成立"
+      A: "計算機把 π/6 當成 π/6 度（約 0.52°），要切到弧度模式"
       B: "計算機算錯"
-      C: "0.01 還不夠小"
-      D: "sin θ / θ 本來就不會趨近 1"
+      C: "π 輸入得不夠精確"
+      D: "sin(π/6) 本來就約 0.00914"
     answer: A
-    check: {expr: "Abs(sin(pi/18000)/Rational(1,100) - pi/180) < Rational(1, 10**6)", expect: "True"}
+    check: {expr: "Abs(sin(pi/6 * pi/180) - Rational(914, 100000)) < Rational(1, 10**5)", expect: "True"}
     distractors:
-      C: {why: 不管 θ 多小，角度模式都會差一個 π/180 倍}
-      D: {why: 不知道 sin θ / θ → 1 這個特殊極限, points_to: L07}
-    explain: 角度模式下其實算的是 sin(0.01°) = sin(0.01 · π/180)，所以結果約 π/180 ≈ 0.01745。
+      C: {why: π 的誤差很小，不會差到 50 倍以上}
+      D: {why: 特殊角的值記錯：sin(π/6) = 1/2}
+    explain: 角度模式下算的是 sin(π/6 度) = sin(π/6 · π/180) ≈ sin(0.00914) ≈ 0.00914；π/6 弧度是 30°，sin 30° = 1/2。
   
   # ───────────── P08b 三角恆等式 ─────────────
   - id: PRB-P08b-1
