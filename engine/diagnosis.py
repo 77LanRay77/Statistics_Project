@@ -11,7 +11,10 @@ Classify phase — one question is reserved to ask the root gap's 概念 item:
 The diagnosis is the root gap: a gap none of whose probed children is a gap, and that is
 not itself explained by another gap among its prerequisites.
 """
+import random
 from dataclasses import dataclass, field
+
+from .choices import shuffle_choices
 
 MAX_QUESTIONS = 8
 
@@ -67,10 +70,12 @@ def foundation_first(bank, nodes):
 
 
 class DiagnosisSession:
-    def __init__(self, bank, start, max_questions=MAX_QUESTIONS, first=None, known=()):
+    def __init__(self, bank, start, max_questions=MAX_QUESTIONS, first=None, known=(), seed=None):
         """known: nodes the student already mastered in this visit; they and their
-        prerequisites are not probed again."""
+        prerequisites are not probed again. Options are shuffled (most data items have the
+        right answer at A); the open question is kept, so a Streamlit rerun shows the same order."""
         self.bank = bank
+        self.rng = random.Random(seed)
         self.max_questions = max_questions
         order = ([first] if first else []) + [n for n in foundation_first(bank, start) if n != first]
         self.stack = list(reversed(order))   # top of stack = next node to probe
@@ -95,9 +100,10 @@ class DiagnosisSession:
         if remaining > 1:  # keep one question for classifying the root gap
             item = self._next_search_item()
             if item is not None:
-                self.current = item
-                return item
-        self.current = self._classification_item()
+                self.current = shuffle_choices(item, self.rng)
+                return self.current
+        item = self._classification_item()
+        self.current = item and shuffle_choices(item, self.rng)
         return self.current
 
     def _next_search_item(self):

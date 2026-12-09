@@ -19,6 +19,7 @@ After MAX_ROUNDS rounds without A the node is marked needs_practice and the stud
 import random
 from dataclasses import dataclass, field
 
+from .choices import shuffle_choices  # noqa: F401  (re-exported for older callers)
 from .learning_map import learning_order
 from .practice_gen import TIER_NAMES, generate
 
@@ -126,7 +127,7 @@ class LearningSession:
         if p.stage == "recheck":
             item = self._unused_probe(node, ("應用", "概念"))
             if item is not None:
-                return item
+                return shuffle_choices(item, self.rng)
             p.stage = "tier1"       # nothing left to re-check with: teach it
         if p.stage == "why":
             return self._why_question(node)
@@ -223,17 +224,3 @@ def tier_label(stage):
     return {"tier1": f"第一層：{TIER_NAMES[1]}", "tier2": f"第二層：{TIER_NAMES[2]}",
             "tier3": f"第三層：{TIER_NAMES[3]}", "why": "為什麼這樣做"}.get(stage, "")
 
-
-def shuffle_choices(item, rng):
-    """A copy of a single-choice item with its options in random order (answer and distractors
-    relabelled), so the right answer is not always in the same place."""
-    keys = list(item["choices"])
-    order = keys[:]
-    rng.shuffle(order)
-    relabel = dict(zip(order, keys))  # old key -> new key
-    out = dict(item)
-    out["choices"] = {relabel[k]: item["choices"][k] for k in order}
-    out["choices"] = dict(sorted(out["choices"].items()))
-    out["answer"] = relabel[item["answer"]]
-    out["distractors"] = {relabel[k]: v for k, v in (item.get("distractors") or {}).items()}
-    return out

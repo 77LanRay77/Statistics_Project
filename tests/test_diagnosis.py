@@ -11,7 +11,7 @@ def bank():
 
 
 def diagnose(bank, target_id, gaps, step=None, wrong=None):
-    session = session_for(bank, bank.targets[target_id], step, wrong)
+    session = session_for(bank, bank.targets[target_id], step, wrong, seed=0)
     return run(bank, session, SimulatedStudent(bank, gaps))
 
 
@@ -80,3 +80,18 @@ def test_every_node_has_one_concept_and_two_application_probes(bank):
     count = Counter((item["node"], item["kind"]) for item in bank.probes.values())
     for node in bank.nodes:
         assert count[(node, "概念")] >= 1 and count[(node, "應用")] >= 2, node
+
+
+def test_options_are_shuffled_and_stay_put_until_answered(bank):
+    # most probe items have the right answer at A in the data file
+    target = bank.targets["NYCU-103-2.6-S1"]
+    answers = []
+    for seed in range(12):
+        session = session_for(bank, target, step_index=2, seed=seed)
+        item = session.next_question()
+        assert session.next_question() is item           # a rerun shows the same order
+        data = bank.probes[item["id"]]
+        assert item["choices"][item["answer"]] == data["choices"][data["answer"]]
+        assert item["original"][item["answer"]] == data["answer"]
+        answers.append(item["answer"])
+    assert len(set(answers)) > 1

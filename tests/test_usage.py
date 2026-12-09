@@ -133,6 +133,17 @@ def test_stage_only_moves_forward(bank, usage_db):
     assert rows(usage_db, "SELECT stage_reached FROM sessions") == [("learn",)]
 
 
+def test_log_keeps_the_data_file_letter_of_a_shuffled_option(bank, usage_db):
+    target = next(t for t in bank.targets.values() if t["steps"][0]["skills"])
+    log = UsageLog(usage_db)
+    log.start(bank, target, required=required_nodes(bank, target))
+    check = session_for(bank, target, step_index=0, seed=3)
+    item = check.next_question()
+    log.answer("check", item, item["answer"])       # the letter on screen
+    data_answer = bank.probes[item["id"]]["answer"]
+    assert rows(usage_db, "SELECT choice, correct FROM answers") == [(data_answer, 1)]
+
+
 def test_database_errors_never_reach_the_app(bank, tmp_path):
     target = next(iter(bank.targets.values()))
     log = UsageLog(tmp_path)        # a directory, not a database file
@@ -193,6 +204,7 @@ def test_simulated_dataset_finds_planted_weaknesses(bank, tmp_path):
     comp = us.group_comparison(data, bank)
     found = set(zip(comp[comp.higher].group, comp[comp.higher].node))
     planted = {("示範大學 甲系", "P08b"), ("示範大學 甲系", "L07"), ("示範大學 乙系", "P03c"), ("示範大學 丙系", "P02b")}
+    # no false alarm on any seed tried; two or more found on 5 of seeds 1–7 (seed 7, the default: 3)
     assert found <= planted and len(found) >= 2
 
 

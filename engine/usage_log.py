@@ -55,7 +55,7 @@ CREATE TABLE IF NOT EXISTS answers (
     item_id     TEXT NOT NULL,
     node        TEXT NOT NULL,
     kind        TEXT NOT NULL,
-    choice      TEXT NOT NULL,
+    choice      TEXT NOT NULL,   -- letter in the data file (options are shown shuffled)
     correct     INTEGER NOT NULL,
     answered_at TEXT NOT NULL,
     PRIMARY KEY (session_id, seq)
@@ -183,7 +183,8 @@ class UsageLog:
         seq = self.seq
         self._run(lambda con: con.execute(
             "INSERT INTO answers VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-            (self.session_id, seq, phase, item["id"], item["node"], item["kind"], choice,
+            (self.session_id, seq, phase, item["id"], item["node"], item["kind"],
+             item.get("original", {}).get(choice, choice),   # the letter in the data file
              int(choice == item["answer"]), self.clock())))
 
     def diagnosis(self, session):

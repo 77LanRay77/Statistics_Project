@@ -1796,7 +1796,8 @@ def D06_reciprocal(r):
 
 def _signed(c, term):
     """' + 3x^{-2}' / ' - 3x^{-2}' for building rewritten forms by hand."""
-    return f" + {c}{term}" if c > 0 else f" - {-c}{term}"
+    coef = "" if abs(c) == 1 else abs(c)
+    return f" + {coef}{term}" if c > 0 else f" - {coef}{term}"
 
 
 def R01_rewrite(r):
@@ -1808,15 +1809,18 @@ def R01_rewrite(r):
              [W(root / 2 + sp.diff(frac, x), f"√x 的導數寫成 √x/2"),
               W(sp.diff(root, x) + b / (n * x ** (n - 1)), f"沒有先把 1/x^{n} 改寫成 x^(−{n})，直接對分母微分"),
               W(right + c, f"常數 {c} 的導數沒有變成 0"),
-              W(sp.diff(root, x) - n * b / x ** (n - 1), "負次方減 1 時往錯的方向算（−2 − 1 算成 −1）", "P03a")],
+              W(sp.diff(root, x) - n * b / x ** (n - 1), f"負次方減 1 時往錯的方向算（−{n} − 1 算成 −{n - 1}）", "P03a")],
              f"先改寫成 y = {a}x^{{1/2}}{_signed(b, f'x^{{-{n}}}')} + {c}，再逐項用冪次法則；常數的導數是 0。",
              check(f"diff({f}, x)", right))
 
 
 def R01_value(r):
-    a, m, b, c, x0 = ri(r, 1, 4), ri(r, 3, 5), ri(r, -6, 6), ri(r, 1, 9), r.choice([1, -1, 2])
+    # not x0 = 1: there "forgot to subtract 1" gives the right answer
+    a, m, b, c, x0 = ri(r, 1, 4), ri(r, 3, 5), ri(r, -6, 6), ri(r, 1, 9), r.choice([-1, 2, -2])
     f = a * x ** m + b * x + c
     right = sp.Integer(a * m * x0 ** (m - 1) + b)
+    if len({right, a * m * x0 ** m + b, right + c, f.subs(x, x0)}) < 4:
+        raise Retry
     return Q(f"f(x) = {L(f)}，求 f'({x0})", right,
              [W(sp.Integer(a * m * x0 ** m + b), "次方拿下來之後沒有減 1"),
               W(right + c, f"常數 {c} 的導數沒有變成 0"),
@@ -1857,12 +1861,14 @@ def R02_sum(r):
 
 
 def R02_value(r):
-    a, b, x0 = ri(r, 1, 5), r.choice([2, 3, 5, 10]), r.choice([0, 1, 2])
+    a, b, x0 = ri(r, 1, 5), r.choice([2, 3, 5, 10]), r.choice([1, 2])   # x0 = 0 makes x·bˣ⁻¹ zero
     f = a * b ** x
     right = a * b ** x0 * sp.log(b)
+    if a * b ** x0 == a * x0 * b ** (x0 - 1):   # b = 2, x0 = 2: two wrong options coincide
+        raise Retry
     return Q(f"f(x) = {L(f)}，求 f'({x0})", right,
              [W(sp.Integer(a * b ** x0), f"漏掉 ln {b}"),
-              W(sp.Integer(a * x0 * b ** (x0 - 1)) if x0 else sp.Integer(0), f"把 {b}ˣ 當成冪次，寫成 x·{b}ˣ⁻¹"),
+              W(sp.Integer(a * x0 * b ** (x0 - 1)), f"把 {b}ˣ 當成冪次，寫成 x·{b}ˣ⁻¹"),
               W(a * b ** x0 / sp.log(b), f"ln {b} 放到分母")],
              f"f'(x) = {L(a * b ** x * sp.log(b))}，代入 x = {x0}。",
              check(f"diff({f}, x).subs(x, {x0})", right))
@@ -1898,15 +1904,17 @@ def R03_quotient(r):
 def R03_product(r):
     a, b, c, d, x0 = ri(r, 1, 3), ri(r, -4, 4), ri(r, 1, 4), ri(r, -5, 5), ri(r, -2, 2)
     u, v = a * x ** 2 + b, c * x + d
-    f = sp.Mul(u, v, evaluate=False)
     du, dv, u0, v0 = 2 * a * x0, c, u.subs(x, x0), v.subs(x, x0)
     right = sp.Integer(du * v0 + u0 * dv)
-    return Q(f"f(x) = {L(f)}，求 f'({x0})", right,
+    if len({right, du * dv, du * v0, u0 * dv}) < 4:   # u or v is 0 at x0: a wrong option is right
+        raise Retry
+    # the factors are written by hand: SymPy would reorder them and the explanation's u, v with them
+    return Q(f"f(x) = \\left({L(u)}\\right)\\left({L(v)}\\right)，求 f'({x0})", right,
              [W(sp.Integer(du * dv), "乘積的導數寫成導數的乘積"),
               W(sp.Integer(du * v0), "只算了 f'g，漏掉 fg'"),
               W(sp.Integer(u0 * dv), "只算了 fg'，漏掉 f'g")],
-             f"令 f = {L(u)}、g = {L(v)}：f'({x0}) = {du}、g({x0}) = {v0}、f({x0}) = {u0}、g'({x0}) = {dv}，"
-             f"(fg)′ = f′g + fg′ = ({du})({v0}) + ({u0})({dv}) = {right}。",
+             f"令 u = {L(u)}、v = {L(v)}：u'({x0}) = {du}、v({x0}) = {v0}、u({x0}) = {u0}、v'({x0}) = {dv}，"
+             f"(uv)′ = u′v + uv′ = ({du})({v0}) + ({u0})({dv}) = {right}。",
              check(f"diff(({u})*({v}), x).subs(x, {x0})", right))
 
 

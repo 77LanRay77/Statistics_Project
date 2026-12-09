@@ -39,7 +39,9 @@ CLASSES = {  # code -> (relative size, planted weak nodes)
     "示範大學 丁系": (None, []),   # fixed 3 students
     "": (0.5, []),
 }
-WEAK_GAP = 0.45
+# 0.45 was too weak to find reliably: over seeds 1–8 only one found two planted weaknesses.
+# With 0.6, seeds 1–7 all find at least one (five find two or more), and none flags a wrong node.
+WEAK_GAP = 0.6
 SLIP, GUESS, LEARN = 0.05, 0.25, 0.7
 
 
@@ -70,7 +72,7 @@ def run_session(bank, rng, student, target, group, path, clock, token):
     if rng.random() < 0.08:            # looked at the map and left
         return
     log.stage("check")
-    check = session_for(bank, target, max_questions=CHECK_QUESTIONS)
+    check = session_for(bank, target, max_questions=CHECK_QUESTIONS, seed=rng.random())
     while (item := check.next_question()) is not None:
         choice = student.choose(item)
         log.answer("check", item, choice)

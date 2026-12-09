@@ -27,8 +27,8 @@ for target in bank.targets.values():
             candidates |= bank.ancestors(s)
         for gap in sorted(candidates):
             for kind in ("C", "B"):
-                session = session_for(bank, target, step_index,
-                                      **({"max_questions": budget} if budget else {}))
+                session = session_for(bank, target, step_index, seed=f"{target['id']}-{step_index}-{gap}",
+                                      **({"max_questions": budget} if budget else {}))  # fixed option order
                 result = run(bank, session, SimulatedStudent(bank, {gap: kind}))
                 questions.append(len(result.records))
                 depth = "direct" if gap in step["skills"] else "prereq"

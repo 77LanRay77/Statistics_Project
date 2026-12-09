@@ -1992,7 +1992,7 @@ items:
     answer: A
     check: {expr: "diff(2*exp(x) + x**2, x).subs(x, log(3))", expect: "6 + 2*log(3)"}
     distractors:
-      B: {why: "e^(ln 3) 沒有化簡成 3", points_to: P07b}
+      B: {why: "把 e^(ln 3) 當成 ln 3", points_to: P07b}
       C: {why: 沒有求導，算成函數值 f(ln 3)}
       D: {why: x² 的導數寫成 x, points_to: R01}
     explain: f′(x) = 2eˣ + 2x；e^{ln 3} = 3，所以 f′(ln 3) = 6 + 2 ln 3。
