@@ -2040,3 +2040,191 @@ items:
       C: {why: 除法律的分母忘了平方}
       D: {why: 分子、分母各自微分再相除}
     explain: 分子 1 · (x + 1) − x · 1 = 1，分母 (x + 1)²，所以 f′(x) = 1/(x + 1)²。
+
+  # ───────────── R05 連鎖律（多項式與冪次）─────────────
+  # 只用多項式與冪次（先備 R01、P06a）；指數合成歸 R05b，三角合成歸 R04。
+  - id: PRB-R05-1
+    node: R05
+    kind: 概念
+    format: 單選
+    statement: 連鎖律 [f(g(x))]′ 等於什麼？
+    choices: {A: "f'(g(x)) \\cdot g'(x)", B: "f'(g(x))", C: "f'(g'(x))", D: "f'(x) \\cdot g'(x)"}
+    answer: A
+    distractors:
+      B: {why: 外層求導後漏乘內層的導數}
+      C: {why: 內層也換成導數再代入外層}
+      D: {why: 外層求導後沒有把內層代回去, points_to: P06a}
+    explain: 外層求導（裡面的 g(x) 保持不動），再乘上內層的導數 g′(x)。
+  - id: PRB-R05-2
+    node: R05
+    kind: 應用
+    format: 單選
+    statement: f(x) = (3x^{2} + 1)^{4}，f′(x) 等於什麼？
+    choices: {A: "24x(3x^{2}+1)^{3}", B: "4(3x^{2}+1)^{3}", C: "4(6x)^{3}", D: "24x(3x^{2}+1)^{4}"}
+    answer: A
+    check: {expr: "diff((3*x**2 + 1)**4, x)", expect: "24*x*(3*x**2 + 1)**3"}
+    distractors:
+      B: {why: 外層求導後漏乘內層的導數 6x}
+      C: {why: 內層也換成導數再代入外層}
+      D: {why: 外層的次方拿下來之後沒有減 1, points_to: R01}
+    explain: 外層 u⁴ 求導得 4u³（u = 3x² + 1 不動），再乘內層導數 6x：4(3x² + 1)³ · 6x = 24x(3x² + 1)³。
+  - id: PRB-R05-3
+    node: R05
+    kind: 應用
+    format: 單選
+    statement: f(x) = \left((2x - 3)^{2} + 1\right)^{3}，求 f'(2)
+    choices: {A: "48", B: "24", C: "12", D: "96"}
+    answer: A
+    check: {expr: "diff(((2*x - 3)**2 + 1)**3, x).subs(x, 2)", expect: "48"}
+    distractors:
+      B: {why: 多層合成只乘到第二層，漏乘最內層 2x − 3 的導數 2}
+      C: {why: 只對最外層求導，漏乘內層的導數}
+      D: {why: 外層的次方拿下來之後沒有減 1, points_to: R01}
+    explain: 三層由外往內：3(…)² · 2(2x − 3) · 2。x = 2 時 2x − 3 = 1、中間層 = 1 + 1 = 2，f′(2) = 3 · 4 · 2 · 1 · 2 = 48。
+
+  # ───────────── R05b 連鎖律（指數函數）─────────────
+  # 錯誤選項：漏乘 g′ 是不會連鎖律（R05），漏掉 ln a 或當成冪次是不會 aˣ 的導數（R02）。
+  - id: PRB-R05b-1
+    node: R05b
+    kind: 概念
+    format: 單選
+    statement: "[e^{g(x)}]′ 等於什麼？"
+    choices: {A: "e^{g(x)} \\cdot g'(x)", B: "e^{g(x)}", C: "g(x) \\cdot e^{g(x)-1}", D: "e^{g'(x)}"}
+    answer: A
+    distractors:
+      B: {why: 以為 e 的任何次方求導都是自己，漏乘 g′(x)}
+      C: {why: "把 e^{g} 當成冪次", points_to: R02}
+      D: {why: 內層也換成導數再代入外層, points_to: R05}
+    explain: 外層 e^{u} 的導數是 e^{u}（u = g(x) 不動），再乘內層的導數 g′(x)。
+  - id: PRB-R05b-2
+    node: R05b
+    kind: 應用
+    format: 單選
+    statement: f(x) = 3^{x^{2}+1}，f′(x) 等於什麼？
+    choices:
+      A: "2x \\cdot 3^{x^{2}+1} \\ln 3"
+      B: "2x \\cdot 3^{x^{2}+1}"
+      C: "(x^{2}+1) \\cdot 3^{x^{2}}"
+      D: "3^{x^{2}+1} \\ln 3"
+    answer: A
+    check: {expr: "diff(3**(x**2 + 1), x)", expect: "2*x*3**(x**2 + 1)*log(3)"}
+    distractors:
+      B: {why: (aᵘ)′ 漏掉 ln 3, points_to: R02}
+      C: {why: "把 3^{x²+1} 當成冪次", points_to: R02}
+      D: {why: 外層求導後漏乘內層的導數 2x, points_to: R05}
+    explain: 外層 3ᵘ 的導數是 3ᵘ ln 3，再乘內層 x² + 1 的導數 2x。
+  - id: PRB-R05b-3
+    node: R05b
+    kind: 應用
+    format: 單選
+    statement: f(x) = e^{x^{2} - 2x}，求 f'(2)
+    choices: {A: "2", B: "1", C: "0", D: "e^{2}"}
+    answer: A
+    check: {expr: "diff(exp(x**2 - 2*x), x).subs(x, 2)", expect: "2"}
+    distractors:
+      B: {why: 以為 e 的任何次方求導都是自己，漏乘內層的導數}
+      C: {why: "把 e^{x²−2x} 當成冪次，寫成 (x² − 2x)e^{x²−2x−1}", points_to: R02}
+      D: {why: 內層也換成導數再代入外層, points_to: R05}
+    explain: f′(x) = (2x − 2)e^{x² − 2x}；x = 2 時次方是 0、e⁰ = 1，f′(2) = 2 · 1 = 2。
+
+  # ───────────── R04 三角函數的導數 ─────────────
+  # 應用題要用到先備：PRB-R04-2 用連鎖律與倍角公式，PRB-R04-3 用乘法律與連鎖律。
+  - id: PRB-R04-1
+    node: R04
+    kind: 概念
+    format: 單選
+    statement: 下列哪一個導數公式正確？
+    choices:
+      A: "(\\sec x)' = \\sec x \\tan x"
+      B: "(\\cos x)' = \\sin x"
+      C: "(\\tan x)' = \\sec x \\tan x"
+      D: "(\\csc x)' = \\csc x \\cot x"
+    answer: A
+    distractors:
+      B: {why: (cos x)′ 漏掉負號}
+      C: {why: 把 (tan x)′ 和 (sec x)′ 搞混，(tan x)′ = sec²x}
+      D: {why: (csc x)′ 漏掉負號，應為 −csc x cot x}
+    explain: 開頭是 co 的三個（cos、cot、csc）導數都帶負號；(sec x)′ = sec x tan x、(tan x)′ = sec²x。
+  - id: PRB-R04-2
+    node: R04
+    kind: 應用
+    format: 單選
+    statement: f(x) = \sin^{2} x，f′(x) 化簡後等於什麼？
+    choices: {A: "\\sin 2x", B: "2\\sin x", C: "\\cos^{2} x", D: "\\cos 2x"}
+    answer: A
+    check: {expr: "diff(sin(x)**2, x)", expect: "sin(2*x)"}
+    distractors:
+      B: {why: 外層 u² 求導後漏乘內層 sin x 的導數, points_to: R05}
+      C: {why: 外層和內層都直接換成導數}
+      D: {why: 倍角公式記錯，2 sin x cos x 寫成 cos 2x, points_to: P08b}
+    explain: sin²x = (sin x)²，外層求導得 2 sin x，再乘內層導數 cos x：2 sin x cos x = sin 2x。
+  - id: PRB-R04-3
+    node: R04
+    kind: 應用
+    format: 單選
+    statement: f(x) = x\cos(x^{2})，f′(x) 等於什麼？
+    choices:
+      A: "\\cos(x^{2}) - 2x^{2}\\sin(x^{2})"
+      B: "\\cos(x^{2}) + 2x^{2}\\sin(x^{2})"
+      C: "\\cos(x^{2}) - x\\sin(2x)"
+      D: "\\cos(x^{2}) - x\\sin(x^{2})"
+    answer: A
+    check: {expr: "diff(x*cos(x**2), x)", expect: "cos(x**2) - 2*x**2*sin(x**2)"}
+    distractors:
+      B: {why: (cos u)′ 漏掉負號}
+      C: {why: cos(u) 的導數寫成 −sin(u′)}
+      D: {why: 外層求導後漏乘內層 x² 的導數 2x, points_to: R05}
+    explain: 乘法律：(x)′ cos(x²) + x · [cos(x²)]′；[cos(x²)]′ = −sin(x²) · 2x，所以 f′(x) = cos(x²) − 2x² sin(x²)。
+
+  # ───────────── R07 對數函數的導數與對數微分法 ─────────────
+  # 不放 xˣ：取對數後要用乘法律，乘法律不是 R07 的先備（R05、P07b）。
+  - id: PRB-R07-1
+    node: R07
+    kind: 概念
+    format: 單選
+    statement: x ≠ 0 時，(\ln|x|)′ 等於什麼？
+    choices:
+      A: "\\frac{1}{x}"
+      B: "\\frac{1}{|x|}"
+      C: "x > 0 \\text{ 時是 } \\frac{1}{x}，x < 0 \\text{ 時是 } -\\frac{1}{x}"
+      D: "x > 0 \\text{ 時是 } \\frac{1}{x}，x < 0 \\text{ 時不能微分}"
+    answer: A
+    distractors:
+      B: {why: 以為絕對值要跟著留到導數裡}
+      C: {why: 以為 (ln|x|)′ = 1/x 只在 x > 0 成立，x < 0 時漏乘內層 −x 的導數 −1}
+      D: {why: 以為 ln|x| 和 ln x 一樣只在 x > 0 有定義}
+    explain: x < 0 時 ln|x| = ln(−x)，導數是 (−1)/(−x) = 1/x；所以 x 正負都是 1/x。
+  - id: PRB-R07-2
+    node: R07
+    kind: 應用
+    format: 單選
+    statement: f(x) = \log_{3}(x^{2} + 1)，f′(x) 等於什麼？
+    choices:
+      A: "\\frac{2x}{(x^{2}+1)\\ln 3}"
+      B: "\\frac{2x}{x^{2}+1}"
+      C: "\\frac{1}{(x^{2}+1)\\ln 3}"
+      D: "\\frac{2x\\ln 3}{x^{2}+1}"
+    answer: A
+    check: {expr: "diff(log(x**2 + 1, 3), x)", expect: "2*x/((x**2 + 1)*log(3))"}
+    distractors:
+      B: {why: (log_a u)′ 漏掉 ln a}
+      C: {why: 外層求導後漏乘內層的導數 2x, points_to: R05}
+      D: {why: ln 3 放到分子}
+    explain: (log₃ u)′ = 1/(u ln 3)，再乘內層 x² + 1 的導數 2x。
+  - id: PRB-R07-3
+    node: R07
+    kind: 應用
+    format: 單選
+    statement: f(x) = (x^{2}+1)^{3}(x-1)^{4}，用對數微分法時 \frac{d}{dx}\ln f(x) 等於什麼？
+    choices:
+      A: "\\frac{6x}{x^{2}+1} + \\frac{4}{x-1}"
+      B: "\\frac{3}{x^{2}+1} + \\frac{4}{x-1}"
+      C: "\\frac{6x}{x^{2}+1} \\cdot \\frac{4}{x-1}"
+      D: "\\frac{2x}{x^{2}+1} + \\frac{1}{x-1}"
+    answer: A
+    check: {expr: "diff(log((x**2 + 1)**3*(x - 1)**4), x)", expect: "6*x/(x**2 + 1) + 4/(x - 1)"}
+    distractors:
+      B: {why: ln(x² + 1) 求導時漏乘內層的導數 2x, points_to: R05}
+      C: {why: 把 ln(AB) 當成 ln A · ln B, points_to: P07a}
+      D: {why: 忘了 ln(Aⁿ) = n ln A，次方沒有拿到前面, points_to: P07a}
+    explain: ln f = 3 ln(x² + 1) + 4 ln(x − 1)，逐項求導：3 · 2x/(x² + 1) + 4/(x − 1)。

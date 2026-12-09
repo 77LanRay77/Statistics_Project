@@ -1933,6 +1933,188 @@ def R03_linear(r):
              check(f"diff({num / den}, x)", right))
 
 
+def R05_root(r):
+    a, m, c = ri(r, 1, 3), r.choice([2, 3]), ri(r, 1, 9)
+    g = a * x ** m + c
+    dg = sp.diff(g, x)
+    right = dg / (2 * sp.sqrt(g))
+    return Q(f"求 y = {L(sp.sqrt(g))} 的導數", right,
+             [W(1 / (2 * sp.sqrt(g)), f"外層求導後漏乘內層的導數 {L(dg)}"),
+              W(1 / (2 * sp.sqrt(dg)), "內層也換成導數再代入外層"),
+              W(dg * sp.sqrt(g) / 2, "外層 u^(1/2) 的次方拿下來之後沒有減 1", "R01"),
+              W(dg / sp.sqrt(g), "外層的 ½ 漏掉了", "R01")],
+             f"內層 u = {L(g)}，外層 √u 求導得 1/(2√u)，再乘內層的導數 {L(dg)}。",
+             check(f"diff(sqrt({g}), x)", right))
+
+
+def R05_power(r):
+    a, b, n = ri(r, 1, 4), ri(r, -5, 5), ri(r, 3, 6)
+    g = a * x ** 2 + b
+    dg = 2 * a * x
+    right = n * g ** (n - 1) * dg
+    return Q(f"求 y = {L(g ** n)} 的導數", right,
+             [W(n * g ** (n - 1), f"外層求導後漏乘內層的導數 {L(dg)}"),
+              W(n * dg ** (n - 1), "內層也換成導數再代入外層"),
+              W(n * g ** n * dg, "外層的次方拿下來之後沒有減 1", "R01")],
+             f"外層 u^{n} 求導得 {n}u^{n - 1}（u = {L(g)} 不動），再乘內層的導數 {L(dg)}。",
+             check(f"diff(({g})**{n}, x)", right))
+
+
+def R05_nested(r):
+    # f = ((a x + b)² + c)ⁿ at x0: three layers, the innermost derivative a ≠ 1
+    a, b, c, n, x0 = ri(r, 2, 3), ri(r, -4, 4), ri(r, 1, 3), r.choice([2, 3]), ri(r, -2, 2)
+    u = a * x0 + b
+    if not 0 < abs(u) <= 2:         # u = 0 makes every option 0; |u| > 2 makes six-digit answers
+        raise Retry
+    mid = u ** 2 + c
+    right = sp.Integer(n * mid ** (n - 1) * 2 * u * a)
+    wrongs = [n * mid ** (n - 1) * 2 * u, n * mid ** (n - 1), n * mid ** n * 2 * u * a]
+    if len({right, *wrongs}) < 4:
+        raise Retry
+    f = ((a * x + b) ** 2 + c) ** n
+    inner = L(a * x + b)
+    return Q(f"f(x) = \\left(\\left({inner}\\right)^{{2}} + {c}\\right)^{{{n}}}，求 f'({x0})", right,
+             [W(sp.Integer(wrongs[0]), f"多層合成只乘到第二層，漏乘最內層 {inner} 的導數 {a}"),
+              W(sp.Integer(wrongs[1]), "只對最外層求導，漏乘內層的導數"),
+              W(sp.Integer(wrongs[2]), "最外層的次方拿下來之後沒有減 1", "R01")],
+             f"由外往內：{n}(…){'' if n == 2 else f'^{{{n - 1}}}'} · 2({inner}) · {a}。x = {x0} 時 {inner} = {u}、"
+             f"中間層 = ({u})² + {c} = {mid}，f'({x0}) = {n} · {mid ** (n - 1)} · 2 · ({u}) · {a} = {right}。",
+             check(f"diff({f}, x).subs(x, {x0})", right))
+
+
+def R05b_base(r):
+    b, p = r.choice([2, 3, 5, 10]), ri(r, -5, 5)
+    g = x ** 2 + p * x
+    dg = sp.diff(g, x)
+    E = sp.Pow(b, g, evaluate=False)
+    right = dg * b ** g * sp.log(b)
+    return Q(f"求 y = {b}^{{{L(g)}}} 的導數", right,
+             [W(dg * b ** g, f"(aᵘ)′ 漏掉 ln {b}", "R02"),
+              W(b ** g * sp.log(b), f"外層求導後漏乘內層的導數 {L(dg)}", "R05"),
+              W(g * b ** (g - 1), f"把 {b}^{{u}} 當成冪次，寫成 u·{b}^(u−1)", "R02"),
+              W(dg * b ** g / sp.log(b), f"ln {b} 放到分母", "R02")],
+             f"內層 u = {L(g)}，外層 {b}ᵘ 求導得 {b}ᵘ ln {b}，再乘內層的導數 {L(dg)}。",
+             check(f"diff({E}, x)", right))
+
+
+def R05b_exp(r):
+    k, a, m = ri(r, 1, 4), ri(r, -4, 4, exclude=(0, 1)), r.choice([2, 3])
+    g = a * x ** m
+    dg = sp.diff(g, x)
+    right = k * dg * sp.exp(g)
+    return Q(f"求 y = {L(k * sp.exp(g))} 的導數", right,
+             [W(k * sp.exp(g), "以為 e 的任何次方求導都是自己，漏乘內層的導數"),
+              W(k * g * sp.exp(g - 1), "把 e^u 當成冪次，寫成 u·e^(u−1)", "R02"),
+              W(k * sp.exp(dg), "內層也換成導數再代入外層", "R05")],
+             f"(e^u)′ = e^u（u = {L(g)} 不動），再乘內層的導數 {L(dg)}。",
+             check(f"diff({k * sp.exp(g)}, x)", right))
+
+
+def R05b_value(r):
+    # f = k e^{x² − c x} at a root of the exponent, so e^0 = 1 and the answer is an integer
+    k, c = ri(r, 1, 3), ri(r, -4, 4, exclude=(0, 1, -1))
+    x0 = r.choice([0, c])
+    g = x ** 2 - c * x
+    slope = 2 * x0 - c
+    right = sp.Integer(k * slope)
+    return Q(f"f(x) = {L(k * sp.exp(g))}，求 f'({x0})", right,
+             [W(sp.Integer(k), "以為 e 的任何次方求導都是自己，漏乘內層的導數"),
+              W(sp.Integer(0), "把 e^u 當成冪次，寫成 u·e^(u−1)", "R02"),
+              W(k * sp.exp(slope), "內層也換成導數再代入外層", "R05")],
+             f"f'(x) = {L(k * (2 * x - c) * sp.exp(g))}；x = {x0} 時次方是 0、e⁰ = 1，f'({x0}) = {right}。",
+             check(f"diff({k * sp.exp(g)}, x).subs(x, {x0})", right))
+
+
+def R04_product(r):
+    m, a, trig = ri(r, 1, 3), ri(r, 2, 4), r.choice([sp.sin, sp.cos])
+    p, s = x ** m, trig(a * x)
+    dp = sp.diff(p, x)
+    ds = sp.diff(s, x)                       # a·cos(ax) or −a·sin(ax)
+    outer = ds / a                           # cos(ax) or −sin(ax)
+    right = dp * s + p * ds
+    wrongs = [W(dp * s - p * ds, "(cos u)′ 漏掉負號" if trig is sp.cos else "(sin u)′ 寫成 −cos u"),
+              W(dp * s + p * outer, f"外層求導後漏乘內層 {a}x 的導數 {a}", "R05"),
+              W(dp * ds, "乘積的導數寫成導數的乘積", "R03"),
+              W(dp * s + p * outer.subs(x, 1),
+                "cos(u) 的導數寫成 −sin(u′)" if trig is sp.cos else "sin(u) 的導數寫成 cos(u′)")]
+    return Q(f"求 y = {L(p * s)} 的導數", right, wrongs,
+             f"乘法律：({L(p)})′ 乘 {L(s)}，加上 {L(p)} 乘 {L(s)} 的導數；連鎖律：{L(s)} 的導數是 {L(ds)}。",
+             check(f"diff({p * s}, x)", right))
+
+
+def R04_power(r):
+    n, trig = ri(r, 2, 4), r.choice([sp.sin, sp.cos, sp.tan])
+    u = trig(x)
+    du = sp.sec(x) ** 2 if trig is sp.tan else sp.diff(u, x)
+    right = n * u ** (n - 1) * du
+    wrong_sign = {sp.sin: (-n * u ** (n - 1) * sp.cos(x), "(sin x)′ 寫成 −cos x"),
+                  sp.cos: (n * u ** (n - 1) * sp.sin(x), "(cos x)′ 漏掉負號"),
+                  sp.tan: (n * u ** (n - 1) * sp.sec(x) * sp.tan(x), "把 (tan x)′ 和 (sec x)′ 搞混，寫成 sec x tan x")}[trig]
+    name = L(u)
+    return Q(f"求 y = {L(u ** n)} 的導數", right,
+             [W(n * u ** (n - 1), f"外層 u^{n} 求導後漏乘內層 {name} 的導數", "R05"),
+              W(du ** n, "外層和內層都直接換成導數"),
+              W(*wrong_sign)],
+             f"{L(u ** n)} = ({name})^{n}，外層求導得 {L(n * u ** (n - 1))}，再乘內層的導數 {L(du)}。",
+             check(f"diff({u ** n}, x)", right))
+
+
+def R04_value(r):
+    k, a, trig = ri(r, 1, 3), ri(r, 2, 4), r.choice([sp.sin, sp.cos])
+    # avoid π/4 (sin = cos makes options coincide) and angles where the derivative is 0
+    angle = r.choice([sp.pi / 3, sp.pi / 6, sp.pi] if trig is sp.sin else [sp.pi / 3, sp.pi / 6, sp.pi / 2])
+    x0 = angle / a
+    f = k * trig(a * x)
+    right = sp.diff(f, x).subs(x, x0)
+    outer = right / a                                 # derivative without the inner factor
+    return Q(f"f(x) = {L(f)}，求 f'\\left({L(x0)}\\right)", right,
+             [W(outer, f"外層求導後漏乘內層 {a}x 的導數 {a}", "R05"),
+              W(-right, "(cos u)′ 漏掉負號" if trig is sp.cos else "(sin u)′ 寫成 −cos u"),
+              W(f.subs(x, x0), f"沒有求導，算成函數值 f({L(x0)})")],
+             f"f'(x) = {L(sp.diff(f, x))}；x = {L(x0)} 時 {a}x = {L(angle)}。",
+             check(f"diff({f}, x).subs(x, {x0})", right))
+
+
+def R07_ln(r):
+    a, m, b = ri(r, 1, 3), r.choice([2, 3]), ri(r, 1, 6)
+    g = a * x ** m + b * x
+    dg = sp.diff(g, x)
+    right = dg / g
+    return Q(f"x > 0 時，求 y = {L(sp.log(g))} 的導數", right,
+             [W(1 / g, f"外層求導後漏乘內層的導數 {L(dg)}", "R05"),
+              W(1 / dg, "內層也換成導數再代入外層", "R05"),
+              W(dg, "(ln u)′ 寫成 u′，漏了除以 u"),
+              W(g / dg, "內層的導數和內層上下顛倒")],
+             f"(ln u)′ = u′/u：內層 u = {L(g)}，u′ = {L(dg)}。",
+             check(f"diff(log({g}), x)", right))
+
+
+def R07_log_base(r):
+    b, c = r.choice([2, 3, 5, 10]), ri(r, 1, 9)
+    g = x ** 2 + c
+    right = 2 * x / (g * sp.log(b))
+    return Q(f"求 y = \\log_{{{b}}}\\left({L(g)}\\right) 的導數", right,
+             [W(2 * x / g, f"(log_a u)′ 漏掉 ln {b}"),
+              W(2 * x * sp.log(b) / g, f"ln {b} 放到分子"),
+              W(1 / (g * sp.log(b)), "外層求導後漏乘內層的導數 2x", "R05")],
+             f"(log_{b} u)′ = u′/(u ln {b})：內層 u = {L(g)}，u′ = 2x。",
+             check(f"diff(log({g}, {b}), x)", right))
+
+
+def R07_logdiff(r):
+    a, b, m, n = ri(r, 1, 5), ri(r, -4, 4), ri(r, 2, 4), ri(r, 2, 4)
+    A, B = x ** 2 + a, x + b
+    f = A ** m * B ** n
+    right = m * 2 * x / A + n / B
+    return Q(f"y = \\left({L(A)}\\right)^{{{m}}}\\left({L(B)}\\right)^{{{n}}}，用對數微分法時 "
+             f"\\frac{{d}}{{dx}}\\ln y 等於什麼？", right,
+             [W(m / A + n / B, f"ln({L(A)}) 求導時漏乘內層的導數 2x", "R05"),
+              W(f"{L(m * 2 * x / A)} \\cdot {L(n / B)}", "把 ln(AB) 當成 ln A · ln B", "P07a"),
+              W(2 * x / A + 1 / B, "忘了 ln(Aⁿ) = n ln A，次方沒有拿到前面", "P07a")],
+             f"ln y = {m} ln({L(A)}) + {n} ln({L(B)})，逐項求導：{m} · 2x/({L(A)}) + {n}/({L(B)})。",
+             check(f"diff(log({f}), x)", right))
+
+
 # Tier 1 uses the first form (the lesson example's form), tier 2 the second, tier 3 any of them.
 FORMS = {
     "P01a": [P01a_add, P01a_sub, P01a_complex],
@@ -1983,4 +2165,8 @@ FORMS = {
     "R01": [R01_rewrite, R01_value, R01_root],
     "R02": [R02_sum, R02_value, R02_compare],
     "R03": [R03_quotient, R03_product, R03_linear],
+    "R05": [R05_root, R05_power, R05_nested],
+    "R05b": [R05b_base, R05b_exp, R05b_value],
+    "R04": [R04_product, R04_power, R04_value],
+    "R07": [R07_ln, R07_log_base, R07_logdiff],
 }

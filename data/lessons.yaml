@@ -789,3 +789,76 @@ lessons:
       把 f·g 想成長方形的面積，長是 f、寬是 g。長和寬都在變時，面積增加的部分是
       「長的變化 × 原來的寬」加上「原來的長 × 寬的變化」，所以是 f′g + fg′，不是 f′g′。
       除法律可以念成「下乘上微，減上乘下微，除以下的平方」；先寫「下乘上微」，順序就不會反。
+
+  - node: R05
+    concept: |
+      **連鎖律**：[f(g(x))]′ = f′(g(x)) · g′(x)。先找出內層 u = g(x) 和外層 f(u)。
+      **外層求導時，裡面的 g(x) 原封不動**，求完再乘上內層的導數 g′(x)。
+      用萊布尼茲記號寫是 dy/dx = dy/du · du/dx。多層合成就由外往內，每一層的導數都要乘到。
+    example:
+      question: 求 y = √(x³ + 1) 的導數
+      steps:
+        - 內層 u = x³ + 1，外層 √u = u^{1/2}
+        - 外層求導：½u^{−1/2}，u 保持 x³ + 1 不動，得到 ½(x³ + 1)^{−1/2}
+        - 乘內層的導數 3x²
+      answer: y′ = 3x²/(2√(x³ + 1))
+      check: {expr: "diff(sqrt(x**3 + 1), x)", expect: "3*x**2/(2*sqrt(x**3 + 1))"}
+    alt: |
+      想像兩個咬合的齒輪：x 轉一圈，u 轉 g′(x) 圈；u 轉一圈，y 轉 f′(u) 圈。所以 x 轉一圈，y 轉 f′(u) · g′(x) 圈。
+      常見的兩種錯：只寫 f′(g(x)) 是忘了第二個齒輪；寫成 f′(g′(x)) 是把內層也換成導數，兩個齒輪的速度被混在一起。
+      做完可以用展開驗算：(x² + 1)² = x⁴ + 2x² + 1，導數 4x³ + 4x；連鎖律 2(x² + 1) · 2x 也是 4x³ + 4x。
+
+  - node: R05b
+    concept: |
+      **(e^{g(x)})′ = e^{g(x)} · g′(x)**：外層 eᵘ 求導還是 eᵘ，再乘內層的導數。
+      **(a^{g(x)})′ = a^{g(x)} · ln a · g′(x)**：外層 aᵘ 求導是 aᵘ ln a，同樣要乘內層的導數。
+      變數在次方，**不能**用冪次法則寫成 g · a^{g−1}。
+    example:
+      question: 求 y = 2^{x² − 3x} 的導數
+      steps:
+        - 內層 u = x² − 3x，外層 2ᵘ
+        - 外層求導：2ᵘ ln 2，u 保持 x² − 3x 不動
+        - 乘內層的導數 2x − 3
+      answer: y′ = (2x − 3) · 2^{x² − 3x} ln 2
+      check: {expr: "diff(2**(x**2 - 3*x), x)", expect: "(2*x - 3)*2**(x**2 - 3*x)*log(2)"}
+    alt: |
+      e^{g(x)} 的答案一定還有 e^{g(x)} 這一塊，只是前面多乘了 g′(x)；aᵘ 再多一個 ln a。
+      所以 a^{g(x)} 的導數有三樣東西：原函數 a^{g(x)}、ln a、g′(x)，少一樣就錯。
+      漏了 g′ 是連鎖律的問題；漏了 ln a 或寫成 g · a^{g−1}，是 aˣ 的導數還沒弄清楚。
+
+  - node: R04
+    concept: |
+      **六個三角函數的導數**：(sin x)′ = cos x、(cos x)′ = −sin x、(tan x)′ = sec²x、
+      (cot x)′ = −csc²x、(sec x)′ = sec x tan x、(csc x)′ = −csc x cot x。**開頭是 co 的三個都帶負號。**
+      和連鎖律合用：(sin u)′ = cos u · u′，括號裡的 u 不動，再乘 u′，不是 cos(u′)。
+    example:
+      question: 求 y = x sin 2x 的導數
+      steps:
+        - 乘法律：(x)′ · sin 2x + x · (sin 2x)′
+        - 連鎖律：(sin 2x)′ = cos 2x · 2
+        - 合併：sin 2x + 2x cos 2x
+      answer: y′ = sin 2x + 2x cos 2x
+      check: {expr: "diff(x*sin(2*x), x)", expect: "sin(2*x) + 2*x*cos(2*x)"}
+    alt: |
+      看圖記正負號：0 到 π/2 之間 sin x 往上走（斜率為正），cos x 正好是正的；cos x 往下走（斜率為負），所以 (cos x)′ = −sin x。
+      tan x 可以用除法律推：(sin x / cos x)′ = (cos²x + sin²x)/cos²x = 1/cos²x = sec²x。
+      sin²x 是 (sin x)²，外層是平方，內層是 sin x，所以導數是 2 sin x cos x，不是 cos²x。
+
+  - node: R07
+    concept: |
+      **(ln x)′ = 1/x**；x ≠ 0 時 **(ln|x|)′ = 1/x**，x 是負數也成立。
+      **(log_a x)′ = 1/(x ln a)**：換底 log_a x = ln x / ln a，ln a 是常數。
+      和連鎖律合用：(ln g(x))′ = g′(x)/g(x)。**對數微分法**：式子是一堆乘除或次方時，先取 ln，用對數律拆成加減，再逐項求導。
+    example:
+      question: 求 y = ln(x³ + 2x) 的導數
+      steps:
+        - 內層 u = x³ + 2x，外層 ln u
+        - 外層求導：1/u，u 保持 x³ + 2x 不動
+        - 乘內層的導數 3x² + 2
+      answer: y′ = (3x² + 2)/(x³ + 2x)
+      check: {expr: "diff(log(x**3 + 2*x), x)", expect: "(3*x**2 + 2)/(x**3 + 2*x)"}
+    alt: |
+      (ln g)′ 可以記成「內層的導數除以內層」：分母是原來 ln 裡面的東西，分子是它的導數。
+      x < 0 時 ln|x| = ln(−x)，連鎖律得 (−1)/(−x) = 1/x，所以絕對值不用留到導數裡。
+      對數微分法的好處是乘法變加法、次方變係數：ln[(x² + 1)³(x − 1)⁴] = 3 ln(x² + 1) + 4 ln(x − 1)，再逐項求導，最後乘回 y 就是 y′。
+      xˣ 這種底數和次方都有 x 的式子，也要先取 ln：ln y = x ln x，再兩邊求導（右邊要用乘法律）。

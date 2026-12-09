@@ -462,7 +462,6 @@ nodes:
       - (cos x)′ 漏掉負號
       - (sec x)′、(csc x)′ 記錯
       - sin(u) 的導數寫成 cos(u′)
-    draft: true
 
   - id: R05
     name: 連鎖律（多項式與冪次）
@@ -473,7 +472,6 @@ nodes:
       - 外層求導後漏乘內層的導數
       - 內層也換成導數再代入外層
       - 多層合成只乘到第二層
-    draft: true
 
   - id: R05b
     name: 連鎖律（指數函數）
@@ -484,7 +482,6 @@ nodes:
       - (e^{g})′ 寫成 e^{g}，漏乘 g′
       - (a^{g})′ 漏掉 ln a 或 g′
       - 把 a^{g} 當成冪次，寫成 g·a^{g−1}
-    draft: true
 
   - id: R06
     name: 隱函數微分
@@ -506,7 +503,6 @@ nodes:
       - (log_a x)′ 漏掉 ln a
       - 把 xˣ 當成冪次或指數直接套公式
       - 以為 (ln|x|)′ = 1/x 只在 x > 0 成立
-    draft: true
 
   - id: R08
     name: 反函數與反三角函數的導數
