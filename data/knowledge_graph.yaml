@@ -496,12 +496,11 @@ nodes:
 
   - id: R07
     name: 對數函數的導數與對數微分法
-    can_do: 會 (ln x)′、(log_a x)′，能用取對數處理 xˣ 與複雜的乘除
+    can_do: 會 (ln x)′、(log_a x)′，能用取對數處理乘除與次方
     source: Stewart 3.6
     prereqs: [R05, P07b]
     misconceptions:
       - (log_a x)′ 漏掉 ln a
-      - 把 xˣ 當成冪次或指數直接套公式
       - 以為 (ln|x|)′ = 1/x 只在 x > 0 成立
 
   - id: R08

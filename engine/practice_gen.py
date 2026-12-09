@@ -2003,7 +2003,7 @@ def R05b_exp(r):
     dg = sp.diff(g, x)
     right = k * dg * sp.exp(g)
     return Q(f"求 y = {L(k * sp.exp(g))} 的導數", right,
-             [W(k * sp.exp(g), "以為 e 的任何次方求導都是自己，漏乘內層的導數"),
+             [W(k * sp.exp(g), "以為 e 的任何次方求導都是自己，漏乘內層的導數", "R05"),
               W(k * g * sp.exp(g - 1), "把 e^u 當成冪次，寫成 u·e^(u−1)", "R02"),
               W(k * sp.exp(dg), "內層也換成導數再代入外層", "R05")],
              f"(e^u)′ = e^u（u = {L(g)} 不動），再乘內層的導數 {L(dg)}。",
@@ -2018,7 +2018,7 @@ def R05b_value(r):
     slope = 2 * x0 - c
     right = sp.Integer(k * slope)
     return Q(f"f(x) = {L(k * sp.exp(g))}，求 f'({x0})", right,
-             [W(sp.Integer(k), "以為 e 的任何次方求導都是自己，漏乘內層的導數"),
+             [W(sp.Integer(k), "以為 e 的任何次方求導都是自己，漏乘內層的導數", "R05"),
               W(sp.Integer(0), "把 e^u 當成冪次，寫成 u·e^(u−1)", "R02"),
               W(k * sp.exp(slope), "內層也換成導數再代入外層", "R05")],
              f"f'(x) = {L(k * (2 * x - c) * sp.exp(g))}；x = {x0} 時次方是 0、e⁰ = 1，f'({x0}) = {right}。",
@@ -2106,12 +2106,13 @@ def R07_logdiff(r):
     A, B = x ** 2 + a, x + b
     f = A ** m * B ** n
     right = m * 2 * x / A + n / B
+    # ln|y|, not ln y: with n odd, y < 0 for x < −b (Stewart's logarithmic differentiation takes ln|y|)
     return Q(f"y = \\left({L(A)}\\right)^{{{m}}}\\left({L(B)}\\right)^{{{n}}}，用對數微分法時 "
-             f"\\frac{{d}}{{dx}}\\ln y 等於什麼？", right,
+             f"\\frac{{d}}{{dx}}\\ln|y| 等於什麼？", right,
              [W(m / A + n / B, f"ln({L(A)}) 求導時漏乘內層的導數 2x", "R05"),
               W(f"{L(m * 2 * x / A)} \\cdot {L(n / B)}", "把 ln(AB) 當成 ln A · ln B", "P07a"),
               W(2 * x / A + 1 / B, "忘了 ln(Aⁿ) = n ln A，次方沒有拿到前面", "P07a")],
-             f"ln y = {m} ln({L(A)}) + {n} ln({L(B)})，逐項求導：{m} · 2x/({L(A)}) + {n}/({L(B)})。",
+             f"ln|y| = {m} ln({L(A)}) + {n} ln|{L(B)}|，逐項求導：{m} · 2x/({L(A)}) + {n}/({L(B)})。",
              check(f"diff(log({f}), x)", right))
 
 

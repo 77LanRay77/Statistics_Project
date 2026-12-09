@@ -2092,7 +2092,7 @@ items:
     choices: {A: "e^{g(x)} \\cdot g'(x)", B: "e^{g(x)}", C: "g(x) \\cdot e^{g(x)-1}", D: "e^{g'(x)}"}
     answer: A
     distractors:
-      B: {why: 以為 e 的任何次方求導都是自己，漏乘 g′(x)}
+      B: {why: 以為 e 的任何次方求導都是自己，漏乘 g′(x), points_to: R05}
       C: {why: "把 e^{g} 當成冪次", points_to: R02}
       D: {why: 內層也換成導數再代入外層, points_to: R05}
     explain: 外層 e^{u} 的導數是 e^{u}（u = g(x) 不動），再乘內層的導數 g′(x)。
@@ -2122,7 +2122,7 @@ items:
     answer: A
     check: {expr: "diff(exp(x**2 - 2*x), x).subs(x, 2)", expect: "2"}
     distractors:
-      B: {why: 以為 e 的任何次方求導都是自己，漏乘內層的導數}
+      B: {why: 以為 e 的任何次方求導都是自己，漏乘內層的導數, points_to: R05}
       C: {why: "把 e^{x²−2x} 當成冪次，寫成 (x² − 2x)e^{x²−2x−1}", points_to: R02}
       D: {why: 內層也換成導數再代入外層, points_to: R05}
     explain: f′(x) = (2x − 2)e^{x² − 2x}；x = 2 時次方是 0、e⁰ = 1，f′(2) = 2 · 1 = 2。
