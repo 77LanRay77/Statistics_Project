@@ -204,7 +204,7 @@ def test_simulated_dataset_finds_planted_weaknesses(bank, tmp_path):
     comp = us.group_comparison(data, bank)
     found = set(zip(comp[comp.higher].group, comp[comp.higher].node))
     planted = {("示範大學 甲系", "P08b"), ("示範大學 甲系", "L07"), ("示範大學 乙系", "P03c"), ("示範大學 丙系", "P02b")}
-    # no false alarm on seeds 1–8; two or more found on 6 of them (seed 7, the default: 2)
+    # no false alarm on seeds 1–8; two or more found on 5 of them (seed 7, the default: 2)
     assert found <= planted and len(found) >= 2
 
 

@@ -38,7 +38,7 @@ def call(target, attempts=4):
         try:
             start = time.time()
             data, usage = llm.split_problem(llm.problem_text(target), bank, client, model, exclude=target["id"])
-            return data, usage, time.time() - start, None
+            return data, usage, time.time() - start, None, i + 1
         except llm.SplitError as e:
             error = f"SplitError: {e}"
         except Exception as e:  # noqa: BLE001 - rate limits and server errors: retry
@@ -46,7 +46,7 @@ def call(target, attempts=4):
             if not any(code in str(e) for code in ("429", "503", "500", "RESOURCE_EXHAUSTED", "UNAVAILABLE")):
                 break
         time.sleep(2 ** i * 3)
-    return None, {"input": 0, "output": 0}, 0, error
+    return None, {"input": 0, "output": 0}, 0, error, i + 1
 
 
 def letters(text):
@@ -88,9 +88,10 @@ def normalize(text):
 
 
 def evaluate_one(target):
-    data, usage, seconds, error = call(target)
+    data, usage, seconds, error, attempts = call(target)
     gold = {s for step in target["steps"] for s in step["skills"]}
-    row = {"id": target["id"], "gold": sorted(gold), "seconds": round(seconds, 1), "usage": usage, "error": error}
+    row = {"id": target["id"], "chapter": str(target.get("section", "?")).split(".")[0], "gold": sorted(gold),
+           "seconds": round(seconds, 1), "attempts": attempts, "usage": usage, "error": error}
     if data is None:
         return row
     row["in_scope"] = data.get("in_scope", True)
@@ -135,6 +136,24 @@ checks = collections.Counter(r["check"] for r in ok)
 answers = [r["same_answer"] for r in ok if r["same_answer"] is not None]
 tokens_in = sum(r["usage"]["input"] for r in rows)
 tokens_out = sum(r["usage"]["output"] for r in rows)
+seconds = sorted(r["seconds"] for r in ok)
+
+
+def by_chapter():
+    """Chapter 1–2 must not regress when chapters 3–4 are added, so score each part alone."""
+    parts = {}
+    for r in ok:
+        parts.setdefault("1–2" if r["chapter"] in ("1", "2") else r["chapter"], []).append(r)
+    out = {}
+    for name, rs in sorted(parts.items()):
+        pred, gold = sum(len(r["pred"]) for r in rs), sum(len(r["gold"]) for r in rs)
+        out[name] = {"problems": len(rs),
+                     "strict_precision": round(ratio(sum(r["hit"] for r in rs), pred), 3),
+                     "strict_recall": round(ratio(sum(r["hit"] for r in rs), gold), 3),
+                     "lenient_recall": round(ratio(sum(r["lenient_hit_gold"] for r in rs), gold), 3)}
+    return out
+
+
 summary = {
     "model": model,
     "date": datetime.date.today().isoformat(),
@@ -147,7 +166,14 @@ summary = {
     "lenient_recall": round(ratio(sum(r["lenient_hit_gold"] for r in ok), n_gold), 3),
     "checks": dict(checks),
     "same_answer": f"{sum(answers)}/{len(answers)}",
-    "mean_seconds": round(ratio(sum(r["seconds"] for r in ok), len(ok)), 1),
+    "by_chapter": by_chapter(),
+    "mean_seconds": round(ratio(sum(seconds), len(ok)), 1),
+    # Latency: 12/09 took twice as long as 12/07 with the same token counts. Output tokens per
+    # second and the retry count tell a slower server from a longer answer or hidden retries.
+    "median_seconds": seconds[len(seconds) // 2] if seconds else 0,
+    "max_seconds": seconds[-1] if seconds else 0,
+    "output_tokens_per_second": round(ratio(sum(r["usage"]["output"] for r in ok), sum(seconds)), 1),
+    "retried": sum(1 for r in rows if r["attempts"] > 1),
     "tokens": {"input": tokens_in, "output": tokens_out},
 }
 print()

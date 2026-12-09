@@ -1,4 +1,4 @@
-# 目標題 v0.2（2026-10-30，依審查報告修正；v0.1 為 2026-10-28）
+# 目標題 v0.3（2026-12-10，加第 3 章與羅必達；v0.2 為 2026-10-30，v0.1 為 2026-10-28）
 # 學生會帶來問的歷屆考題。每題拆成解題步驟，每一步標上用到的知識圖譜節點。
 #
 # 欄位說明
@@ -256,7 +256,7 @@ problems:
       - do: x→1⁺ 時 x² − x = x(x − 1) > 0，x→1⁻ 時 < 0，絕對值要分左右處理
         skills: [P01b, P04b, L06]
       - do: 把 (2ˣ − 2)/(x − 1) 看成 2ˣ 在 x = 1 的導數定義，得 2 ln 2
-        skills: [D02, P07a]
+        skills: [D02, R02, P07a]
       - do: 右極限 2 ln 2、左極限 −2 ln 2，不相等，所以極限不存在
         skills: [L01, L06]
     wrong_answers:
@@ -264,7 +264,7 @@ problems:
         likely_gap: L06
         reason: 直接把絕對值拿掉，只算了右極限
         evidence: 推測
-    notes: 第二步用到 2ˣ 的導數（Stewart 3.1），略超出第 2 章；也可用羅必達（4.4）。保留，作為「需要第 3 章」的邊界案例。
+    notes: 第二步用到 2ˣ 的導數（Stewart 3.1，R02）；也可用羅必達（4.4）。
 
   - id: NTU-110-M1-0105-1b
     source:
@@ -424,7 +424,7 @@ problems:
         reason: 看到 sin x、cos x 震盪就認定極限不存在
         evidence: 推測
       - pattern: 用羅必達得 (1 + cos x)/(1 − sin x)，因為它沒有極限，就下結論說原極限不存在
-        likely_gap: L11
+        likely_gap: A05
         reason: 羅必達只保證「f′/g′ 有極限時，f/g 有相同極限」；f′/g′ 沒有極限，不能推出原極限不存在
         evidence: 評分標準
         evidence_note: 使用錯誤的極限規則直接 0 分（評分標準的通則，非針對羅必達）
@@ -451,10 +451,10 @@ problems:
         skills: [P05c, L06]
       - do: 左極限 sin x / x → 1
         skills: [L07]
-      - do: 右極限 x^(−x²) = e^(−x² ln x) → e⁰ = 1；左右極限都等於 f(0) = 1，所以連續
-        skills: [P07a, L09]
-      - do: 用導數定義分別算左右的差商極限，都是 0，所以可微
-        skills: [D03, D02]
+      - do: 右極限 x^(−x²) = e^(−x² ln x)，x² ln x 是 0·∞ 型，用羅必達得 → 0，所以 → e⁰ = 1；左右極限都等於 f(0) = 1，所以連續
+        skills: [P07a, A06, L09]
+      - do: 用導數定義分別算左右的差商極限；右邊 (e^(−x² ln x) − 1)/x 要用羅必達，兩邊都是 0，所以可微
+        skills: [D03, D02, A06]
     wrong_answers:
       - pick: 不連續
         likely_gap: L09
@@ -464,7 +464,7 @@ problems:
         likely_gap: D03
         reason: 以為分段函數在接點一定不可微
         evidence: 推測
-    notes: 右邊的 x^(−x²) = e^(−x² ln x)：連續性需要 x² ln x → 0，可微性需要 (e^(−x² ln x) − 1)/x ≈ −x ln x → 0，兩者都要羅必達（Stewart 4.4），超出第 2 章；這兩步標為超出範圍。
+    notes: 右邊的 x^(−x²) = e^(−x² ln x)：連續性需要 x² ln x → 0，可微性需要 (e^(−x² ln x) − 1)/x ≈ −x ln x → 0，兩者都要羅必達（Stewart 4.4），標 A06。
 
   - id: NTU-112-M1-0104-1a
     source:
@@ -825,14 +825,14 @@ problems:
       - do: 令 y = 1/x，改寫成 [y + ln(1 − 2y)]/y²，是 0/0 型
         skills: [P06a, L02]
       - do: 用羅必達，分子 → −1、分母 → 0⁺，得 −∞
-        skills: [L14]
+        skills: [A05, L14]
     wrong_answers:
       - pattern: 寫成 lim x · lim[1 + x ln(1 − 2/x)]
         likely_gap: L02
         reason: 個別極限不存在時拆開用乘法律
         evidence: 評分標準
         evidence_note: 解答註明「許多同學喜歡用 product rule，這也是不對的」
-    notes: 計算需要羅必達（Stewart 4.4），超出第 2 章；收錄是因為它有乘法律誤用的評分標準證據。
+    notes: 計算需要羅必達（Stewart 4.4，A05）；收錄是因為它有乘法律誤用的評分標準證據。
 
   - id: NTU-112-M1-1114-1c
     source: {school: 台大, exam: 112 學年微積分1（11–14 班）, number: 1(c), file: "doc/raw/ntu/112__112M1(11-14)_solution.pdf"}
@@ -923,7 +923,7 @@ problems:
         reason: 把 x→−∞ 當成 x→∞，以 eˣ 為主導項
         evidence: 推測
       - pattern: 用羅必達
-        likely_gap: L02
+        likely_gap: A05
         reason: 不是不定型卻用羅必達
         evidence: 評分標準
         evidence_note: 用羅必達扣 5 分
@@ -947,7 +947,7 @@ problems:
         reason: 以為 tan⁻¹ 的值也會跟著 → −∞
         evidence: 推測
       - pattern: 用羅必達
-        likely_gap: L02
+        likely_gap: A05
         reason: 不是不定型
         evidence: 評分標準
         evidence_note: 用羅必達扣 5 分
@@ -1213,7 +1213,7 @@ problems:
       (D) 定義在 ℝ 上的連續函數最多有兩條水平漸近線
     choices: {A: "lim f = lim g = ∞ ⇒ lim (f − g) = 0", B: "x^{10} − 10x^2 + 8 = 0 在 (0, 10) 有根", C: "|f| 可積 ⇒ f 可積", D: "連續函數最多兩條水平漸近線"}
     answer: BD
-    check: {expr: "((x**10 - 10*x**2 + 8).subs(x, 0), (x**10 - 10*x**2 + 8).subs(x, 1))", expect: "(8, -1)"}
+    check: {expr: "(subs((x**10 - 10*x**2 + 8), x, 0), subs((x**10 - 10*x**2 + 8), x, 1))", expect: "(8, -1)"}
     steps:
       - do: (A) 錯：∞ − ∞ 是不定型，反例 g = f − c 時差為 c
         skills: [L11]
@@ -1258,3 +1258,524 @@ problems:
         reason: 把 f′ 的最大值當成 f 的極大值
         evidence: 推測
     notes: 題目附圖，App 需另外放圖片。(C) 的凹凸性屬第 4 章；配對 f 與 f′ 的部分是 D04 的好題目。需人工審核。
+
+  # ═════════════ 第 3 章：微分法則（微分範圍擴充批次 6，2026-12-10）═════════════
+
+  - id: NTU-111-M1-1719-3a
+    source: {school: 台大, exam: 111 學年微積分1（17–19 班）, number: 3(a), file: "doc/raw/ntu/111__1111M1(17-19)_solution.pdf"}
+    section: "3.5"
+    format: 計算
+    statement: |
+      求 f(x) = \frac{\sin x}{\cos^2 x} + \tan^{-1}(\sqrt{x}) 的導函數（答案不用化簡）。
+    answer: f′(x) = (cos²x + 2sin²x)/cos³x + 1/(2√x(1 + x))
+    check: {expr: "diff(sin(x)/cos(x)**2 + atan(sqrt(x)), x)", expect: "(cos(x)**2 + 2*sin(x)**2)/cos(x)**3 + 1/(2*sqrt(x)*(1 + x))"}
+    steps:
+      - do: 第一項用除法律；分母 (cos²x)′ = 2cos x · (−sin x) 要用連鎖律
+        skills: [R03, R04, R05]
+      - do: 第二項 (tan⁻¹u)′ = u′/(1 + u²)，u = √x，u′ = 1/(2√x)
+        skills: [R08, R05]
+    wrong_answers:
+      - pattern: (tan⁻¹√x)′ 寫成 1/(1 + x)，漏乘 (√x)′
+        likely_gap: R05
+        reason: 外層求導後漏乘內層的導數
+        evidence: 評分標準
+        evidence_note: 評分標準：有用連鎖律 +2，連鎖律用對 +2
+      - pattern: 除法律分子寫成 sin x · (cos²x)′ − cos x · cos²x
+        likely_gap: R03
+        reason: 除法律分子的兩項順序相反，差一個負號
+        evidence: 推測
+
+  - id: NTU-111-M1-1719-3b
+    source: {school: 台大, exam: 111 學年微積分1（17–19 班）, number: 3(b), file: "doc/raw/ntu/111__1111M1(17-19)_solution.pdf"}
+    section: "3.5"
+    format: 計算
+    statement: |
+      用隱函數微分求曲線 x^3 + 8y^3 = 24xy 在點 (6, 3) 的 \frac{dy}{dx}。
+    answer: −1/2
+    check: {expr: "subs(subs(idiff(x**3 + 8*y**3 - 24*x*y, y, x), x, 6), y, 3)", expect: "-1/2"}
+    steps:
+      - do: 兩邊對 x 微分，y 看成 x 的函數：(8y³)′ = 24y² · y′
+        skills: [R06, R05]
+      - do: 右邊 24xy 用乘法律：24y + 24x · y′
+        skills: [R03]
+      - do: 移項解出 y′ = (24y − 3x²)/(24y² − 24x)，代入 (6, 3) 得 −36/72 = −1/2
+        skills: [R06]
+    wrong_answers:
+      - pattern: (8y³)′ 寫成 24y²，漏乘 y′
+        likely_gap: R06
+        reason: 對含 y 的項微分時漏乘 dy/dx
+        evidence: 評分標準
+        evidence_note: 評分標準：有用隱函數微分 +2、微分正確 +2，解 y′ 與代值各 1–2 分
+      - pattern: 24xy 微成 24y 或 24x · y′
+        likely_gap: R03
+        reason: 乘積沒有用乘法律，只微了其中一個因式
+        evidence: 推測
+      - pick: "1/2"
+        likely_gap: R06
+        reason: 移項時 24y² · y′ 的 y² 漏了平方，分母變成 24x − 24y
+        evidence: 推測
+        evidence_note: 官方詳解就是這樣算的
+    notes: 官方詳解寫 y′ = (3x² − 24y)/(24x − 24y) = 1/2，分母漏了 y 的平方；正解 −1/2（SymPy 驗算，(6, 3) 確實在曲線上）。
+
+  - id: NTU-111-M1-1719-3c
+    source: {school: 台大, exam: 111 學年微積分1（17–19 班）, number: 3(c), file: "doc/raw/ntu/111__1111M1(17-19)_solution.pdf"}
+    section: "3.6"
+    format: 計算
+    statement: |
+      給定 g(x) = 2^x (1 + x^2)^{1/x}，利用對數微分計算 g′(1)。
+    answer: "4"
+    check: {expr: "subs(diff(2**x*(1 + x**2)**(1/x), x), x, 1)", expect: "4"}
+    steps:
+      - do: 取對數：ln g = x ln 2 + (1/x) ln(1 + x²)
+        skills: [R07, P07a]
+      - do: 兩邊對 x 微分：g′/g = ln 2 − ln(1 + x²)/x² + 2/(1 + x²)；第二項要用乘法律與連鎖律
+        skills: [R07, R03, R05]
+      - do: x = 1 時 g(1) = 4，括號 = ln 2 − ln 2 + 1 = 1，所以 g′(1) = 4
+        skills: [R07]
+    wrong_answers:
+      - pattern: 求出 g′/g 之後忘了乘回 g，答 1
+        likely_gap: R07
+        reason: 對數微分法最後要乘回原函數
+        evidence: 評分標準
+        evidence_note: 評分標準：取對數 +2、嘗試隱函數微分 +2、微分正確 +2、乘回 y 解出 y′ +2
+      - pattern: 把 (1 + x²)^{1/x} 當成冪次，寫成 (1/x)(1 + x²)^{1/x − 1} · 2x
+        likely_gap: R05b
+        reason: 底數和指數都有變數，不能套冪次法則
+        evidence: 推測
+
+  - id: NTU-111-M1-1719-4a
+    source: {school: 台大, exam: 111 學年微積分1（17–19 班）, number: 4(a), file: "doc/raw/ntu/111__1111M1(17-19)_solution.pdf"}
+    section: "3.10"
+    format: 計算
+    statement: |
+      給定 f(x) = \ln(1 + x)，用 f 在 x = 0 的線性逼近估計 \ln(0.95)。
+    answer: −0.05
+    check: {expr: "subs(log(1 + x), x, 0) + subs(diff(log(1 + x), x), x, 0)*(-Rational(5, 100))", expect: "-1/20"}
+    steps:
+      - do: f(0) = 0，f′(x) = 1/(1 + x)，f′(0) = 1
+        skills: [R07]
+      - do: 線性化 L(x) = f(0) + f′(0)(x − 0) = x
+        skills: [R11, P09a]
+      - do: ln(0.95) = f(−0.05) ≈ L(−0.05) = −0.05
+        skills: [R11]
+    wrong_answers:
+      - pick: "0.95"
+        likely_gap: R11
+        reason: 直接把 0.95 代進 L(x)，沒有先把 ln(0.95) 寫成 f(−0.05)
+        evidence: 推測
+      - pick: "−0.95"
+        likely_gap: R11
+        reason: 把 ln(0.95) 當成 f(0.95)，代入的點選錯
+        evidence: 推測
+    notes: (b) 判斷高估或低估要用凹凸性（第 4 章 A04，尚未完成），不收。
+
+  - id: NTU-109-M1-0612-4ab
+    source: {school: 台大, exam: 109 學年微積分1（06–12 班）, number: 4(a)(b), file: "doc/raw/ntu/109__1091M1(06-12)_mid(solution).pdf"}
+    section: "3.10"
+    format: 計算
+    statement: |
+      曲線 \ln(x^2+1) + y^2 - \cos^2(\pi x y) - \ln 2 = 0 通過 (1, 1)。
+      (a) 求 \frac{dy}{dx} 在 (1, 1) 的值。
+      (b) 這個方程式在 (1, 1) 附近定義了 y = f(x)。用 f 在 x = 1 的線性近似估計 f(0.98)。
+    answer: (a) −1/2；(b) f(0.98) ≈ 1.01
+    check:
+      expr: "(subs(subs(idiff(log(x**2 + 1) + y**2 - cos(pi*x*y)**2 - log(2), y, x), x, 1), y, 1), 1 + subs(subs(idiff(log(x**2 + 1) + y**2 - cos(pi*x*y)**2 - log(2), y, x), x, 1), y, 1)*(Rational(98, 100) - 1))"
+      expect: "(-1/2, 101/100)"
+    steps:
+      - do: 兩邊對 x 微分：ln(x² + 1) 微成 2x/(x² + 1)，y² 微成 2y · y′
+        skills: [R07, R06, R05]
+      - do: cos²(πxy) 要用兩層連鎖律：2cos(πxy) · (−sin(πxy)) · π(y + xy′)，(xy)′ 用乘法律
+        skills: [R04, R05, R03]
+      - do: 代入 (1, 1)：sin π = 0，得 1 + 2y′ = 0，y′ = −1/2
+        skills: [R06, P08b]
+      - do: 切線就是線性近似：L(x) = 1 − (x − 1)/2，f(0.98) ≈ L(0.98) = 1.01
+        skills: [R11, P09a]
+    wrong_answers:
+      - pattern: cos²(πxy) 只用一層連鎖律，漏乘 π 或 (xy)′
+        likely_gap: R05
+        reason: 多層合成只乘到第二層
+        evidence: 評分標準
+        evidence_note: 評分標準：連鎖律 3 分，錯三次以上全扣
+      - pattern: y² 微成 2y，漏乘 y′
+        likely_gap: R06
+        reason: 對含 y 的項微分時漏乘 dy/dx
+        evidence: 推測
+      - pattern: (b) 寫成 f(0.98) ≈ 1 − 0.98/2
+        likely_gap: P09a
+        reason: 點斜式漏了減 x₁
+        evidence: 推測
+    notes: 評分標準：(a) 的斜率錯時，(b) 只扣計算分。
+
+  - id: NTU-109-M1-0612-6
+    source: {school: 台大, exam: 109 學年微積分1（06–12 班）, number: "6", file: "doc/raw/ntu/109__1091M1(06-12)_mid(solution).pdf"}
+    section: "3.9"
+    format: 計算
+    statement: |
+      風箏在地面上一點 Q 的正上方，以 0.4 m/s 垂直上升；Ryan 以 2 m/s 的等速從 Q 跑開，手上的線可以自動伸長。當風箏離地 3 m、Ryan 和風箏之間的線長 5 m 時，線長的變化率是多少？
+    answer: 1.84 m/s
+    check: {expr: "subs(diff(sqrt((4 + 2*t)**2 + (3 + Rational(2, 5)*t)**2), t), t, 0)", expect: "46/25"}
+    steps:
+      - do: 設 Ryan 到 Q 的距離 x、風箏高度 y、線長 L，L² = x² + y²
+        skills: [P10a]
+      - do: 兩邊對 t 微分：2L dL/dt = 2x dx/dt + 2y dy/dt
+        skills: [R10, R06]
+      - do: 此時 y = 3、L = 5，由畢氏定理 x = 4
+        skills: [P10a]
+      - do: 代入 dx/dt = 2、dy/dt = 0.4：dL/dt = (4 · 2 + 3 · 0.4)/5 = 1.84
+        skills: [R10]
+    wrong_answers:
+      - pattern: 先代入 x = 4、y = 3、L = 5 再微分，得到 0
+        likely_gap: R10
+        reason: 先代入當下的數值再微分，把變數當成常數
+        evidence: 推測
+      - pattern: 微分時漏乘 dx/dt、dy/dt
+        likely_gap: R06
+        reason: 對 t 微分時，x、y、L 都是 t 的函數
+        evidence: 推測
+      - pick: "2.4"
+        likely_gap: P10a
+        reason: 把兩個速率直接相加，沒有列出三邊的關係式
+        evidence: 推測
+    notes: 原題英文，附圖。評分標準依步驟給分：設變數 2%、列式 2%、微分 3%、求 x 1%、代入速率 2%、答案 2%。
+
+  - id: NTU-110-M1-0105-2ab
+    source: {school: 台大, exam: 110 學年微積分1（01–05 班）期考, number: 2(a)(b), file: "doc/raw/ntu/110__1101M1(01-05)_mid(solution).pdf"}
+    section: "3.5"
+    format: 計算
+    statement: |
+      可微函數 y(x) 定義在包含 1 的開區間上，滿足 x^2\cos(xy) + e^{y^2} - 2x + y = 0，且 y(1) = 0；y″ 處處存在。
+      (a) 求 y′(1)。
+      (b) 求 y″(1)。
+    answer: (a) 0；(b) −2
+    check:
+      expr: "(subs(subs(idiff(x**2*cos(x*y) + exp(y**2) - 2*x + y, y, x), x, 1), y, 0), subs(subs(idiff(x**2*cos(x*y) + exp(y**2) - 2*x + y, y, x, 2), x, 1), y, 0))"
+      expect: "(0, -2)"
+    steps:
+      - do: 兩邊對 x 微分：x²cos(xy) 用乘法律，cos(xy) 再用連鎖律乘 (y + xy′)；e^{y²} 微成 e^{y²} · 2y y′
+        skills: [R06, R03, R04, R05b]
+      - do: 代入 x = 1、y = 0：2 − 0 + 0 − 2 + y′ = 0，所以 y′(1) = 0
+        skills: [R06]
+      - do: 對 (a) 的式子再微分一次（y′ 也是 x 的函數），代入 x = 1、y = 0、y′ = 0，得 y″(1) = −2
+        skills: [R09, R06, R03]
+    wrong_answers:
+      - pick: y′(1) = 2
+        likely_gap: R03
+        reason: x²cos(xy) 只微了 cos(xy)，漏了乘法律的另一項 2x cos(xy)
+        evidence: 推測
+      - pattern: 第二次微分時把 y、y′ 當成常數
+        likely_gap: R06
+        reason: 求 y″ 時把 y 當成常數，再微分時漏乘 dy/dx
+        evidence: 評分標準
+        evidence_note: 評分標準：第二次隱函數微分有小錯最多 2 分（滿分 5 分）
+    notes: (c) 用 y′、y″ 判斷局部極值，屬第 4 章（A04，尚未完成），不收。
+
+  - id: NTU-110-M1-1316-4ab
+    source: {school: 台大, exam: 110 學年微積分1（13–16 班）, number: 4(a)(b), file: "doc/raw/ntu/110__1101M1(13-16)_mid(solution).pdf"}
+    section: "3.10"
+    format: 計算
+    statement: |
+      \tan(x - y) = x^2 + \sin(2y) 在 (0, 0) 附近定義 y 是 x 的隱函數 y = y(x)。
+      (a) 求 \frac{dy}{dx} 在 (0, 0) 的值。
+      (b) 寫出 y(x) 在 x = 0 的線性化，並用它估計 y(0.01)。
+    answer: (a) 1/3；(b) L(x) = x/3，y(0.01) ≈ 1/300 ≈ 0.0033
+    check:
+      expr: "(subs(subs(idiff(tan(x - y) - x**2 - sin(2*y), y, x), x, 0), y, 0), subs(subs(idiff(tan(x - y) - x**2 - sin(2*y), y, x), x, 0), y, 0)*Rational(1, 100))"
+      expect: "(1/3, 1/300)"
+    steps:
+      - do: 兩邊對 x 微分：sec²(x − y) · (1 − y′) = 2x + 2cos(2y) · y′
+        skills: [R06, R04, R05]
+      - do: 代入 (0, 0)：1 − y′ = 2y′，y′ = 1/3
+        skills: [R06]
+      - do: L(x) = y(0) + y′(0)x = x/3，y(0.01) ≈ L(0.01) = 1/300
+        skills: [R11, P09a]
+    wrong_answers:
+      - pick: y′ = 1/2
+        likely_gap: R05
+        reason: tan(x − y) 微成 sec²(x − y)，漏乘內層的導數 (1 − y′)；或 sin(2y) 漏乘 2
+        evidence: 評分標準
+        evidence_note: 評分標準：(tan x)′、(sin x)′ 各 1 分，連鎖律 2 分
+      - pattern: (tan u)′ 寫成 sec u tan u 或 −csc²u
+        likely_gap: R04
+        reason: 三角函數的導數記錯
+        evidence: 推測
+    notes: 評分標準：(a) 算錯時 (b) 的線性化與估計值各再扣 1 分。
+
+  - id: NTU-111-M1-0612-2a
+    source: {school: 台大, exam: 111 學年微積分1（06–12 班）, number: 2(a), file: "doc/raw/ntu/111__1111M1(06-12)_solution.pdf"}
+    section: "3.6"
+    format: 計算
+    statement: |
+      已知 y^x + e^{x^2} = 2e，求 \frac{dy}{dx} 在 (x, y) = (1, e) 的值。
+    answer: −3e
+    check: {expr: "subs(subs(idiff(y**x + exp(x**2) - 2*E, y, x), x, 1), y, E)", expect: "-3*E"}
+    steps:
+      - do: y^x = e^{x ln y}，對 x 微分得 y^x (ln y + x y′/y)；ln y 對 x 微分要乘 y′
+        skills: [R07, R05b, R06, R03]
+      - do: e^{x²} 微成 2x e^{x²}
+        skills: [R05b]
+      - do: 代入 (1, e)：e(1 + y′/e) + 2e = 0，y′ = −3e
+        skills: [R06]
+    wrong_answers:
+      - pick: −2e
+        likely_gap: R05b
+        reason: 把 y^x 當成冪次微成 x y^{x−1} y′；底數和指數都有變數，要先寫成 e^{x ln y} 或取對數
+        evidence: 推測
+      - pattern: 把 y^x 微成 y^x ln y，漏了 y 也是 x 的函數
+        likely_gap: R06
+        reason: 對含 y 的項微分時漏乘 dy/dx
+        evidence: 推測
+    notes: 評分標準：寫成 e^{x ln y} 再微分 2 分、微分結果 3 分、代值 2 分。
+
+  - id: NTU-111-M1-0612-2b
+    source: {school: 台大, exam: 111 學年微積分1（06–12 班）, number: 2(b), file: "doc/raw/ntu/111__1111M1(06-12)_solution.pdf"}
+    section: "3.5"
+    format: 計算
+    statement: |
+      已知 \sin(xy) = \sin x + \sin y，求 \frac{dy}{dx} 與 \frac{d^2y}{dx^2} 在 (x, y) = (0, 0) 的值。
+    answer: dy/dx = −1，d²y/dx² = −2
+    check:
+      expr: "(subs(subs(idiff(sin(x*y) - sin(x) - sin(y), y, x), x, 0), y, 0), subs(subs(idiff(sin(x*y) - sin(x) - sin(y), y, x, 2), x, 0), y, 0))"
+      expect: "(-1, -2)"
+    steps:
+      - do: 微分一次：cos(xy)(y + xy′) = cos x + y′ cos y
+        skills: [R06, R04, R03]
+      - do: 代入 (0, 0)：0 = 1 + y′，y′ = −1
+        skills: [R06]
+      - do: 再微分一次：−sin(xy)(y + xy′)² + cos(xy)(2y′ + xy″) = −sin x − (y′)² sin y + y″ cos y
+        skills: [R09, R06, R04, R03]
+      - do: 代入 x = y = 0、y′ = −1：2y′ = y″，y″ = −2
+        skills: [R09]
+    wrong_answers:
+      - pattern: 第二次微分時把 y′ 當成常數，沒有出現 y″
+        likely_gap: R06
+        reason: 求 y″ 時把 y、y′ 當成常數，再微分時漏乘 dy/dx
+        evidence: 推測
+      - pattern: (xy)′ 寫成 y′ 或 xy′
+        likely_gap: R03
+        reason: 乘積沒有用乘法律
+        evidence: 推測
+    notes: 評分標準：兩次隱函數微分與兩次代值各 2 分。
+
+  - id: NTU-109-M1-1317-4ab
+    source: {school: 台大, exam: 109 學年微積分1（13–17 班）, number: 4(a)(b), file: "doc/raw/ntu/109__1091M1(13-17)_mid(solution).pdf"}
+    section: "3.10"
+    format: 計算
+    statement: |
+      在 (3, 8) 附近，3y^{2/3} + xy = 36 定義了函數 y = f(x)。
+      (a) 求 \frac{dy}{dx} 在 (3, 8) 的值，也就是 f′(3)。
+      (b) 用線性近似估計 f(3.01)。
+    answer: (a) −2；(b) f(3.01) ≈ 7.98
+    check:
+      expr: "(subs(subs(idiff(3*y**Rational(2, 3) + x*y - 36, y, x), x, 3), y, 8), 8 + subs(subs(idiff(3*y**Rational(2, 3) + x*y - 36, y, x), x, 3), y, 8)*Rational(1, 100))"
+      expect: "(-2, 399/50)"
+    steps:
+      - do: 兩邊對 x 微分：2y^{−1/3} · y′ + y + xy′ = 0
+        skills: [R06, R05, R03]
+      - do: 代入 (3, 8)：8^{−1/3} = 1/2，y′ + 8 + 3y′ = 0，y′ = −2
+        skills: [R06, P03a]
+      - do: L(x) = 8 − 2(x − 3)，f(3.01) ≈ L(3.01) = 7.98
+        skills: [R11, P09a]
+    wrong_answers:
+      - pick: "−3"
+        likely_gap: R06
+        reason: (3y^{2/3})′ 寫成 2y^{−1/3}，漏乘 y′
+        evidence: 推測
+      - pattern: xy 微成 xy′ 或 y
+        likely_gap: R03
+        reason: 乘積沒有用乘法律
+        evidence: 評分標準
+        evidence_note: 評分標準：嘗試對方程式微分 1 分、微分結果正確 2 分
+    notes: 官方詳解 (a) 寫「y′ = 2」，(b)、(c) 卻用 y′ = −2；正解 −2（SymPy 驗算）。(c) 用 y″ 判斷估計值偏大或偏小，屬凹凸性（A04，尚未完成），不收。
+
+  - id: NYCU-113-S3
+    source: {school: 陽明交大, exam: 113 學年微積分甲(一)會考（A 卷）, number: 單選 3, file: doc/raw/nycu/113_exam.pdf}
+    section: "3.5"
+    format: 單選
+    statement: |
+      求 f(x) = \tan^{-1}(\sec x + \tan x) 的導數。
+    choices: {A: "(\\sec^{-1}(\\sec x+\\tan x))^2", B: "(1+(\\sec x+\\tan x)^2)^{-1}", C: "\\frac{1}{2}", D: "\\frac{2}{5}"}
+    answer: C
+    check: {expr: "diff(atan(sec(x) + tan(x)), x)", expect: "1/2"}
+    steps:
+      - do: (tan⁻¹u)′ = u′/(1 + u²)，u = sec x + tan x
+        skills: [R08, R05]
+      - do: u′ = sec x tan x + sec²x = sec x (sec x + tan x)
+        skills: [R04]
+      - do: 用 1 + tan²x = sec²x，分母 1 + u² = 2sec x (sec x + tan x)，相除得 1/2
+        skills: [P08b]
+    wrong_answers:
+      - pick: B
+        likely_gap: R05
+        reason: 只寫了外層 (tan⁻¹u)′ = 1/(1 + u²)，漏乘 u′
+        evidence: 題目設計
+      - pick: A
+        likely_gap: R08
+        reason: 反三角函數的導數公式記錯，和 sec⁻¹ 混在一起
+        evidence: 推測
+
+  - id: NYCU-101-S2
+    source: {school: 陽明交大, exam: 101 學年微積分甲(一)會考（A 卷）, number: 單選 2, file: doc/raw/nycu/101_exam.pdf}
+    section: "3.5"
+    format: 單選
+    statement: |
+      設 f(x) = \frac{1}{2} + \sin x，x \in \left[-\frac{\pi}{2}, \frac{\pi}{2}\right]，求 (f^{-1})′(0)。
+    choices: {A: "1", B: "\\frac{1}{2}", C: "-2", D: "\\frac{2}{\\sqrt{3}}"}
+    answer: D
+    check: {expr: "1/subs(diff(Rational(1, 2) + sin(x), x), x, asin(-Rational(1, 2)))", expect: "2/sqrt(3)"}
+    steps:
+      - do: f⁻¹(0) 是 f(x) = 0 的解：sin x = −1/2，在 [−π/2, π/2] 內只有 x = −π/6
+        skills: [P04a, P08d]
+      - do: (f⁻¹)′(0) = 1/f′(f⁻¹(0)) = 1/cos(−π/6) = 2/√3
+        skills: [R08, R04]
+    wrong_answers:
+      - pick: A
+        likely_gap: R08
+        reason: (f⁻¹)′(a) 寫成 1/f′(a)，算成 1/cos 0
+        evidence: 題目設計
+      - pick: C
+        likely_gap: R04
+        reason: f′(x) 寫成 sin x，得 1/sin(−π/6) = −2
+        evidence: 推測
+
+  - id: NYCU-101-F1
+    source: {school: 陽明交大, exam: 101 學年微積分甲(一)會考（A 卷）, number: 填充 1, file: doc/raw/nycu/101_exam.pdf}
+    section: "3.9"
+    format: 填充
+    statement: |
+      兩輛車從同一點出發，一輛以 60 km/h 往南，另一輛以 80 km/h 往西。兩小時後，兩車之間的距離以多少 km/h 的速率增加？
+    answer: "100"
+    check: {expr: "subs(diff(sqrt((60*t)**2 + (80*t)**2), t), t, 2)", expect: "100"}
+    steps:
+      - do: 設兩車離出發點的距離 x、y，兩車距離 z；南、西方向垂直，z² = x² + y²
+        skills: [P10a]
+      - do: 對 t 微分：z dz/dt = x dx/dt + y dy/dt
+        skills: [R10, R06]
+      - do: t = 2 時 x = 120、y = 160、z = 200，dz/dt = (120 · 60 + 160 · 80)/200 = 100
+        skills: [R10]
+    wrong_answers:
+      - pick: "140"
+        likely_gap: P10a
+        reason: 把兩個速率直接相加，沒有列出三邊的關係式
+        evidence: 推測
+      - pattern: 先代入 z = 200 再對 t 微分，得到 0
+        likely_gap: R10
+        reason: 先代入當下的數值再微分，把變數當成常數
+        evidence: 推測
+    notes: 兩車都等速，z = 100t，所以任何時刻的變化率都是 100；原題問「兩小時後」只是要學生照相關變率的步驟做。
+
+  # ═════════════ 第 4 章：羅必達法則（微分範圍擴充批次 6，2026-12-10）═════════════
+
+  - id: NTU-109-M1-1317-5a
+    source: {school: 台大, exam: 109 學年微積分1（13–17 班）, number: 5(a), file: "doc/raw/ntu/109__1091M1(13-17)_mid(solution).pdf"}
+    section: "4.4"
+    format: 計算
+    statement: |
+      指出不定型，並用羅必達法則計算 \lim_{x\to0}\frac{\tan^{-1}(x^2)}{1-\cos(3x)}。
+    answer: "2/9"
+    check: {expr: "limit(atan(x**2)/(1 - cos(3*x)), x, 0)", expect: "2/9"}
+    steps:
+      - do: 代入 x = 0，分子 tan⁻¹0 = 0、分母 1 − cos 0 = 0，是 0/0 型
+        skills: [L02, A05]
+      - do: 分子分母各自求導：[2x/(1 + x⁴)] / [3 sin(3x)]
+        skills: [A05, R08, R04, R05]
+      - do: 仍是 0/0；用 sin(3x)/(3x) → 1（或再用一次羅必達），得 2/9
+        skills: [L07]
+    wrong_answers:
+      - pick: "2/3"
+        likely_gap: R05
+        reason: (cos 3x)′ 寫成 −sin(3x)，漏乘 3
+        evidence: 推測
+      - pattern: 已經不是不定型，還繼續用羅必達
+        likely_gap: A05
+        reason: 連續使用時沒有每次重新確認是不定型
+        evidence: 評分標準
+        evidence_note: 評分標準：不適用時用羅必達扣 4%
+      - pattern: 用除法律去微整個分式
+        likely_gap: A05
+        reason: 羅必達是分子、分母各自求導
+        evidence: 推測
+    notes: 評分標準：寫出不定型 1%、知道羅必達 1%、正確用一次 3%、完成 2%。
+
+  - id: NTU-109-M1-1317-5b
+    source: {school: 台大, exam: 109 學年微積分1（13–17 班）, number: 5(b), file: "doc/raw/ntu/109__1091M1(13-17)_mid(solution).pdf"}
+    section: "4.4"
+    format: 計算
+    statement: |
+      指出不定型，並用羅必達法則計算 \lim_{x\to0}(\cos x)^{\csc(x^2)}。
+    answer: e^(−1/2)
+    check: {expr: "limit(cos(x)**(1/sin(x**2)), x, 0)", expect: "exp(-1/2)"}
+    steps:
+      - do: x → 0 時底數 cos x → 1、次方 csc(x²) → ∞，是 1^∞ 型
+        skills: [A06]
+      - do: 取對數：ln y = ln(cos x)/sin(x²)，是 0/0 型
+        skills: [A06, P07a]
+      - do: 羅必達：分子 (ln cos x)′ = −sin x/cos x，分母 (sin x²)′ = 2x cos(x²)
+        skills: [A05, R07, R04, R05]
+      - do: 用 sin x / x → 1 得 ln y → −1/2，所以原式 = e^(−1/2)
+        skills: [L07, A06]
+    wrong_answers:
+      - pick: "1"
+        likely_gap: A06
+        reason: 底數趨近 1，就把 1^∞ 直接當成 1
+        evidence: 推測
+      - pick: "−1/2"
+        likely_gap: A06
+        reason: 取對數求出極限後，忘了還原成 e 的次方
+        evidence: 推測
+    notes: 評分標準同 5(a)，另扣「不適用時用羅必達」4%。
+
+  - id: NTU-109-M1-1317-5c
+    source: {school: 台大, exam: 109 學年微積分1（13–17 班）, number: 5(c), file: "doc/raw/ntu/109__1091M1(13-17)_mid(solution).pdf"}
+    section: "4.4"
+    format: 計算
+    statement: |
+      指出不定型，並用羅必達法則計算 \lim_{x\to\infty}x^3\left(\frac{1}{x}-\sin\frac{1}{x}\right)。
+    answer: "1/6"
+    check: {expr: "limit(x**3*(1/x - sin(1/x)), x, oo)", expect: "1/6"}
+    steps:
+      - do: x → ∞ 時 x³ → ∞、1/x − sin(1/x) → 0，是 ∞·0 型
+        skills: [A06, L11]
+      - do: 令 y = 1/x，改寫成 (y − sin y)/y³，y → 0⁺，是 0/0 型
+        skills: [A06, P06a]
+      - do: 羅必達得 (1 − cos y)/(3y²)，仍是 0/0；再用一次得 sin y/(6y) → 1/6
+        skills: [A05, R04, L07]
+    wrong_answers:
+      - pick: "0"
+        likely_gap: A06
+        reason: 把 ∞·0 當成 0
+        evidence: 推測
+      - pattern: 第一次求導後代入得 0/0，就說極限不存在
+        likely_gap: L02
+        reason: 0/0 是不定型，不是「不存在」；要再化簡或再用一次羅必達
+        evidence: 推測
+    notes: 也可以不換變數，直接對 (1/x − sin(1/x))/x^(−3) 用三次羅必達（官方詳解的第一種解法）。
+
+  - id: NYCU-106-S8
+    source: {school: 陽明交大, exam: 106 學年微積分甲(一)會考（A 卷）, number: 單選 8, file: doc/raw/nycu/106_exam.pdf}
+    section: "4.4"
+    format: 單選
+    statement: |
+      \lim_{x\to1}\left(\frac{x}{x-1}-\frac{1}{\ln x}\right) = ?
+    choices: {A: "1", B: "\\frac{1}{2}", C: "0", D: "\\infty"}
+    answer: B
+    check: {expr: "limit(x/(x - 1) - 1/log(x), x, 1)", expect: "1/2"}
+    steps:
+      - do: x → 1 時兩項都趨近無限大，是 ∞ − ∞ 型；通分成 (x ln x − x + 1)/((x − 1) ln x)，是 0/0 型
+        skills: [A06, P01a]
+      - do: 羅必達：分子導數 ln x，分母導數 ln x + (x − 1)/x，仍是 0/0
+        skills: [A05, R07, R03]
+      - do: 再用一次：(1/x)/(1/x + 1/x²) → 1/2
+        skills: [A05, R07]
+    wrong_answers:
+      - pick: C
+        likely_gap: A06
+        reason: 把 ∞ − ∞ 當成 0
+        evidence: 推測
+      - pick: D
+        likely_gap: A06
+        reason: 以為 ∞ − ∞ 還是無限大
+        evidence: 推測
+      - pick: A
+        likely_gap: L02
+        reason: 第一次求導後代入得 0/0，就當成 1
+        evidence: 推測

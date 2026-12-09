@@ -27,7 +27,8 @@ IMAGE_ONLY_PROMPT = "請拆解圖片中的題目。"
 
 # Few-shot examples: different sections and formats. When one of them is the problem being
 # evaluated (leave-one-out), the next spare takes its place.
-EXAMPLE_IDS = ["NYCU-100-2.3-S1", "NTU-108-1A-1b", "NTU-107-1A-1b", "NYCU-114-S1"]
+EXAMPLE_IDS = ["NYCU-100-2.3-S1", "NTU-108-1A-1b", "NTU-107-1A-1b", "NYCU-114-S1",
+               "NTU-111-M1-1719-3b", "NYCU-106-S8"]  # last two: chapter 3 and 4
 SPARE_IDS = ["NTU-109-M1-0612-1a", "NTU-110-M1-0105-1a", "NYCU-103-2.8-S1"]
 
 
@@ -120,7 +121,7 @@ def build_prompt(bank, exclude=None):
 3. 步驟用繁體中文（台灣用語）寫，一步做一件事，2–5 步。數學式可以用 Unicode 符號（x²、√、→）或不加 $ 的 LaTeX，不要使用 $ 符號。
 4. statement 是整理後的題目本身（LaTeX、不加 $，不含選項）；選擇題的選項放在 choices。
 5. answer 是給學生看的最終答案（選擇題寫選項字母）。
-6. check_expr／check_expect 是給 SymPy 驗算的式子，變數用 x，只能用 limit、diff、sqrt、sin、cos、tan、exp、log、Abs、pi、E、oo 等基本函數，例如 check_expr = "limit(sin(3*x)/x, x, 0)"、check_expect = "3"；單邊極限寫 limit(f, x, 0, '+') 或 '-'；有多個答案時用 Tuple(a, b)。選擇題的 check_expect 寫正確選項的值，不是字母。答案無法用一個數值或式子表達時（證明、觀念題），兩者都填空字串。
+6. check_expr／check_expect 是給 SymPy 驗算的式子，變數用 x（隱函數另用 y、相關變率可用 t），只能用 limit、diff、sqrt、sin、cos、tan、exp、log、Abs、pi、E、oo 等基本函數，例如 check_expr = "limit(sin(3*x)/x, x, 0)"、check_expect = "3"；單邊極限寫 limit(f, x, 0, '+') 或 '-'；有多個答案時用 Tuple(a, b)。隱函數的 dy/dx 用 idiff(左邊減右邊, y, x)（二階導數加第四個參數 2）；代入數值用 subs(式子, x, 6)，兩個變數就寫兩層 subs(subs(式子, x, 6), y, 3)，不能寫成 .subs(...)。解方程式用 solve(式子, x)，多個解時 check_expect 寫由小到大的 Tuple。選擇題的 check_expect 寫正確選項的值，不是字母。答案無法用一個數值或式子表達時（證明、觀念題），兩者都填空字串。
 
 ## 範例
 {examples}

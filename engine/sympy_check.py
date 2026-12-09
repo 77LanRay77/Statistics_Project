@@ -149,6 +149,15 @@ def two_sided_limit(e, z, z0, dir=None):
 ns["limit"] = two_sided_limit
 
 
+def subs(e, old, new):
+    """Function form of e.subs(old, new): model-written checks may not use attribute access,
+    so a value on a curve is written subs(subs(idiff(F, y, x), x, 6), y, 3)."""
+    return sp.sympify(e).subs(old, new)
+
+
+ns["subs"] = subs
+
+
 def evaluate(expr, expect, namespace=ns, curve=None):
     """Return (passed, computed value as text). `curve` is a string like "x**2 + y**2 - 25"."""
     got = sp.sympify(expr, locals=namespace)
@@ -167,10 +176,19 @@ SAFE_NAMES = {
     "limit", "diff", "sqrt", "root", "cbrt", "Abs", "sign", "floor", "ceiling",
     "sin", "cos", "tan", "cot", "sec", "csc", "asin", "acos", "atan", "acot",
     "sinh", "cosh", "tanh", "exp", "log", "ln", "pi", "E", "oo", "zoo", "nan",
-    "Rational", "Tuple", "Max", "Min", "factorial",
+    "Rational", "Tuple", "Max", "Min", "factorial", "idiff", "solve", "subs",
     "x", "y", "z", "t", "h", "n", "k", "a",
 }
-safe_ns = {name: ns[name] for name in SAFE_NAMES}
+
+
+def _solve(*args):
+    """solve() for model-written checks: one solution as itself, several as a Tuple in
+    increasing order (the expect side cannot write a list or a set)."""
+    sols = list(sp.ordered(sp.solve(*args)))
+    return sols[0] if len(sols) == 1 else sp.Tuple(*sols)
+
+
+safe_ns = {name: ns[name] for name in SAFE_NAMES} | {"solve": _solve}
 _SAFE_CHARS = re.compile(r"^[A-Za-z0-9_\s+\-*/^().,]*$")
 _IDENT = re.compile(r"[A-Za-z_]\w*")
 

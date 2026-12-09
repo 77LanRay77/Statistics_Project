@@ -40,8 +40,8 @@ CLASSES = {  # code -> (relative size, planted weak nodes)
     "": (0.5, []),
 }
 # 0.45 was too weak to find reliably: over seeds 1–8 only one found two planted weaknesses.
-# With 0.6 (per-node draws since 2026-12-10), seeds 1–8 flag no wrong node; six find two or more,
-# seed 2 finds one and seed 6 none.
+# With 0.6 (per-node draws, chapter 1–2 problems only, since 2026-12-10), seeds 1–8 flag no wrong
+# node; five (3, 4, 6, 7, 8) find two or more, seeds 2 and 5 find one, seed 1 none.
 WEAK_GAP = 0.6
 SLIP, GUESS, LEARN = 0.05, 0.25, 0.7
 
@@ -122,7 +122,9 @@ def main():
 
     bank = load_bank()
     rng = random.Random(args.seed)
-    targets = list(bank.targets)
+    # Chapter 1–2 problems only: the planted weaknesses are chapter-2 skills, and a fixed pool
+    # keeps the dataset (and the test calibrated on it) from shifting each time problems are added.
+    targets = [i for i, t in bank.targets.items() if str(t.get("section", "")).split(".")[0] in ("1", "2")]
     rng.shuffle(targets)
     popularity = [1 / (rank + 1) for rank in range(len(targets))]   # a few problems are asked a lot
     t = datetime(2026, 12, 9, 9, 0)
