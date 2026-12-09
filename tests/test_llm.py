@@ -82,6 +82,34 @@ def test_unusable_answers_raise(bad, message):
         llm.parse_response(text, B)
 
 
+# y = 5^(x³−6x²+4): only the exponent rewrite is on the map; the rest needs Chapter 3.
+PARTLY_OUTSIDE = {
+    **GOOD, "scope_note": "連鎖律與指數函數的導數超出範圍",
+    "statement": "y = 5^{x^3-6x^2+4}，求 y'",
+    "steps": [{"do": "把 y 看成 5^u 與 u = x^3-6x^2+4 的合成", "skills": ["P06a"], "outside": ""},
+              {"do": "u' = 3x^2-12x", "skills": [], "outside": "冪次法則"},
+              {"do": "y' = 5^u ln5 · u'", "skills": ["P07a"], "outside": "連鎖律、指數函數的導數"}],
+    "answer": "5^{x^3-6x^2+4} ln5 (3x^2-12x)", "check_expr": "diff(5**(x**3-6*x**2+4), x)",
+    "check_expect": "5**(x**3-6*x**2+4)*log(5)*(3*x**2-12*x)",
+}
+
+
+def test_out_of_scope_steps_are_named_not_mapped():
+    data = llm.parse_response(json.dumps(PARTLY_OUTSIDE, ensure_ascii=False), B)
+    target = llm.to_target(data)
+    assert target["ai"]["outside"] == ["冪次法則", "連鎖律", "指數函數的導數"]
+    assert target["steps"][1] == {"do": "u' = 3x^2-12x", "skills": [], "outside": "冪次法則"}
+    assert "outside" not in target["steps"][0]
+    nodes, skills = required_nodes(B, target)
+    assert skills == {"P06a", "P07a"} and "D02" not in nodes
+
+
+def test_problem_with_every_step_outside_is_out_of_scope():
+    steps = [{"do": "u' = 3x^2-12x", "skills": [], "outside": "冪次法則"}]
+    data = llm.parse_response(json.dumps({**GOOD, "steps": steps}, ensure_ascii=False), B)
+    assert data["in_scope"] is False and "冪次法則" in data["scope_note"]
+
+
 def test_out_of_scope_needs_no_steps():
     data = llm.parse_response(json.dumps({**GOOD, "in_scope": False, "scope_note": "積分", "steps": []}), B)
     assert data["in_scope"] is False
@@ -167,6 +195,21 @@ def test_out_of_scope_problem_stays_on_the_pick_page(monkeypatch):
     send_text(at, "求 ∫x dx（測試 2）")
     assert at.session_state.stage == "pick"
     assert any("超出目前的範圍" in w.value for w in at.warning)
+
+
+def test_all_known_but_partly_outside_says_what_is_missing(monkeypatch):
+    at = run_app(monkeypatch, PARTLY_OUTSIDE)
+    send_text(at, "設 y = 5^(x³−6x²+4)，求 y'（測試 3）")
+    assert any("冪次法則（超出目前範圍）" in m.value for m in at.markdown)
+    click(at, "開始檢查")
+    for _ in range(30):
+        if at.session_state.stage != "check":
+            break
+        at.radio[0].set_value(at.session_state.check.current["answer"]).run()
+        click(at, "送出")
+    assert at.session_state.stage == "plan"
+    assert not any("步驟之間的串接" in s.value for s in at.success)
+    assert any("「連鎖律」" in w.value for w in at.warning)
 
 
 # ── Images ─────────────────────────────────────────────────────────────────────

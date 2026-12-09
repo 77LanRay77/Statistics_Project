@@ -264,6 +264,14 @@ def ai_note(target):
         st.info("這題由 AI 拆解，答案沒能用 SymPy 驗算，解法可能有錯。")
 
 
+def step_skills(step):
+    """The skills a solution step uses, out-of-scope ones (AI-split problems) marked."""
+    names = [B.node_name(s) for s in step["skills"]]
+    if step.get("outside"):
+        names.append(f"{step['outside']}（超出目前範圍）")
+    return "、".join(names)
+
+
 def learned_nodes():
     learning = state.get("learning")
     done = set(learning.learned + learning.skipped) if learning else set()
@@ -343,8 +351,7 @@ elif state.stage == "map":
         st.markdown(f"這題用到 **{len(skills)}** 項直接能力，往下追溯共 **{len(nodes)}** 項。")
         st.markdown("**解題會經過這些步驟：**")
         for i, step in enumerate(target["steps"], 1):
-            names = "、".join(B.node_name(s) for s in step["skills"])
-            st.markdown(f"{i}. 需要：{names}")
+            st.markdown(f"{i}. 需要：{step_skills(step)}")
         st.markdown("---")
         st.markdown(f"接下來用最多 {CHECK_QUESTIONS} 題小題目，找出你已經會的（綠色）和還不會的（紅色），"
                     "之後只教紅色的部分。")
@@ -394,8 +401,15 @@ elif state.stage == "plan":
     with left:
         show_map(target, node_states(session, nodes, learned=set(state.mastered)))
     with right:
+        outside = (target.get("ai") or {}).get("outside")
         if not gaps:
-            st.success("檢查的能力你都會！卡住的地方可能是步驟之間的串接。")
+            if outside:
+                st.success("地圖上的能力你都會！")
+                st.warning(f"這題還需要{'、'.join(f'「{n}」' for n in outside)}，超出目前範圍，"
+                           "系統還沒辦法檢查和教學。卡住的可能是這部分，建議看課本相關章節或請老師協助；"
+                           "解法會標出用到它的步驟。")
+            else:
+                st.success("檢查的能力你都會！卡住的地方可能是步驟之間的串接。")
             if st.button("直接看這題的解法", type="primary"):
                 go("solve")
                 st.rerun()
@@ -409,6 +423,8 @@ elif state.stage == "plan":
             for i, n in enumerate(learning_order(B, gaps), 1):
                 tag = "要學" if n in roots else "學完上面後再確認"
                 st.markdown(f"{i}. {B.node_name(n)}　<small>（{tag}）</small>", unsafe_allow_html=True)
+            if outside:
+                st.caption(f"這題另外還需要{'、'.join(outside)}，超出目前範圍，地圖沒有包含。")
             if st.button("開始學習", type="primary"):
                 state.learning = LearningSession(B, gaps, roots, [r.item_id for r in session.records])
                 go("learn")
@@ -519,9 +535,8 @@ else:
             show_choices(target["choices"])
         state.setdefault("revealed", 0)
         for i, step in enumerate(target["steps"][:state.revealed], 1):
-            names = "、".join(B.node_name(s) for s in step["skills"])
             md(step["do"], f"**步驟 {i}：** ")
-            st.caption(f"用到：{names}")
+            st.caption(f"用到：{step_skills(step)}")
         ai_note(target)
         if state.revealed < len(target["steps"]):
             if st.button("看下一步", type="primary"):

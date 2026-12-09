@@ -14,6 +14,7 @@ Credentials: `gcloud auth application-default login` (no API key) on a laptop; o
 """
 import json
 import os
+import re
 from pathlib import Path
 
 from .sympy_check import check_untrusted
@@ -81,7 +82,7 @@ def as_output(target):
         "statement": target["statement"].strip(),
         "format": target["format"],
         "choices": [{"key": k, "text": str(v)} for k, v in (target.get("choices") or {}).items()],
-        "steps": [{"do": s["do"], "skills": s["skills"]} for s in target["steps"]],
+        "steps": [{"do": s["do"], "skills": s["skills"], "outside": ""} for s in target["steps"]],
         "answer": str(target["answer"]),
         "check_expr": check.get("expr", ""),
         "check_expect": check.get("expect", ""),
@@ -99,9 +100,10 @@ def build_prompt(bank, exclude=None):
 
 ## 範圍
 Stewart 第 2 章「極限與導數」（2.2–2.8）以及它的先備知識。導數只到「用極限定義求導數」，不含微分公式（乘法律、連鎖律等）、積分、導數的應用。
-- 只要有任何一步能用下面的節點描述，in_scope 就設為 true。部分步驟或選項需要範圍外的工具（例如羅必達、連鎖律、凹凸性）時：照常拆完整題，範圍外的那一步標最接近的節點，並在 do 的開頭寫「（超出範圍：羅必達）」這類說明；scope_note 用一句話說明哪部分超出範圍。
-- 只有整題都和這些節點無關（例如純積分題、最佳化應用題）時，in_scope 才設為 false，scope_note 用一句話說明原因，steps 留空陣列。
-- 完全在範圍內時 scope_note 填空字串。
+- 只要有任何一步真的用到下面的節點，in_scope 就設為 true。部分步驟需要範圍外的工具（例如冪次法則、連鎖律、指數函數的導數、羅必達、凹凸性）時：照常拆完整題，範圍外的那一步在 outside 寫出用到的範圍外能力名稱（多個用「、」分隔，例如「連鎖律、指數函數的導數」），skills 只標這一步「真的用到」的範圍內節點，沒有就留空陣列。
+- 不要用範圍內的節點代替範圍外的能力：例如用微分公式求導的步驟不要標 D02（導數的定義），因為解題時沒有用極限定義。
+- 範圍內的步驟 outside 填空字串。有範圍外的步驟時，scope_note 用一句話說明哪部分超出範圍；完全在範圍內時 scope_note 填空字串。
+- 整題都和這些節點無關（例如純積分題、最佳化應用題），或每一步的 skills 都是空的時，in_scope 設為 false，scope_note 用一句話說明原因，steps 留空陣列。
 
 ## 圖片
 學生可能上傳題目的照片或截圖（也可能同時附上文字說明）。
@@ -113,7 +115,7 @@ Stewart 第 2 章「極限與導數」（2.2–2.8）以及它的先備知識。
 {nodes}
 
 ## 標註規則
-1. 每一步只標「這一步直接用到」的 1–3 個節點；不要標它的先備（先備會由圖譜自動推得）。
+1. 每一步只標「這一步直接用到」的 0–3 個節點（只有範圍外的步驟可以是 0 個）；不要標它的先備（先備會由圖譜自動推得）。
 2. skills 只能使用上面清單中的 id。
 3. 步驟用繁體中文（台灣用語）寫，一步做一件事，2–5 步。數學式可以用 Unicode 符號（x²、√、→）或不加 $ 的 LaTeX，不要使用 $ 符號。
 4. statement 是整理後的題目本身（LaTeX、不加 $，不含選項）；選擇題的選項放在 choices。
@@ -141,8 +143,9 @@ def response_schema(bank):
             "steps": {"type": "array", "items": {
                 "type": "object",
                 "properties": {"do": {"type": "string"},
-                               "skills": {"type": "array", "items": {"type": "string", "enum": node_ids}}},
-                "required": ["do", "skills"]}},
+                               "skills": {"type": "array", "items": {"type": "string", "enum": node_ids}},
+                               "outside": {"type": "string"}},
+                "required": ["do", "skills", "outside"]}},
             "answer": {"type": "string"},
             "check_expr": {"type": "string"},
             "check_expect": {"type": "string"},
@@ -168,8 +171,15 @@ def parse_response(text, bank):
     unknown = {s for step in steps for s in step.get("skills", [])} - bank.nodes.keys()
     if unknown:
         raise SplitError(f"出現圖譜中沒有的節點：{sorted(unknown)}")
-    if any(not step.get("skills") for step in steps):
+    for step in steps:
+        step["outside"] = str(step.get("outside") or "").strip()
+    if any(not step.get("skills") and not step["outside"] for step in steps):
         raise SplitError("有步驟沒有標節點")
+    if not any(step.get("skills") for step in steps):
+        # Every step needs tools outside the graph: nothing on the map could be checked.
+        names = "、".join(outside_skills(steps))
+        return {**data, "in_scope": False, "steps": [],
+                "scope_note": f"這題用到的能力（{names}）都超出目前範圍"}
     # The renderer wraps LaTeX in $…$ itself; a stray $ from the model would break it.
     for key in ("statement", "answer"):
         data[key] = str(data.get(key, "")).replace("$", "")
@@ -178,6 +188,12 @@ def parse_response(text, bank):
     for choice in data.get("choices") or []:
         choice["text"] = str(choice["text"]).replace("$", "")
     return data
+
+
+def outside_skills(steps):
+    """The out-of-scope skills the steps name, each once, in order."""
+    names = [n.strip() for step in steps for n in re.split(r"[、,，]", step.get("outside") or "")]
+    return list(dict.fromkeys(n for n in names if n))
 
 
 def image_mime(filename, mime_type=""):
@@ -232,8 +248,10 @@ def to_target(data, status="none", computed=""):
         "statement": data["statement"],
         "format": data.get("format", "計算"),
         "choices": {c["key"]: c["text"] for c in data.get("choices") or []} or None,
-        "steps": [{"do": s["do"], "skills": list(dict.fromkeys(s["skills"]))} for s in data["steps"]],
+        "steps": [{"do": s["do"], "skills": list(dict.fromkeys(s["skills"])),
+                   **({"outside": s["outside"]} if s.get("outside") else {})} for s in data["steps"]],
         "answer": data["answer"],
         "ai": {"model": model_name(), "check": status, "computed": computed,
-               "scope_note": str(data.get("scope_note", "")).strip()},
+               "scope_note": str(data.get("scope_note", "")).strip(),
+               "outside": outside_skills(data["steps"])},
     }
