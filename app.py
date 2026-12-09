@@ -124,7 +124,13 @@ def current_target():
 
 @st.cache_resource
 def ai_client():
-    return llm.make_client()
+    # On Streamlit Community Cloud the service-account key is in the app's secrets;
+    # on a laptop there is no secrets file and the gcloud login is used.
+    try:
+        key = st.secrets.get("gcp_service_account")
+    except Exception:  # noqa: BLE001 - no secrets.toml
+        key = None
+    return llm.make_client(key)
 
 
 @st.cache_data(show_spinner=False, max_entries=50)

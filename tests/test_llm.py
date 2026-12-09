@@ -116,7 +116,7 @@ def run_app(monkeypatch, reply):
     import streamlit as st
     st.cache_resource.clear()  # the app caches the client and the AI results
     st.cache_data.clear()
-    monkeypatch.setattr(llm, "make_client", lambda: fake_client(reply))
+    monkeypatch.setattr(llm, "make_client", lambda key=None: fake_client(reply))
     at = AppTest.from_file(APP, default_timeout=60).run()
     assert not at.exception
     return at

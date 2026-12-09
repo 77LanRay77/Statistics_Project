@@ -186,6 +186,7 @@ records/              使用紀錄 SQLite（usage.sqlite3 真實、simulated.sql
   - 第 7 週試用盡量找不同微積分課程（不只微甲）的同學，順便看診斷題與練習題的難度是否合適。
   - 推上 GitHub 公開 repo：https://github.com/77LanRay77/Statistics_Project（分支 `main`）。`.gitignore` 排除 `doc/raw/`（原始考卷 PDF）、`records/*.sqlite3`（使用紀錄）、`.venv`、快取與機密檔。`data/target_problems.yaml`（逐字抄錄的考古題）使用者已確認題目公開，一起推上去。
   - 刪除 `doc/本地模型主機設定.md`（Ollama／Tailscale 備案已放棄）；PROJECT.md 移除同學的 Tailscale IP 與 GCP 專案 ID。
+  - 準備部署到 Streamlit Community Cloud（GitHub push 後自動重新部署）：新增 `requirements.txt`；`llm.make_client()` 可接服務帳戶金鑰，`app.py` 從 `st.secrets["gcp_service_account"]` 讀取（本機沒有 secrets 時照舊用 gcloud 登入）。pytest 122 項全過。限制：雲端的 SQLite 使用紀錄會在 App 重啟時清空，正式收資料要改用外部資料庫或定期匯出。
 
 ## 未來展望
 

@@ -9,7 +9,8 @@ Configuration (environment variables, all optional):
     GEMINI_MODEL           default "gemini-3.8-flash"
     GOOGLE_CLOUD_PROJECT   default: the project of the gcloud application-default login
     GOOGLE_CLOUD_LOCATION  default "global"
-Credentials: `gcloud auth application-default login` (no API key).
+Credentials: `gcloud auth application-default login` (no API key) on a laptop; on a server
+(e.g. Streamlit Community Cloud) pass the service-account key's fields to make_client().
 """
 import json
 import os
@@ -33,14 +34,22 @@ def model_name():
     return os.environ.get("GEMINI_MODEL", DEFAULT_MODEL)
 
 
-def make_client():
+def make_client(service_account=None):
+    """A Vertex AI client. service_account: the fields of a service-account JSON key (a dict),
+    used where there is no gcloud login; otherwise application-default credentials."""
     from google import genai  # imported lazily: tests and the bank-only app need no SDK
 
+    credentials = None
     project = os.environ.get("GOOGLE_CLOUD_PROJECT")
+    if service_account:
+        from google.oauth2 import service_account as sa
+        credentials = sa.Credentials.from_service_account_info(
+            dict(service_account), scopes=["https://www.googleapis.com/auth/cloud-platform"])
+        project = project or service_account["project_id"]
     if not project:
         import google.auth
         _, project = google.auth.default()
-    return genai.Client(vertexai=True, project=project,
+    return genai.Client(vertexai=True, project=project, credentials=credentials,
                         location=os.environ.get("GOOGLE_CLOUD_LOCATION", "global"))
 
 

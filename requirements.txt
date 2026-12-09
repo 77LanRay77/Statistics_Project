@@ -1,0 +1,7 @@
+streamlit>=1.50
+sympy>=1.14
+pyyaml>=6.0
+pandas
+altair
+google-genai>=3.7
+google-auth
