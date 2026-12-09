@@ -72,11 +72,13 @@ ol.do li,ul.do li{margin-bottom:6px}
 dl.faq{margin:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px 40px}
 dl.faq dt{font-weight:700;margin-bottom:4px}
 dl.faq dd{margin:0;color:var(--soft)}
-details{border:1px solid var(--line);border-radius:12px;padding:14px 18px;background:var(--bg)}
-summary{cursor:pointer;font-weight:700;font-size:18px}
 pre{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-size:14px;line-height:1.5;overflow-x:auto}
 code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9em;overflow-wrap:anywhere}
 .foot{color:var(--soft);font-size:14px}
+.open{margin:22px 0 0}
+.cta{display:inline-block;background:#ff4b4b;color:#fff;font-weight:700;font-size:18px;border-radius:10px;padding:10px 22px;text-decoration:none}
+.cta:hover{filter:brightness(1.08)}
+.cta:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 @media(max-width:900px){
   .grid{grid-template-columns:minmax(0,1fr)}
   .grid figure,.grid .shots2{order:-1}
@@ -99,6 +101,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9em;over
     <h1>微積分學習地圖：使用說明</h1>
     <p class="lead">帶著一題不會的微積分題目進來。系統會畫出這題需要的能力、用幾題小題目找出你真正卡住的基礎，只教你缺的那一塊，最後陪你把原題做完。</p>
     <div class="meta"><span><b>範圍</b>　極限與導數的定義（Stewart 第 2 章）及它的先備</span><span><b>一題大約</b>　10–20 分鐘</span><span><b>需要</b>　瀏覽器，不用登入</span></div>
+    <p class="open"><a class="cta" href="https://calculus-map-580838077238.asia-east1.run.app" target="_blank" rel="noopener">開啟學習地圖 →</a></p>
     <ol class="route" aria-label="操作流程">
       <li><a href="#pick"><span class="stop" style="background:var(--target)">1</span><span class="name">給題目</span><span class="what">題庫選或自己貼</span></a></li>
       <li><a href="#map"><span class="stop" style="background:var(--none)">2</span><span class="name">能力地圖</span><span class="what">這題要會什麼</span></a></li>
@@ -247,7 +250,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9em;over
       <div><dt>AI 拆的題目可靠嗎？</dt><dd>大部分可靠，但不保證。看第 2 站地圖上方的框：綠色代表答案驗算過；黃色或藍色時，請把解法當參考，有疑問可以問老師或助教。</dd></div>
       <div><dt>題目只有一部分超出範圍怎麼辦？</dt><dd>系統還是會拆，地圖上方會說明哪一部分超出範圍（例如需要羅必達法則）。地圖只涵蓋範圍內的能力。</dd></div>
       <div><dt>中途重新整理頁面會怎樣？</dt><dd>進度不會保存，會回到第 1 站，學習紀錄也會清空。按「換一題」會清掉這一題的進度，但會保留「這次的學習紀錄」。</dd></div>
-      <div><dt>出現「連不上 AI 服務」？</dt><dd>代表電腦連不到 AI。可以先改用「從題庫選題」，或請負責架設的同學檢查網路與登入（見下方）。</dd></div>
+      <div><dt>出現「連不上 AI 服務」？</dt><dd>代表暫時連不到 AI。可以先改用「從題庫選題」，或過幾分鐘再試；一直不行的話請告訴負責的同學。</dd></div>
       <div><dt>檢查題目我都會，為什麼還要做？</dt><dd>系統要確認哪些能力你已經會，才能跳過它們。答對的能力底下的基礎都不會再問，平均大約 8 題就結束。</dd></div>
       <div><dt>我的作答會被記錄嗎？</dt><dd>只有在首頁勾選「我同意匿名記錄這次的使用」時才會記錄，而且不存姓名、學號或任何個人資料，用來統計哪些能力最多人卡住。沒勾選就不會存檔。自己貼的題目會送到 Google 的 Gemini 拆解。</dd></div>
     </dl>
@@ -256,16 +259,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9em;over
 
 <section class="band stopband">
   <div class="wrap">
-    <details>
-      <summary>給架設的人：怎麼開啟 App</summary>
-      <p style="margin-top:12px">在專案資料夾執行：</p>
-      <pre><code>.venv/bin/streamlit run app.py</code></pre>
-      <p>瀏覽器開 <code>http://localhost:8501</code>。同一個網路的同學可以用終端機顯示的 Network URL 連進來。</p>
-      <p>「貼上自己的題目」要先登入 Google Cloud（只需做一次）：</p>
-      <pre><code>gcloud auth application-default login</code></pre>
-      <p>預設模型是 <code>gemini-3.8-flash</code>，可用環境變數 <code>GEMINI_MODEL</code>、<code>GOOGLE_CLOUD_PROJECT</code>、<code>GOOGLE_CLOUD_LOCATION</code> 更改。沒有登入時，「從題庫選題」仍然可以正常使用。</p>
-    </details>
-    <p class="foot" style="margin-top:20px">截圖中「求 lim (√(x+4) − 2)/x」與作答過程是示範用；題庫題目取自台大、陽明交大歷屆考題，僅供課堂使用。</p>
+    <p class="foot">截圖中「求 lim (√(x+4) − 2)/x」與作答過程是示範用；題庫題目取自台大、陽明交大歷屆考題，僅供課堂使用。</p>
   </div>
 </section>
 

@@ -188,7 +188,7 @@ records/              使用紀錄 SQLite（usage.sqlite3 真實、simulated.sql
   - 刪除 `doc/本地模型主機設定.md`（Ollama／Tailscale 備案已放棄）；PROJECT.md 移除同學的 Tailscale IP 與 GCP 專案 ID。
   - 部署目標改為 **GCP Cloud Run**（使用者原本的規劃；先前誤做成 Streamlit Community Cloud）：新增 `requirements.txt`、`Dockerfile`（python:3.15-slim，Streamlit 聽 `$PORT`）、`.dockerignore`、`.gcloudignore`（不上傳 `doc/`、`tests/`、`scripts/`、`records/`）。Gemini 在 Cloud Run 上用服務本身的服務帳戶（需 Vertex AI User 角色），不需要金鑰；`llm.make_client()` 仍保留可接服務帳戶金鑰（`st.secrets["gcp_service_account"]`）的寫法，本機照舊用 gcloud 登入。pytest 122 項全過。限制：容器內的 SQLite 使用紀錄在重新部署或執行個體重啟時會清空，正式收資料要改用外部資料庫（例如 Cloud SQL／Firestore）或定期匯出。
   - 已部署：https://calculus-map-580838077238.asia-east1.run.app（Cloud Run 服務 `calculus-map`，asia-east1，公開連線，最多 2 個執行個體、1 GiB、session affinity）。執行身分 `calculus-app`（Vertex AI User）；打包用 `calculus-build`（Cloud Run Builder＋Service Usage Consumer，因為專案預設的 Cloud Build 帳戶權限不足）。重新部署：`bash scripts/deploy.sh`。首頁與健康檢查回 200；「貼上題目」走 Gemini 的流程還沒在雲端實測（沙箱連不到 PyPI，裝不了 Playwright）。
-  - **2026-12-09** 使用說明（`doc/使用說明/`）發布為 GitHub Pages，當作專案主頁：https://77lanray77.github.io/Statistics_Project/ 。由 `.github/workflows/pages.yml` 部署，`main` 上這個資料夾一有改動就自動重新部署；repo 的 Website 欄位也設成這個網址。
+  - **2026-12-09** 使用說明（`doc/使用說明/`）發布為 GitHub Pages，當作專案主頁：https://77lanray77.github.io/Statistics_Project/ 。由 `.github/workflows/pages.yml` 部署，`main` 上這個資料夾一有改動就自動重新部署；repo 的 Website 欄位也設成這個網址。使用說明刪掉「給架設的人：怎麼開啟 App」（本機 streamlit／gcloud 登入教學），改在頁首放「開啟學習地圖」按鈕連到 Cloud Run；FAQ「連不上 AI 服務」改成稍後再試或告訴負責的同學。
 
 ## 未來展望
 
