@@ -3,8 +3,28 @@ import re
 
 # Runs of CJK characters and full-width punctuation are prose; everything else may be math.
 _CJK = r"[　-〿一-鿿＀-￯]+"
+_CJK_CHAR = re.compile(r"[　-〿一-鿿＀-￯]")
 # Only real LaTeX needs KaTeX; Unicode math (≤ → √ ² …) already reads fine as plain text.
 _MATHY = re.compile(r"[\\^_{}]")
+
+
+def _split_prose(text):
+    """Split `text` at runs of CJK, like re.split(f"({_CJK})", text), except that CJK inside
+    braces stays with the math around it: in x^2 \\text{ 或 } y^2 the 或 is part of the formula.
+    Escaped braces (\\{ \\}, as in \\left\\{) are not counted."""
+    parts, buf, depth, prose = [], "", 0, False
+    for i, ch in enumerate(text):
+        is_prose = depth == 0 and bool(_CJK_CHAR.match(ch))
+        if is_prose != prose:
+            parts.append(buf)
+            buf, prose = "", is_prose
+        buf += ch
+        if not is_prose and (i == 0 or text[i - 1] != "\\"):
+            depth = depth + 1 if ch == "{" else max(depth - 1, 0) if ch == "}" else depth
+    parts.append(buf)
+    if depth:  # unbalanced braces (a typo): fall back to splitting at every CJK run
+        return re.split(f"({_CJK})", text)
+    return parts
 
 
 _MD_PREFIX = re.compile(r"^(#{1,6}\s+|\d+\.\s+|[-*]\s+|\*\*[^*]+\*\*\s*)")
@@ -21,9 +41,8 @@ def to_markdown(text):
         return prefix.group(0) + to_markdown(text[prefix.end():])
     if text.startswith("$"):
         return text
-    parts = re.split(f"({_CJK})", text)
     out = []
-    for part in parts:
+    for part in _split_prose(text):
         if not part or re.fullmatch(_CJK, part) or not _MATHY.search(part):
             out.append(part)
             continue

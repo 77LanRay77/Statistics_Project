@@ -36,3 +36,14 @@ def test_every_display_string_has_balanced_math():
         for line in to_markdown(s).split("\n"):
             assert line.count("$") % 2 == 0, line
             assert not re.search(r"\$\s*(#|\*\*|\d+\.\s)", line), line
+
+
+@pytest.mark.parametrize("text, expected", [
+    # Chinese inside \text{…} is part of the formula, not prose that splits it in two
+    (r"x^{-\frac{1}{2}} \text{ 或 } \frac{1}{\sqrt{x}}", r"$x^{-\frac{1}{2}} \text{ 或 } \frac{1}{\sqrt{x}}$"),
+    (r"當 x^2 \leq 1 時，答案是 \frac{1}{2}", r"當 $x^2 \leq 1$ 時，答案是 $\frac{1}{2}$"),
+    (r"f(x)=\left\{ x^2 當 x>0", r"$f(x)=\left\{ x^2$ 當 x>0"),      # escaped brace not counted
+    (r"\frac{1}{2 等於", r"$\frac{1}{2$ 等於"),                       # unbalanced: old split
+])
+def test_cjk_inside_braces_stays_in_the_math(text, expected):
+    assert to_markdown(text) == expected
