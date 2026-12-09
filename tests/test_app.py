@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 
 from engine import load_bank
+from tests.conftest import pick_group
 
 AppTest = pytest.importorskip("streamlit.testing.v1").AppTest
 
@@ -41,7 +42,7 @@ def answer_until_stage_changes(at, stage, choice="A", limit=60):
 
 @pytest.mark.parametrize("target_index", [0, 1, 5, 20, 40])
 def test_full_flow_from_map_to_solution(target_index):
-    at = AppTest.from_file(APP, default_timeout=30).run()
+    at = pick_group(AppTest.from_file(APP, default_timeout=30).run())
     assert not at.exception
     target_id = list(load_bank().targets)[target_index]
     at.selectbox(key="target_pick").set_value(target_id).run()
@@ -71,7 +72,7 @@ def test_full_flow_from_map_to_solution(target_index):
 
 def start_learning(target_id):
     """Run the check answering (A) everywhere; return the app at the learning stage, or None."""
-    at = AppTest.from_file(APP, default_timeout=30).run()
+    at = pick_group(AppTest.from_file(APP, default_timeout=30).run())
     at.selectbox(key="target_pick").set_value(target_id).run()
     click(at, "看看這題需要哪些能力")
     click(at, "開始檢查")

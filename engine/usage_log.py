@@ -1,8 +1,8 @@
 """Anonymous usage records in SQLite: what students asked, what the check found, what they learned.
 
-Only students who tick the consent box are recorded. No name, student number or IP is stored;
-the group code is "<school> <department>", both picked from data/schools.yaml (required to be
-recorded; older records may have a free-typed class code or none). student_token is
+Every problem started is recorded (the first page says so). No name, student number or IP is
+stored; the group code is "<school> <department>", both picked from data/schools.yaml and required
+before a problem starts (older records may have a free-typed class code or none). student_token is
 a random id made when the app is opened, so one visit's problems can be counted as one person.
 
 Tables (one row per …):
@@ -103,7 +103,7 @@ def now():
 
 
 def load_schools(path=SCHOOLS_FILE):
-    """(schools, departments) for the consent dropdowns; every school shares one department list."""
+    """(schools, departments) for the first page's dropdowns; every school shares one department list."""
     data = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
     return data["schools"], data["departments"]
 

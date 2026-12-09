@@ -54,7 +54,7 @@ if source != "真實紀錄":
 
 ov = us.overview(data)
 if ov["sessions"] == 0:
-    st.info("還沒有紀錄。學生在首頁勾選「我同意匿名記錄這次的使用」後才會記錄；"
+    st.info("還沒有紀錄。學生在首頁選好學校與科系、開始一題後就會記錄；"
             "要先看示範，可執行 `.venv/bin/python scripts/seed_usage.py` 產生模擬資料。")
     st.stop()
 

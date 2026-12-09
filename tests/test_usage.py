@@ -12,6 +12,7 @@ from engine import usage_stats as us
 from engine.learning import LearningSession
 from engine.learning_map import required_nodes
 from engine.simulate import SimulatedStudent
+from tests.conftest import pick_group
 from engine.usage_log import UsageLog, group_code, load_schools, normalize_group, problem_hash
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -229,12 +230,6 @@ def walk_to_solution(at):
     assert at.session_state.stage == "solve"
 
 
-def test_app_records_nothing_without_consent(usage_db):
-    at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=30).run()
-    walk_to_solution(at)
-    assert not usage_db.exists() or rows(usage_db, "SELECT COUNT(*) FROM sessions") == [(0,)]
-
-
 def test_school_list_loads_and_group_code_needs_both():
     schools, departments = load_schools()
     assert "國立臺北科技大學" in schools and "資訊工程系" in departments
@@ -247,29 +242,25 @@ def start_button(at):
     return next(b for b in at.button if b.label == "看看這題需要哪些能力")
 
 
-def test_app_requires_school_and_department_once_consent_is_given(usage_db):
+def test_app_requires_school_and_department_before_starting(usage_db):
     at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=30).run()
-    assert not start_button(at).disabled                      # no consent: nothing required
-    assert at.selectbox(key="_school").disabled
-    at.checkbox[0].check().run()
-    assert start_button(at).disabled and at.warning and at.chat_input[0].disabled
+    assert not at.expander and not at.checkbox                 # always shown, not optional
+    assert start_button(at).disabled and at.chat_input[0].disabled and at.info
     assert at.selectbox(key="_department").disabled            # pick the school first
     at.selectbox(key="_school").set_value("國立臺北科技大學").run()
     assert start_button(at).disabled
     at.selectbox(key="_department").set_value("資訊工程系").run()
-    assert not start_button(at).disabled and not at.warning
+    assert not start_button(at).disabled and not at.chat_input[0].disabled
+    assert not any("請先選擇學校與科系" in i.value for i in at.info)
 
 
-def test_app_records_a_session_with_consent_and_keeps_the_choice(usage_db):
-    at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=30).run()
-    at.checkbox[0].check().run()
-    at.selectbox(key="_school").set_value("國立臺北科技大學").run()
-    at.selectbox(key="_department").set_value("資訊工程系").run()
+def test_app_records_every_session_and_keeps_the_choice(usage_db):
+    at = pick_group(AppTest.from_file(str(ROOT / "app.py"), default_timeout=30).run())
     walk_to_solution(at)
     click(at, "換一題")
-    assert at.checkbox[0].value is True
     assert at.selectbox(key="_school").value == "國立臺北科技大學"
     assert at.selectbox(key="_department").value == "資訊工程系"
+    assert not start_button(at).disabled
     (row,) = rows(usage_db, "SELECT group_code, stage_reached, student_token FROM sessions")
     assert row[0] == "國立臺北科技大學 資訊工程系" and row[1] == "solve" and row[2]
     assert rows(usage_db, "SELECT COUNT(*) FROM answers")[0][0] > 0

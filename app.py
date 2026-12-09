@@ -35,8 +35,8 @@ state.setdefault("stage", "pick")
 state.setdefault("student_token", uuid.uuid4().hex)  # anonymous: one per app visit
 
 
-# survive "換一題": the consent choice, and what was mastered during this visit (學習紀錄)
-KEEP_ON_RESET = ("consent", "school", "department", "student_token", "mastered", "practice_later")
+# survive "換一題": school and department, and what was mastered during this visit (學習紀錄)
+KEEP_ON_RESET = ("school", "department", "student_token", "mastered", "practice_later")
 state.setdefault("mastered", {})        # node -> problem id it was mastered on, in order
 state.setdefault("practice_later", {})  # node -> problem id, not mastered yet
 
@@ -55,7 +55,7 @@ def reset():
 
 
 class _NoLog:
-    """Stands in for UsageLog when the student did not agree to be recorded."""
+    """Stands in for UsageLog before a problem has started (nothing to record yet)."""
     def __getattr__(self, name):
         return lambda *args, **kwargs: None
 
@@ -65,41 +65,36 @@ def log():
 
 
 def start_log(target, source, text=None):
-    """Open a usage record for this problem, only if the student agreed."""
-    state.pop("usage_log", None)
-    if state.get("consent"):
-        state.usage_log = UsageLog()
-        state.usage_log.start(B, target, group_code(state.get("school"), state.get("department")),
-                              source, text,
-                              required_nodes(B, target), student_token=state.student_token)
+    """Open the anonymous usage record for this problem."""
+    state.usage_log = UsageLog()
+    state.usage_log.start(B, target, group_code(state.get("school"), state.get("department")),
+                          source, text, required_nodes(B, target), student_token=state.student_token)
 
 
-def consent_incomplete():
-    """Agreed to be recorded but school or department not picked yet: the problem can't start."""
-    return bool(state.get("consent")) and not group_code(state.get("school"), state.get("department"))
+def group_missing():
+    """School or department not picked yet: no problem can start."""
+    return not group_code(state.get("school"), state.get("department"))
 
 
-def consent_box():
-    with st.expander("📊 匿名使用紀錄（可選）", expanded=consent_incomplete()):
-        st.markdown("同意的話，系統會記下你選的題目、檢查結果與學習結果，以及你的學校與科系，用來統計"
-                    "「哪些能力最多人卡住」，回饋給老師安排補強教學。**不記錄姓名、學號或任何個人資料**；"
-                    "人數少於 5 人的科系不會單獨顯示。")
+def group_box():
+    """School and department, required before a problem starts; every use is recorded anonymously."""
+    with st.container(border=True):
+        st.markdown("##### :material/school: 你的學校與科系")
+        st.caption("使用時會匿名記錄你選的題目、檢查結果與學習結果，以及學校與科系，用來統計「哪些能力最多人卡住」，"
+                   "回饋給老師安排補強教學。不記錄姓名、學號或任何個人資料；人數少於 5 人的科系不會單獨顯示。")
         # Streamlit drops a widget's key when the widget is not drawn (other stages), so the
         # choice lives in plain keys and seeds the widgets each time this page is shown
-        for widget, saved, default in (("_consent", "consent", False), ("_school", "school", None),
-                                       ("_department", "department", None)):
+        for widget, saved in (("_school", "school"), ("_department", "department")):
             if widget not in state:
-                state[widget] = state.get(saved, default)
-        st.checkbox("我同意匿名記錄這次的使用", key="_consent")
+                state[widget] = state.get(saved)
         school_list, department_list = schools()
         left, right = st.columns(2)
-        left.selectbox("學校（必填）", school_list, key="_school", placeholder="選擇學校",
-                       disabled=not state._consent)
+        left.selectbox("學校（必填）", school_list, key="_school", placeholder="選擇學校")
         right.selectbox("科系（必填）", department_list, key="_department", placeholder="選擇科系",
-                        disabled=not state._consent or not state._school)
-        state.consent, state.school, state.department = state._consent, state._school, state._department
-        if consent_incomplete():
-            st.warning("已勾選同意，請選擇學校與科系後再開始；不想記錄的話取消勾選即可。")
+                        disabled=not state._school)
+        state.school, state.department = state._school, state._department
+        if group_missing():
+            st.info("請先選擇學校與科系，才能開始。", icon=":material/info:")
 
 
 def md(text, prefix=""):
@@ -212,7 +207,7 @@ def paste_tab():
                "圖中有好幾題的話，一起打上要拆第幾題。")
     sent = st.chat_input("貼上題目或截圖，按 Enter 送出", key="paste_input", accept_file=True,
                          file_type=list(llm.IMAGE_TYPES), max_upload_size=MAX_IMAGE_MB,
-                         disabled=consent_incomplete())
+                         disabled=group_missing())
     if sent:
         split_pasted(sent.text or "", sent.files[0] if sent.files else None)
 
@@ -310,7 +305,7 @@ st.title("🧭 微積分學習地圖")
 if state.stage == "pick" and state.get("pending_target"):
     confirm_read_problem()
 elif state.stage == "pick":
-    consent_box()
+    group_box()
     # back from 讀錯了: open on the paste tab, where the text is waiting to be fixed
     tab_bank, tab_own = st.tabs(["從題庫選題", "貼上自己的題目"],
                                 default="貼上自己的題目" if state.get("reedit") else None)
@@ -323,7 +318,7 @@ elif state.stage == "pick":
         md(target["statement"])
         if target.get("choices"):
             show_choices(target["choices"])
-        if st.button("看看這題需要哪些能力", type="primary", disabled=consent_incomplete()):
+        if st.button("看看這題需要哪些能力", type="primary", disabled=group_missing()):
             state.target_id = target_id
             state.pop("custom_target", None)
             start_log(target, "bank")

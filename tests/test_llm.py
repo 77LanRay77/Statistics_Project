@@ -10,6 +10,7 @@ import pytest
 from engine import llm, load_bank
 from engine.learning_map import required_nodes
 from engine.sympy_check import check_untrusted, is_safe
+from tests.conftest import pick_group
 
 B = load_bank()
 
@@ -119,7 +120,7 @@ def run_app(monkeypatch, reply):
     monkeypatch.setattr(llm, "make_client", lambda key=None: fake_client(reply))
     at = AppTest.from_file(APP, default_timeout=60).run()
     assert not at.exception
-    return at
+    return pick_group(at)
 
 
 def click(at, label):
