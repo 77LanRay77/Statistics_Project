@@ -2583,3 +2583,94 @@ items:
       C: {why: 點斜式的 x − a 寫成 a − x，正負號弄反, points_to: P09a}
       D: {why: 切點選了好算的 x = 0，但離 4.1 太遠，近似值很不準}
     explain: f(4) = 5，f′(x) = x/√(x² + 9)，f′(4) = 4/5。f(4.1) ≈ 5 + (4/5)(0.1) = 5.08（實際值約 5.0804）。
+
+  # ───────────── A05 羅必達法則：0/0 與 ∞/∞（2026-12-10，微分範圍擴充批次 5）─────────────
+  # 先備只有 L02、R05：題目只用多項式與冪次（含根號），不放 eˣ、sin、ln。
+  - id: PRB-A05-1
+    node: A05
+    kind: 概念
+    format: 單選
+    statement: 下列哪一個極限，代入後是可以用羅必達法則的不定型？
+    choices:
+      A: "\\lim_{x \\to 2} \\frac{x^{3} - 8}{x^{2} - 4}"
+      B: "\\lim_{x \\to 1} \\frac{x^{2} + 1}{x + 1}"
+      C: "\\lim_{x \\to 0} \\frac{x + 1}{x^{2}}"
+      D: "\\lim_{x \\to 1} \\frac{x - 1}{x + 1}"
+    answer: A
+    check: {expr: "Tuple(8 - 8, 2**2 - 4)", expect: "Tuple(0, 0)"}
+    distractors:
+      B: {why: 代入得 2/2，不是不定型，直接代入就是答案 1}
+      C: {why: 代入得 1/0，不是不定型}
+      D: {why: 代入得 0/2 = 0；只有分子是 0 不算不定型}
+    explain: 羅必達法則只能用在 0/0 或 ∞/∞。A 代入 x = 2，分子 8 − 8 = 0、分母 4 − 4 = 0，是 0/0；其他三個代入後都不是不定型。
+  - id: PRB-A05-2
+    node: A05
+    kind: 應用
+    format: 單選
+    statement: \lim_{x \to 1} \frac{\sqrt{3x + 1} - 2}{x - 1} 等於多少？
+    choices: {A: "\\frac{3}{4}", B: "\\frac{1}{4}", C: "\\frac{3}{2}", D: "極限不存在"}
+    answer: A
+    check: {expr: "limit((sqrt(3*x + 1) - 2)/(x - 1), x, 1)", expect: "3/4"}
+    distractors:
+      B: {why: 分子求導時漏乘內層 3x + 1 的導數 3, points_to: R05}
+      C: {why: 把 (√u)′ 寫成 u′/√u，漏了 1/2, points_to: R01}
+      D: {why: 用除法律去微整個分式，分母 (x − 1)² 代入是 0，誤以為極限不存在}
+    explain: 代入得 0/0。分子、分母分別求導：分子 3/(2√(3x + 1))、分母 1，代入 x = 1 得 3/4。
+  - id: PRB-A05-3
+    node: A05
+    kind: 應用
+    format: 單選
+    statement: \lim_{x \to 1} \frac{(2x - 1)^{3} - 1}{x^{2} - 1} 等於多少？
+    choices: {A: "3", B: "\\frac{3}{2}", C: "12", D: "極限不存在"}
+    answer: A
+    check: {expr: "limit(((2*x - 1)**3 - 1)/(x**2 - 1), x, 1)", expect: "3"}
+    distractors:
+      B: {why: 分子求導時漏乘內層 2x − 1 的導數 2, points_to: R05}
+      C: {why: 求導一次後代入得 6/2，已經不是不定型，卻又用了一次羅必達}
+      D: {why: 代入得 0/0 就說極限不存在, points_to: L02}
+    explain: 代入得 0/0。分子求導 3(2x − 1)² · 2、分母求導 2x，代入 x = 1 得 6/2 = 3。這時已經不是不定型，答案就是 3。
+
+  # ───────────── A06 其他不定型 ─────────────
+  - id: PRB-A06-1
+    node: A06
+    kind: 概念
+    format: 單選
+    statement: x → 0⁺ 時，x ln x 是 0·∞ 型。要用羅必達法則，應該改寫成哪一個？
+    choices:
+      A: "\\frac{\\ln x}{1/x}"
+      B: "\\frac{\\ln x}{x}"
+      C: "\\frac{x}{\\ln x}"
+      D: "\\frac{1}{x \\ln x}"
+    answer: A
+    check: {expr: "simplify(log(x)/(1/x) - x*log(x))", expect: "0"}
+    distractors:
+      B: {why: x 搬到分母要變成 1/x；(ln x)/x 不等於 x ln x}
+      C: {why: ln x 搬到分母要變成 1/ln x；x/ln x 不等於 x ln x}
+      D: {why: 整個取倒數就不等於原式了}
+    explain: x ln x = (ln x)/(1/x)，x → 0⁺ 時分子 → −∞、分母 → ∞，是 ∞/∞ 型，可以用羅必達法則。
+  - id: PRB-A06-2
+    node: A06
+    kind: 應用
+    format: 單選
+    statement: \lim_{x \to 0} (1 + 3x)^{1/x} 等於多少？
+    choices: {A: "e^{3}", B: "1", C: "3", D: "e"}
+    answer: A
+    check: {expr: "limit((1 + 3*x)**(1/x), x, 0)", expect: "exp(3)"}
+    distractors:
+      B: {why: 底數趨近 1，就把 1^∞ 直接當成 1}
+      C: {why: 取對數求出極限 3 之後，忘了還原成 e 的次方}
+      D: {why: ln(1 + 3x) 求導時漏乘內層的導數 3, points_to: R05}
+    explain: 令 y = (1 + 3x)^{1/x}，ln y = ln(1 + 3x)/x 是 0/0。求導得 [3/(1 + 3x)]/1 → 3，所以 ln y → 3，y → e³。
+  - id: PRB-A06-3
+    node: A06
+    kind: 應用
+    format: 單選
+    statement: \lim_{x \to 0^{+}} x \ln x 等於多少？
+    choices: {A: "0", B: "-\\infty", C: "1", D: "-1"}
+    answer: A
+    check: {expr: "limit(x*log(x), x, 0, '+')", expect: "0"}
+    distractors:
+      B: {why: 以為 ln x → −∞ 決定了一切，沒有改寫成分式比較快慢}
+      C: {why: 把 0·∞ 當成 1}
+      D: {why: (1/x)/(−1/x²) 化簡時把 x 和 x² 約成 1, points_to: P01a}
+    explain: 改寫成 (ln x)/(1/x)，是 ∞/∞ 型。求導得 (1/x)/(−1/x²) = −x → 0。

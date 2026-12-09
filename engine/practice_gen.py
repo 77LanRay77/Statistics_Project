@@ -2636,6 +2636,133 @@ def R11_differential(r):
              chk)
 
 
+# ═════════════ 導數的應用 ═════════════
+
+# A05's prerequisites are L02 and R05 only: polynomials and powers (roots included), no eˣ, sin, ln.
+
+def A05_root(r):
+    s, m, a = ri(r, 1, 5), ri(r, 2, 6), ri(r, -3, 3, exclude=())
+    c = s * s - m * a
+    g = m * x + c
+    expr = (sp.sqrt(g) - s) / (x - a)
+    right = sp.Rational(m, 2 * s)
+    return Q(f"求 {lim(expr, a)}", right,
+             [W(sp.Rational(1, 2 * s), f"分子求導時漏乘內層 {L(g)} 的導數 {m}", "R05"),
+              W(sp.Rational(m, s), "把 (√u)′ 寫成 u′/√u，漏了 1/2", "R01"),
+              W(sp.Integer(1), "把 0/0 當成 1", "L02"),
+              W(DNE, "用除法律去微整個分式，分母平方後代入是 0，誤以為極限不存在")],
+             f"代入 x = {a}：分子 √{s * s} − {s} = 0、分母 0，是 0/0。分子求導 {L(sp.diff(sp.sqrt(g), x))}、"
+             f"分母求導 1，代入得 {L(right)}。",
+             check(lim_check(expr, a), right))
+
+
+def _power_setup(r):
+    """(p x + q)ⁿ with v = p a + q ≠ 0 at the limit point a."""
+    # p = ±1 with q = 0 lets SymPy cancel the fraction to 1; q = 0 needs no chain rule at all
+    a, p, n = ri(r, -2, 2), r.choice([2, 3, -2, -3]), r.choice([2, 3])
+    v = ri(r, -2, 2)
+    q = v - p * a
+    if q == 0:
+        raise Retry
+    return a, p, n, v, (p * x + q) ** n
+
+
+def A05_power(r):
+    a, p, n, v, u = _power_setup(r)
+    num, den = u - v ** n, x ** 2 - a ** 2
+    right = sp.Rational(n * v ** (n - 1) * p, 2 * a)
+    again = sp.Rational(n * (n - 1) * v ** (n - 2) * p * p, 2)
+    expr = num / den
+    once = f"\\frac{{{n * v ** (n - 1) * p}}}{{{2 * a}}}"   # the value after one step, unreduced
+    return Q(f"求 {lim(expr, a)}", right,
+             [W(sp.Rational(n * v ** (n - 1), 2 * a), f"分子求導時漏乘內層的導數 {p}", "R05"),
+              W(again, f"求導一次後代入得 {once}，已經不是不定型，卻又用了一次羅必達"),
+              W(DNE, "代入得 0/0 就說極限不存在", "L02"),
+              W(sp.Integer(1), "把 0/0 當成 1", "L02")],
+             f"代入 x = {a} 得 0/0。分子求導 {L(sp.diff(u, x))}、分母求導 2x，"
+             f"代入得 {once} = {L(right)}，已經不是不定型。",
+             check(lim_check(expr, a), right))
+
+
+def A05_not_indeterminate(r):
+    a, b, c = ri(r, -3, 3), ri(r, -4, 4), ri(r, -4, 4)
+    f, g = x ** 2 + b, x + c
+    fa, ga = f.subs(x, a), g.subs(x, a)
+    if fa == 0 or ga == 0:
+        raise Retry
+    right = sp.Rational(fa, ga)
+    return Q(f"求 {lim(f / g, a)}", right,
+             [W(sp.Rational(2 * a, 1), "不是不定型也用了羅必達，分子分母各自求導"),
+              W(sp.Integer(fa), "只把 x 代進分子", "L02"),
+              W(sp.Rational(2 * a * ga - fa, ga ** 2), "用除法律去微整個分式，再代入"),
+              W(DNE, "以為不能用羅必達就求不出來")],
+             f"代入 x = {a}：分子 {fa}、分母 {ga}，不是不定型，直接代入就是答案 {L(right)}。"
+             f"這時不能用羅必達：各自求導會得到 {2 * a}，是錯的。",
+             check(lim_check(f / g, a), right))
+
+
+def A05_twice(r):
+    a, p, n, v, u = _power_setup(r)
+    n = 3                                               # n = 2 would leave a polynomial in x − a
+    u = (p * x + v - p * a) ** n
+    num = sp.expand(u - v ** n - n * v ** (n - 1) * p * (x - a))
+    expr = num / (x - a) ** 2
+    right = sp.Integer(n * (n - 1) * v ** (n - 2) * p * p) / 2
+    return Q(f"求 {lim(expr, a)}", right,
+             [W(sp.Integer(n * (n - 1) * v ** (n - 2) * p) / 2, f"第二次求導時漏乘內層的導數 {p}", "R05"),
+              W(sp.Integer(0), "求導一次後分子代入是 0，就說極限是 0，沒注意分母也是 0", "L02"),
+              W(DNE, "求導一次後還是 0/0，就說極限不存在", "L02"),
+              W(right * 2, "分母 (x − a)² 的二階導數 2 漏了")],
+             f"代入 x = {a} 得 0/0；求導一次後分子 {L(sp.diff(num, x))}、分母 {L(2 * (x - a))}，代入還是 0/0，"
+             f"所以再用一次：分子 {L(sp.diff(num, x, 2))}、分母 2，代入得 {L(right)}。",
+             check(lim_check(expr, a), right))
+
+
+def A06_one_inf(r):
+    a, b = ri(r, -4, 4), ri(r, 1, 3)
+    expr = (1 + a * x) ** (sp.Integer(b) / x)
+    right = sp.exp(a * b)
+    return Q(f"求 {lim(expr, 0)}", right,
+             [W(sp.Integer(1), "底數趨近 1，就把 1^∞ 直接當成 1"),
+              W(sp.Integer(a * b), f"取對數求出極限 {a * b} 之後，忘了還原成 e 的次方"),
+              W(sp.exp(b), f"ln(1 + {a}x) 求導時漏乘內層的導數 {a}", "R05"),
+              W(sp.exp(sp.Rational(a, b)), f"把次方 {b}/x 的 {b} 放到分母")],
+             f"令 y = {L(expr)}，ln y = {L(b * sp.log(1 + a * x) / x)} 是 0/0。"
+             f"羅必達：{L(b * a / (1 + a * x))} → {a * b}，所以 ln y → {a * b}，y → {L(right)}。",
+             check(lim_check(expr, 0), right))
+
+
+def A06_zero_inf(r):
+    a = ri(r, -4, 4)
+    expr = x * sp.log(1 + sp.Integer(a) / x)
+    right = sp.Integer(a)
+    return Q(f"求 {lim(expr, sp.oo)}", right,
+             [W(sp.Integer(0), "把 ∞·0 當成 0"),
+              W(sp.oo, "把 ∞·0 當成 ∞"),
+              W(sp.exp(a), "多還原了一次 e 的次方；這題沒有取對數"),
+              W(-sp.oo if a > 0 else sp.oo, f"ln(1 + {a}/x) 求導時漏乘內層的導數 {L(-a / x ** 2)}", "R05")],
+             f"∞·0 型，改寫成 {L(sp.log(1 + sp.Integer(a) / x))}/(1/x)，是 0/0。分子分母各自求導："
+             f"[{L(-a / x ** 2)}/({L(1 + sp.Integer(a) / x)})] ÷ (−1/x²) = {L(a / (1 + a / x))} → {a}。",
+             check(lim_check(expr, "oo"), right))
+
+
+def A06_ratio(r):
+    a, b = distinct(r, 2, -3, 3, exclude=())
+    base = (x + a) / (x + b)
+    expr = base ** x
+    right = sp.exp(a - b)
+    return Q(f"求 {lim(expr, sp.oo)}", right,
+             [W(sp.Integer(1), "底數趨近 1，就把 1^∞ 直接當成 1"),
+              W(sp.Integer(a - b), f"取對數求出極限 {a - b} 之後，忘了還原成 e 的次方"),
+              W(sp.exp(b - a), f"ln({L(x + a)}) − ln({L(x + b)}) 求導時兩項順序弄反"),
+              W(sp.oo, "以為次方 x → ∞，結果就是無限大")],
+             f"1^∞ 型。令 y = {L(expr)}，ln y = x[ln({L(x + a)}) − ln({L(x + b)})] = "
+             f"[ln({L(x + a)}) − ln({L(x + b)})]/(1/x)，是 0/0。求導得 "
+             f"[1/({L(x + a)}) − 1/({L(x + b)})]/(−1/x²) = {L(sp.factor((a - b) * x ** 2 / ((x + a) * (x + b))))} → {a - b}，"
+             f"所以 y → {L(right)}。",
+             check(lim_check(expr, "oo"), right))
+
+
 FORMS = {
     "P01a": [P01a_add, P01a_sub, P01a_complex],
     "P01b": [P01b_below, P01b_above, P01b_ratio],
@@ -2696,4 +2823,6 @@ FORMS = {
     "R09": [R09_second, R09_value, R09_nth],
     "R10": [R10_ladder, R10_cone, R10_balloon, R10_shadow],
     "R11": [R11_estimate, R11_linear, R11_differential],
+    "A05": [A05_root, A05_power, A05_not_indeterminate, A05_twice],
+    "A06": [A06_one_inf, A06_zero_inf, A06_ratio],
 }
