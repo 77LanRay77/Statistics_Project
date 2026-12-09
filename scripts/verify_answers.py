@@ -23,8 +23,9 @@ data = yaml.safe_load(path.read_text(encoding="utf-8"))
 is_probe = "items" in data      # probe_items.yaml
 is_lesson = "lessons" in data   # lessons.yaml
 graph_path = path.parent / "knowledge_graph.yaml"
-node_ids = ({n["id"] for n in yaml.safe_load(graph_path.read_text(encoding="utf-8"))["nodes"]}
-            if graph_path.exists() else set())
+graph_nodes = yaml.safe_load(graph_path.read_text(encoding="utf-8"))["nodes"] if graph_path.exists() else []
+node_ids = {n["id"] for n in graph_nodes}  # items may already point at draft nodes being written
+published = {n["id"] for n in graph_nodes if not n.get("draft")}  # these must have a lesson
 if is_lesson:
     problems = [{"id": f"LESSON-{l.get('node')}", "lesson": l, "check": (l.get("example") or {}).get("check")}
                 for l in data["lessons"]]
@@ -72,7 +73,7 @@ def lesson_errors(problems):
         for field in ("question", "steps", "answer"):
             if not example.get(field):
                 errs.append(f"{pid}: example missing {field}")
-    errs += [f"node {n}: no lesson" for n in sorted(node_ids - covered)]
+    errs += [f"node {n}: no lesson" for n in sorted(published - covered)]
     return errs
 
 

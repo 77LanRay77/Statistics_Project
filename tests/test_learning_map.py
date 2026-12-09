@@ -1,0 +1,73 @@
+"""The ability map: collapsing deep prerequisites on big maps, and draft nodes."""
+import pytest
+
+from engine import load_bank
+from engine.learning_map import MAP_LIMIT, SHOWN_DEPTH, required_nodes, to_dot, visible_nodes
+
+
+@pytest.fixture(scope="module")
+def bank():
+    return load_bank()
+
+
+@pytest.fixture(scope="module")
+def full():
+    """Every node, drafts included: the Chapter 4 nodes make maps big enough to collapse."""
+    return load_bank(include_drafts=True)
+
+
+def one_step(*skills):
+    return {"id": "測試題", "steps": [{"do": "測試", "skills": list(skills)}]}
+
+
+def test_drafts_are_left_out_of_the_app(bank, full):
+    drafts = {n for n, node in full.nodes.items() if node.get("draft")}
+    assert drafts and not drafts & bank.nodes.keys()
+    for node in bank.nodes.values():  # a published node never builds on a draft
+        assert not set(node["prereqs"]) & drafts, node["id"]
+
+
+def test_small_maps_show_everything(bank):
+    for target in bank.targets.values():
+        nodes, _ = required_nodes(bank, target)
+        if len(nodes) <= MAP_LIMIT:
+            assert visible_nodes(bank, target, {}) == (nodes, set())
+            assert "HIDDEN" not in to_dot(bank, target, {})
+
+
+def test_big_map_keeps_skills_and_two_levels(full):
+    target = one_step("A07")
+    nodes, _ = required_nodes(full, target)
+    assert len(nodes) > MAP_LIMIT
+    shown, hidden = visible_nodes(full, target, {})
+    assert hidden and shown | hidden == nodes and not shown & hidden
+    assert "A07" in shown and set(full.nodes["A07"]["prereqs"]) <= shown
+    assert len(shown) < len(nodes)
+    dot = to_dot(full, target, {})
+    assert f"還有 {len(hidden)} 項基礎能力" in dot
+    for n in hidden:
+        assert f'"{n}" [' not in dot
+    # every shown node with a collapsed prerequisite hangs from the collapsed box
+    for n in shown:
+        if set(full.nodes[n]["prereqs"]) & hidden:
+            assert f'HIDDEN -> "{n}"' in dot
+
+
+def test_checked_deep_node_is_expanded_with_its_path(full):
+    target = one_step("A07")
+    _, hidden = visible_nodes(full, target, {})
+    deep = next(n for n in sorted(hidden) if not full.nodes[n]["prereqs"])  # a foundation
+    shown, hidden2 = visible_nodes(full, target, {deep: "gap"})
+    assert deep in shown
+    # the nodes between it and the problem are shown too, so its edges reach the problem
+    assert all(m in shown for m in required_nodes(full, target)[0] if deep in full.ancestors(m))
+    assert len(hidden2) < len(hidden)
+
+
+def test_shown_depth_is_measured_from_the_skills(full):
+    target = one_step("A07")
+    shown, _ = visible_nodes(full, target, {})
+    level = {"A07"}
+    for _ in range(SHOWN_DEPTH):
+        level = {p for n in level for p in full.nodes[n]["prereqs"]}
+        assert level <= shown

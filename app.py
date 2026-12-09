@@ -9,7 +9,8 @@ import streamlit as st
 from engine import llm, load_bank, session_for
 from engine.learning import (DECISION_TEXT, MASTERY_NEED, MASTERY_WINDOW, LearningSession,
                              tier_label)
-from engine.learning_map import LEGEND, COLORS, learning_order, node_states, required_nodes, to_dot
+from engine.learning_map import (LEGEND, COLORS, learning_order, node_states, required_nodes, to_dot,
+                                 visible_nodes)
 from engine.render import to_markdown
 from engine.usage_log import UsageLog, group_code, load_schools
 
@@ -109,6 +110,11 @@ def show_choices(choices):
 
 def show_map(target, states):
     st.graphviz_chart(to_dot(B, target, states), use_container_width=True)
+    _, hidden = visible_nodes(B, target, states)
+    if hidden:
+        with st.expander(f"收合的 {len(hidden)} 項基礎能力"):
+            st.markdown("、".join(B.node_name(n) for n in learning_order(B, hidden)))
+            st.caption("能力太多時，地圖只畫題目直接用到的能力和往下兩層；檢查或學到更底層的能力時會自動展開。")
     st.caption("　".join(f"<span style='background:{COLORS[k]};color:#212121;padding:1px 6px;"
                         f"border-radius:4px;white-space:nowrap;display:inline-block'>{label}</span>"
                         for k, label in LEGEND), unsafe_allow_html=True)

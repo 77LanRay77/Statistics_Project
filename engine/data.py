@@ -30,11 +30,13 @@ class Bank:
         return seen
 
 
-def load_bank(data_dir=DATA_DIR):
+def load_bank(data_dir=DATA_DIR, include_drafts=False):
+    """Draft nodes (`draft: true`: content not written yet) are left out unless asked for."""
     def read(name, key):
         return yaml.safe_load((Path(data_dir) / name).read_text(encoding="utf-8"))[key]
 
-    nodes = {n["id"]: n for n in read("knowledge_graph.yaml", "nodes")}
+    nodes = {n["id"]: n for n in read("knowledge_graph.yaml", "nodes")
+             if include_drafts or not n.get("draft")}
     targets = {p["id"]: p for p in read("target_problems.yaml", "problems")}
     probes = {i["id"]: i for i in read("probe_items.yaml", "items")}
     by_node = {}

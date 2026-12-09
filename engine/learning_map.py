@@ -8,6 +8,9 @@ COLORS = {
     "learned": "#bbdefb",   # taught in this session
     None: "#eeeeee",        # not checked
 }
+MAP_LIMIT = 25    # maps with more nodes than this collapse their deep prerequisites
+SHOWN_DEPTH = 2   # …keeping the problem's skills and this many prerequisite levels below them
+CHECKED = {"ok", "gap", "affected", "learned"}  # states that keep a deep node on the map
 LEGEND = [("ok", "會"), ("implied", "推定會"), ("gap", "根源：要學"), ("affected", "受影響：學完再確認"),
           ("learned", "剛學會"), (None, "未檢查")]
 
@@ -19,6 +22,26 @@ def required_nodes(bank, target):
     for s in skills:
         nodes |= bank.ancestors(s)
     return nodes, skills
+
+
+def visible_nodes(bank, target, states, limit=MAP_LIMIT):
+    """Split a big map into (shown, hidden). Shown: the skills, SHOWN_DEPTH levels of
+    prerequisites below them, and every node that was checked or taught, with the nodes
+    between it and the problem so its edges still connect. Small maps show everything."""
+    nodes, skills = required_nodes(bank, target)
+    if len(nodes) <= limit:
+        return nodes, set()
+    dist, frontier = {s: 0 for s in skills}, list(skills)
+    while frontier:
+        n = frontier.pop(0)
+        for p in bank.nodes[n]["prereqs"]:
+            if p not in dist:
+                dist[p] = dist[n] + 1
+                frontier.append(p)
+    shown = {n for n in nodes if dist[n] <= SHOWN_DEPTH}
+    for e in {n for n in nodes if states.get(n) in CHECKED} - shown:
+        shown |= {m for m in nodes if m == e or e in bank.ancestors(m)}
+    return shown, nodes - shown
 
 
 def learning_order(bank, nodes):
@@ -49,7 +72,8 @@ def node_states(session, nodes, learned=()):
 
 def to_dot(bank, target, states):
     """Graphviz DOT source: foundations at the bottom, the problem at the top."""
-    nodes, skills = required_nodes(bank, target)
+    _, skills = required_nodes(bank, target)
+    nodes, hidden = visible_nodes(bank, target, states)
     lines = ['digraph G {', 'rankdir=BT;', 'bgcolor="transparent";',
              'node [shape=box, style="rounded,filled", fontname="PingFang TC", fontsize=11];',
              'edge [color="#9e9e9e", arrowsize=0.6];',
@@ -64,5 +88,11 @@ def to_dot(bank, target, states):
                 lines.append(f'"{p}" -> "{n}";')
     for s in sorted(skills):
         lines.append(f'"{s}" -> TARGET;')
+    if hidden:
+        lines.append(f'HIDDEN [label="還有 {len(hidden)} 項基礎能力\\n（已收合）", style="rounded,filled,dashed", '
+                     f'fillcolor="{COLORS[None]}"];')
+        for n in sorted(nodes):
+            if set(bank.nodes[n]["prereqs"]) & hidden:
+                lines.append(f'HIDDEN -> "{n}" [style=dashed];')
     lines.append("}")
     return "\n".join(lines)

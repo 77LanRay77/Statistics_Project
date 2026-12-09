@@ -2,10 +2,11 @@
 AI problem splitter (untrusted strings written by the model).
 
 A check is a pair of strings: `expr` (what to compute, e.g. "limit(sin(3*x)/x, x, 0)") and
-`expect` (the claimed answer, e.g. "3"). It passes when simplify(expr - expect) == 0, both are
-the same infinity, or two tuples agree element by element.
+`expect` (the claimed answer, e.g. "3"). It passes when `equivalent(expr, expect)` (see there),
+both are the same infinity, or two tuples agree element by element.
 """
 import json
+import random
 import re
 import subprocess
 import sys
@@ -20,13 +21,89 @@ ns.update({name: getattr(sp.calculus.util, name)       # not exported at the top
            for name in ("continuous_domain", "function_range", "periodicity")})
 
 
+def _close(u, v, tol):
+    return abs(u - v) <= tol * max(1, abs(u), abs(v))
+
+
+def _value(e, point):
+    """e at a point as a Python complex, or None where it is undefined or not real."""
+    try:
+        v = complex(e.subs(point).evalf())
+    except (TypeError, ValueError, ZeroDivisionError):
+        return None
+    if v != v or abs(v) == float("inf") or abs(v.imag) > 1e-12 * max(1, abs(v)):
+        return None
+    return v.real
+
+
+def _random_point(symbols, rng, k):
+    """Attempt k: symbols that may be negative take the signs of k's bits, so a few attempts
+    cover every sign combination (5 random signs once all came out positive)."""
+    return {s: rng.uniform(0.2, 3) * (1 if s.is_positive or not (k >> j) & 1 else -1)
+            for j, s in enumerate(symbols)}
+
+
+def _curve_point(curve, x, y, rng, k):
+    """A random point on the curve `curve` = 0 (solved numerically for y), or None."""
+    x0 = rng.uniform(0.2, 3) * (-1 if k & 1 else 1)
+    for guess in (1, -1, 2, -2, 0.5, -0.5):
+        try:
+            y0 = sp.nsolve(curve.subs(x, x0), y, guess)
+        except (ValueError, ZeroDivisionError, TypeError):
+            continue
+        if abs(sp.im(y0)) < 1e-12:
+            return {x: x0, y: float(sp.re(y0))}
+    return None
+
+
+def equivalent(ans, ref, curve=None, samples=8, tries=30, tol=1e-9, seed=0):
+    """Whether two expressions are equal, in three steps (the first that succeeds decides):
+    1. simplify(ans - ref) == 0;  2. (ans - ref).equals(0);
+    3. equal at `samples` random points where both are defined and real (for ln|x|, √(x²),
+       inverse-trig branches that symbolic simplification can't settle).
+    `curve` (an expression in x and y, meaning curve = 0) is for implicit differentiation:
+    answers in x and y are often equal only on the curve, so step 3 samples points on it.
+    Not enough usable points counts as not equal."""
+    diff = sp.sympify(ans) - sp.sympify(ref)
+    try:
+        if sp.simplify(diff) == 0 or diff.equals(0) is True:
+            return True
+    except (TypeError, ValueError, NotImplementedError):
+        pass
+    rng = random.Random(seed)
+    free = sorted(diff.free_symbols, key=str)
+    if curve is not None:
+        x, y = ns["x"], ns["y"]
+        extra = [s for s in free if s not in (x, y)]
+    good = 0
+    for k in range(tries):
+        if curve is None:
+            point = _random_point(free, rng, k)
+        else:
+            point = _curve_point(curve, x, y, rng, k)
+            if point is None:
+                continue
+            point.update(_random_point(extra, rng, k >> 1))
+        a, b = _value(sp.sympify(ans), point), _value(sp.sympify(ref), point)
+        if a is None or b is None:
+            continue
+        if not _close(a, b, tol):
+            return False
+        good += 1
+        if good >= samples:
+            return True
+    return False
+
+
 def same(a, b):
     if a == b:
         return True
     if isinstance(a, sp.Tuple) and isinstance(b, sp.Tuple):
         return len(a) == len(b) and all(same(x, y) for x, y in zip(a, b))
+    if getattr(a, "is_infinite", False) or getattr(b, "is_infinite", False):
+        return False  # different infinities (equal ones were caught by a == b)
     try:
-        return sp.simplify(a - b) == 0
+        return equivalent(a, b)
     except TypeError:
         return False
 

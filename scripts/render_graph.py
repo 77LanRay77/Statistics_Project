@@ -77,7 +77,7 @@ for pr in problems:
         if len(s["skills"]) >= 3:
             big_steps.append((pr["id"], s["do"], s["skills"]))
     for w in pr.get("wrong_answers", []):
-        gaps[w["likely_gap"]].append((pr["id"], str(w["pick"]), w["reason"], w["evidence"]))
+        gaps[w["likely_gap"]].append((pr["id"], str(w.get("pick") or w["pattern"]), w["reason"], w["evidence"]))
 
 redundant = [(n["id"], p, q) for n in nodes for p in n["prereqs"] for q in n["prereqs"]
              if q != p and p in ancestors(q)]
@@ -91,7 +91,7 @@ for pr in problems:
 unused = [i for i in by_id if not usage[i] and not gaps[i]]
 many_mis = [i for i in by_id if len(by_id[i]["misconceptions"]) >= 3]
 
-layer_name = {"P": "先備", "L": "極限", "D": "導數"}
+layer_name = {"P": "先備", "L": "極限", "D": "導數", "R": "微分法則", "A": "導數的應用"}
 data = {
     i: {
         "id": i, "name": n["name"], "can_do": n["can_do"], "source": n["source"],
@@ -133,7 +133,7 @@ def svg():
     for i, (x, y) in pos.items():
         n = by_id[i]
         uses = len(usage[i])
-        cls = "node L" + i[0] + ("" if uses or gaps[i] else " unused")
+        cls = "node L" + i[0] + ("" if uses or gaps[i] else " unused") + (" draft" if n.get("draft") else "")
         name = fit(n["name"])
         parts.append(
             f'<g class="{cls}" data-id="{i}" transform="translate({x},{y})" tabindex="0">'
@@ -180,7 +180,9 @@ problem_rows = "".join(
     for pr in problems)
 
 counts = Counter(i[0] for i in by_id)
-summary = (f'{len(nodes)} 個節點（' + "、".join(f"{layer_name[k]} {counts[k]}" for k in "PLD")
+drafts = [i for i in by_id if by_id[i].get("draft")]
+summary = (f'{len(nodes)} 個節點（' + "、".join(f"{layer_name[k]} {counts[k]}" for k in "PLDRA" if counts[k])
+           + (f"；草稿 {len(drafts)}" if drafts else "")
            + f'），{sum(len(n["prereqs"]) for n in nodes)} 條先備邊，'
            + f'{sum(len(n["misconceptions"]) for n in nodes)} 條常見錯誤，{len(problems)} 題目標題')
 
@@ -192,17 +194,17 @@ page = f"""<!doctype html>
 <style>
 :root {{
   --bg: #f7f7f5; --panel: #ffffff; --ink: #1d1d1b; --muted: #6b6b66; --line: #d6d6d0;
-  --P: #3f7d58; --L: #2f63a8; --D: #a2493b; --anc: #c98a10; --desc: #2f63a8; --edge: #b9b9b2;
+  --P: #3f7d58; --L: #2f63a8; --D: #a2493b; --R: #7a4fa3; --A: #8a6d1f; --anc: #c98a10; --desc: #2f63a8; --edge: #b9b9b2;
 }}
 @media (prefers-color-scheme: dark) {{
   :root:not([data-theme="light"]) {{
     --bg: #171716; --panel: #22221f; --ink: #ecece6; --muted: #9c9c94; --line: #3a3a36;
-    --P: #6cbf8b; --L: #78a6e6; --D: #e08a7a; --anc: #f0b84a; --desc: #78a6e6; --edge: #4a4a45;
+    --P: #6cbf8b; --L: #78a6e6; --D: #e08a7a; --R: #b493d8; --A: #d6b85a; --anc: #f0b84a; --desc: #78a6e6; --edge: #4a4a45;
   }}
 }}
 :root[data-theme="dark"] {{
   --bg: #171716; --panel: #22221f; --ink: #ecece6; --muted: #9c9c94; --line: #3a3a36;
-  --P: #6cbf8b; --L: #78a6e6; --D: #e08a7a; --anc: #f0b84a; --desc: #78a6e6; --edge: #4a4a45;
+  --P: #6cbf8b; --L: #78a6e6; --D: #e08a7a; --R: #b493d8; --A: #d6b85a; --anc: #f0b84a; --desc: #78a6e6; --edge: #4a4a45;
 }}
 * {{ box-sizing: border-box; }}
 body {{ margin: 0; background: var(--bg); color: var(--ink);
@@ -226,7 +228,8 @@ svg {{ display: block; }}
 .colhead {{ fill: var(--muted); font-size: 12px; }}
 .edge {{ fill: none; stroke: var(--edge); stroke-width: 1.2; }}
 .node rect {{ fill: var(--panel); stroke: var(--c); stroke-width: 1.6; }}
-.node.LP {{ --c: var(--P); }} .node.LL {{ --c: var(--L); }} .node.LD {{ --c: var(--D); }}
+.node.LP {{ --c: var(--P); }} .node.LL {{ --c: var(--L); }} .node.LD {{ --c: var(--D); }} .node.LR {{ --c: var(--R); }} .node.LA {{ --c: var(--A); }}
+.node.draft {{ opacity: 0.45; }}
 .node.unused rect {{ stroke-dasharray: 4 3; }}
 .node {{ cursor: pointer; }}
 .node:focus {{ outline: none; }}
@@ -243,7 +246,7 @@ svg.sel .edge.anc {{ stroke: var(--anc); stroke-width: 2; }}
 svg.sel .edge.desc {{ stroke: var(--desc); stroke-width: 2; }}
 .chip {{ font: inherit; font-size: 12px; font-weight: 700; padding: 1px 7px; border-radius: 99px;
   border: 1px solid var(--c); color: var(--c); background: transparent; cursor: pointer; margin: 1px 0; }}
-.chip.LP {{ --c: var(--P); }} .chip.LL {{ --c: var(--L); }} .chip.LD {{ --c: var(--D); }}
+.chip.LP {{ --c: var(--P); }} .chip.LL {{ --c: var(--L); }} .chip.LD {{ --c: var(--D); }} .chip.LR {{ --c: var(--R); }} .chip.LA {{ --c: var(--A); }}
 #info h2 {{ margin-top: 0; }}
 #info dt {{ font-size: 12px; color: var(--muted); margin-top: 10px; }}
 #info dd {{ margin: 2px 0 0; }}
@@ -260,9 +263,9 @@ li {{ margin: 4px 0; }}
 <h1>微積分知識圖譜</h1>
 <div class="muted">{summary}。由左到右是深度（最長先備鏈），點一個節點看它的先備鏈與用到它的題目。</div>
 <div class="legend">
-  <span style="--c: var(--P)">先備</span><span style="--c: var(--L)">極限</span><span style="--c: var(--D)">導數</span>
+  <span style="--c: var(--P)">先備</span><span style="--c: var(--L)">極限</span><span style="--c: var(--D)">導數</span><span style="--c: var(--R)">微分法則</span><span style="--c: var(--A)">導數的應用</span>
   <span style="--c: var(--anc)">選取節點往下追的先備</span><span style="--c: var(--desc)">會受影響的後續節點</span>
-  <span>虛線框＝還沒有目標題用到</span><span>「n 步・m 錯」＝被幾個解題步驟用到・幾條常見錯誤</span>
+  <span>虛線框＝還沒有目標題用到</span><span>淡色＝草稿（內容還沒補齊，App 不會用到）</span><span>「n 步・m 錯」＝被幾個解題步驟用到・幾條常見錯誤</span>
 </div>
 </header>
 <div class="layout">

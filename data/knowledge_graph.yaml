@@ -2,12 +2,18 @@
 # 範圍：Stewart 第 2 章「極限與導數」＋往下追溯的先備鏈
 #
 # 欄位說明
-#   id            唯一代號。P = 先備（高中／先備 PDF／Stewart 第 1 章），L = 極限，D = 導數
+#   id            唯一代號。P = 先備（高中／先備 PDF／Stewart 第 1 章），L = 極限，D = 導數（第 2 章），
+#                 R = 微分法則（第 3 章），A = 導數的應用（第 4 章）
 #   name          節點名稱
 #   can_do        學會這個節點代表「能做到什麼」（之後出診斷題、判斷精熟都以此為準）
 #   source        對應的先備 PDF 單元或 Stewart 小節
 #   prereqs       直接先備節點（只列直接的，間接的由圖譜自動推得）
 #   misconceptions 常見錯誤。之後每一條都要對應到診斷題的某個錯誤選項
+#   draft         true = 還沒有教學、診斷題、練習題（擴充中）。load_bank() 會略過，App 與 AI 看不到；
+#                 內容補齊後刪掉這一行。正式節點的先備不能是草稿節點（check_graph.py 會檢查）。
+#
+# 先備邊只列「這個節點的每一題都會直接用到」的節點；只有部分題目用到的公式由該步驟的 skills 另外標。
+# 擴充計畫見 doc/微分範圍擴充計畫.md。
 #
 # 狀態：草稿。等第 2 章目標題整理完，會依實際題目需要增刪節點。
 
@@ -206,6 +212,28 @@ nodes:
     misconceptions:
       - 點斜式中 x₁、y₁ 的正負號代錯
 
+  - id: P04a
+    name: 解方程式
+    can_do: 能解多項式（因式分解）、含根號、簡單三角與指數方程式，並在指定區間內找出所有解
+    source: 先備 PDF 單元 02、04、07、08
+    prereqs: [P02b, P07a, P08a]
+    misconceptions:
+      - 兩邊同除以含 x 的式子而漏解
+      - 三角方程式只寫一個解，漏了區間內的其他解
+      - 根號方程式平方後沒有檢查增根
+    draft: true
+
+  - id: P10a
+    name: 幾何關係式
+    can_do: 能用相似三角形、畢氏定理、面積與體積公式寫出變數之間的關係
+    source: 高中幾何
+    prereqs: [P01a]
+    misconceptions:
+      - 相似三角形的對應邊放錯
+      - 圓錐、球的體積公式記錯
+      - 把直徑當成半徑代入
+    draft: true
+
   # ───────────── 極限（Stewart 2.2–2.6）─────────────
 
   - id: L01
@@ -393,3 +421,220 @@ nodes:
     prereqs: [D02, P09a]
     misconceptions:
       - 把 f′(x) 而不是 f′(a) 當成斜率代入
+
+  # ───────────── 微分法則（Stewart 第 3 章）─────────────
+
+  - id: R01
+    name: 冪次法則與線性性質
+    can_do: 能把根號、分式改寫成冪次，對多項式與 xⁿ（n 為實數）求導
+    source: Stewart 3.1
+    prereqs: [P03a]
+    misconceptions:
+      - 1/x² 求導寫成 1/(2x)，沒有先改寫成 x⁻²
+      - √x 的導數寫成 √x/2
+      - 常數的導數不是 0
+    draft: true
+
+  - id: R02
+    name: eˣ 與 aˣ 的導數
+    can_do: 會 (eˣ)′ = eˣ、(aˣ)′ = aˣ ln a
+    source: Stewart 3.1、3.4
+    prereqs: [R01, P07b]
+    misconceptions:
+      - 把 aˣ 當成冪次，寫成 x·aˣ⁻¹
+      - (aˣ)′ 漏掉 ln a
+    draft: true
+
+  - id: R03
+    name: 乘法律與除法律
+    can_do: 能對乘積與商求導並化簡
+    source: Stewart 3.2
+    prereqs: [R01, P01a]
+    misconceptions:
+      - 乘積的導數寫成導數的乘積
+      - 除法律分子的兩項順序相反（差一個負號）
+      - 除法律的分母忘了平方
+    draft: true
+
+  - id: R04
+    name: 三角函數的導數
+    can_do: 會六個三角函數的導數，並結合乘法律、除法律與連鎖律（如 sin(3x²)、tan²x）
+    source: Stewart 3.3、3.4
+    prereqs: [R03, R05, L07]
+    misconceptions:
+      - (cos x)′ 漏掉負號
+      - (sec x)′、(csc x)′ 記錯
+      - sin(u) 的導數寫成 cos(u′)
+    draft: true
+
+  - id: R05
+    name: 連鎖律（多項式與冪次）
+    can_do: 能拆出內外層，求多項式與冪次的合成函數的導數
+    source: Stewart 3.4
+    prereqs: [R01, P06a]
+    misconceptions:
+      - 外層求導後漏乘內層的導數
+      - 內層也換成導數再代入外層
+      - 多層合成只乘到第二層
+    draft: true
+
+  - id: R05b
+    name: 連鎖律（指數函數）
+    can_do: 能對 e^{g(x)}、a^{g(x)} 求導（g 為多項式或冪次）
+    source: Stewart 3.4
+    prereqs: [R05, R02]
+    misconceptions:
+      - (e^{g})′ 寫成 e^{g}，漏乘 g′
+      - (a^{g})′ 漏掉 ln a 或 g′
+      - 把 a^{g} 當成冪次，寫成 g·a^{g−1}
+    draft: true
+
+  - id: R06
+    name: 隱函數微分
+    can_do: 能對 F(x, y) = 0 兩邊對 x 微分，解出 dy/dx，求切線與法線，並求 y″
+    source: Stewart 3.5
+    prereqs: [R05, R03]
+    misconceptions:
+      - 對含 y 的項微分時漏乘 dy/dx
+      - 常數項微分後沒有變成 0
+      - 求 y″ 時忘了把 y′ 代回
+    draft: true
+
+  - id: R07
+    name: 對數函數的導數與對數微分法
+    can_do: 會 (ln x)′、(log_a x)′，能用取對數處理 xˣ 與複雜的乘除
+    source: Stewart 3.6
+    prereqs: [R05b]
+    misconceptions:
+      - (log_a x)′ 漏掉 ln a
+      - 把 xˣ 當成冪次或指數直接套公式
+      - 以為 (ln|x|)′ = 1/x 只在 x > 0 成立
+    draft: true
+
+  - id: R08
+    name: 反函數與反三角函數的導數
+    can_do: 會 sin⁻¹、cos⁻¹、tan⁻¹ 的導數並結合連鎖律；能用 (f⁻¹)′(a) = 1/f′(f⁻¹(a)) 求反函數在某點的導數
+    source: Stewart 3.5、3.6（反函數導數的節次待核對）
+    prereqs: [R05, P08d]
+    misconceptions:
+      - 把 sin⁻¹x 當成 1/sin x 求導
+      - 分母的根號、正負號記錯
+      - (f⁻¹)′(a) 寫成 1/f′(a)
+    draft: true
+
+  - id: R09
+    name: 高階導數
+    can_do: 能求二階、三階導數，並找出 n 階導數的規律
+    source: Stewart 3.2–3.4
+    prereqs: [R03, R05]
+    misconceptions:
+      - 二階導數寫成一階導數的平方
+      - n 階規律的正負號或階乘錯
+    draft: true
+
+  - id: R10
+    name: 相關變率
+    can_do: 能寫出變數之間的關係式，對時間 t 微分，代入當下的數值求變化率
+    source: Stewart 3.9
+    prereqs: [R06, P10a]
+    misconceptions:
+      - 先代入當下的數值再微分（把變數當成常數）
+      - 減少的量沒有加負號，或單位錯
+    draft: true
+
+  - id: R11
+    name: 線性近似與微分
+    can_do: 能用切線近似函數值，用 dy = f′(x)dx 估計誤差
+    source: Stewart 3.10
+    prereqs: [R05, P09a]
+    misconceptions:
+      - 近似時選的切點離目標太遠或不好算
+      - dy 和 Δy 混淆
+    draft: true
+
+  # ───────────── 導數的應用（Stewart 第 4 章）─────────────
+
+  - id: A01
+    name: 臨界點與絕對極值
+    can_do: 能找出臨界點（f′ = 0 或不存在），用閉區間法求絕對極值
+    source: Stewart 4.1
+    prereqs: [R05, P04a, L09]
+    misconceptions:
+      - 漏掉 f′ 不存在的點
+      - 忘了比較區間端點
+      - 把臨界點都當成極值
+    draft: true
+
+  - id: A02
+    name: 均值定理與 Rolle 定理
+    can_do: 能檢查定理的條件，並求出滿足結論的 c
+    source: Stewart 4.2
+    prereqs: [D05, R01]
+    misconceptions:
+      - 沒檢查連續、可微就套定理
+      - 求出的 c 不在區間內仍採用
+    draft: true
+
+  - id: A03
+    name: 遞增遞減與一階導數檢定
+    can_do: 能用 f′ 的正負號判斷遞增遞減與相對極值
+    source: Stewart 4.3
+    prereqs: [A01, P04b, D04]
+    misconceptions:
+      - 符號表的區間切錯
+      - f′ = 0 就斷定是極值
+    draft: true
+
+  - id: A04
+    name: 凹凸性、反曲點與二階導數檢定
+    can_do: 能用 f″ 判斷凹凸、找反曲點，用二階導數檢定判斷極值
+    source: Stewart 4.3
+    prereqs: [A03, R09]
+    misconceptions:
+      - f″ = 0 就斷定是反曲點
+      - 凹向上、凹向下與 f″ 的正負號對反
+      - f″ = 0 時二階導數檢定無法判斷，卻下了結論
+    draft: true
+
+  - id: A05
+    name: 羅必達法則：0/0 與 ∞/∞
+    can_do: 能先確認是不定型，再對分子、分母分別求導
+    source: Stewart 4.4
+    prereqs: [L11, R05]
+    misconceptions:
+      - 不是不定型也用羅必達（台大 109、114 評分標準）
+      - 用除法律去微整個分式
+      - f′/g′ 的極限不存在，就斷定原極限不存在
+      - 連續使用時沒有每次重新確認是不定型
+    draft: true
+
+  - id: A06
+    name: 其他不定型
+    can_do: 能把 0·∞、∞−∞、1^∞、0⁰、∞⁰ 改寫成 0/0 或 ∞/∞
+    source: Stewart 4.4
+    prereqs: [A05, R07]
+    misconceptions:
+      - 1^∞ 直接當成 1
+      - 取對數求出極限後，忘了還原成 e 的次方
+    draft: true
+
+  - id: A07
+    name: 函數圖形描繪（綜合）
+    can_do: 能整合定義域、漸近線、遞增遞減與凹凸，畫出函數圖形
+    source: Stewart 4.5
+    prereqs: [A04, L14, L15, L16]
+    misconceptions:
+      - 漏掉定義域的斷點
+      - 把漸近線和極值混淆
+    draft: true
+
+  - id: A08
+    name: 最佳化問題
+    can_do: 能把文字題寫成單變數的目標函數並標出定義域，求極值並確認是最大或最小
+    source: Stewart 4.7
+    prereqs: [A03, P10a]
+    misconceptions:
+      - 目標函數保留兩個變數
+      - 忘了定義域的端點
+      - 沒有確認求出的是最大還是最小
+    draft: true

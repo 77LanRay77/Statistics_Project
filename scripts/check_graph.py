@@ -16,6 +16,8 @@ for n in nodes:
     for p in n["prereqs"]:
         if p not in by_id:
             errors.append(f"{n['id']}: unknown prereq {p}")
+        elif not n.get("draft") and by_id[p].get("draft"):
+            errors.append(f"{n['id']}: prereq {p} is still a draft")
 
 # Cycle check via DFS
 state = {}
@@ -42,6 +44,9 @@ layers = {}
 for n in nodes:
     layers.setdefault(n["id"][0], []).append(n["id"])
 print(f"{len(nodes)} nodes: " + ", ".join(f"{k}={len(v)}" for k, v in layers.items()))
+drafts = [n["id"] for n in nodes if n.get("draft")]
+if drafts:
+    print(f"drafts ({len(drafts)}, not loaded by the app): " + " ".join(drafts))
 print(f"misconceptions: {sum(len(n.get('misconceptions', [])) for n in nodes)}")
 deepest = max(by_id, key=depth)
 print(f"deepest chain: {deepest} (depth {depth(deepest)})")
@@ -59,6 +64,8 @@ if problems_path.exists():
                 used[r] += 1
             else:
                 errors.append(f"{p['id']}: unknown node {r}")
+            if r in by_id and by_id[r].get("draft"):
+                errors.append(f"{p['id']}: uses draft node {r}")
     unused = [i for i, c in used.items() if c == 0]
     print(f"{len(problems)} target problems; nodes used by none: {len(unused)}")
     print("  " + " ".join(unused))
