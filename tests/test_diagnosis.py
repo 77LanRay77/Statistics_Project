@@ -72,3 +72,11 @@ def test_nodes_mastered_earlier_are_not_checked_again(bank):
     run(bank, again, SimulatedStudent(bank, {}))
     assert "P01b" not in {r.node for r in again.records}
     assert "P01b" in again.implied_ok
+
+
+def test_every_node_has_one_concept_and_two_application_probes(bank):
+    """The check asks 應用 items to find gaps and one 概念 item to tell B from C (doc/開發文件.md §5)."""
+    from collections import Counter
+    count = Counter((item["node"], item["kind"]) for item in bank.probes.values())
+    for node in bank.nodes:
+        assert count[(node, "概念")] >= 1 and count[(node, "應用")] >= 2, node

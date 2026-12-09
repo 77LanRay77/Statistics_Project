@@ -118,7 +118,12 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9em;over
     <div>
       <div class="tag"><i style="background:var(--target)"></i>第 1 站</div>
       <h2>選一題你不會的題目</h2>
-      <p>畫面上方有兩個分頁，選一種方式就好。</p>
+      <h3>先選學校與科系</h3>
+      <ol class="do">
+        <li>在最上方的「你的學校與科系」先選學校，再選科系（兩個都必填，沒選完不能開始）。下拉選單可以直接打字搜尋，找不到就選「其他學校」或「其他科系」。</li>
+        <li>換一題時不用重選，重新整理頁面才要再選一次。</li>
+      </ol>
+      <p>接著下方有兩個分頁，選一種方式給題目就好。</p>
       <h3>從題庫選題</h3>
       <ol class="do">
         <li>在下拉選單選一題台大或陽明交大的考古題。</li>
@@ -129,15 +134,15 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9em;over
       <ol class="do">
         <li>把題目打進或貼進輸入框，用法跟一般 AI 聊天一樣。數學式可以用一般文字（例如 <code>sin(3x)/x</code>）或 LaTeX（例如 <code>\lim_{x\to 0}</code>）；換行按 Shift+Enter。</li>
         <li>選擇題請把選項一起貼上。</li>
-        <li>也可以直接貼上題目的截圖（⌘V／Ctrl+V）、把圖片拖進輸入框，或按輸入框左邊的迴紋針選照片（手機可以直接拍照）。支援 PNG、JPG、HEIC，10 MB 以內；只傳圖片時不用打字，圖中有好幾題的話打上要拆第幾題。</li>
+        <li>也可以直接貼上題目的截圖（⌘V／Ctrl+V）、把圖片拖進輸入框，或按輸入框左邊的 <span class="btn">＋</span> 選照片（手機可以直接拍照）。支援 PNG、JPG、HEIC，10 MB 以內；只傳圖片時不用打字，圖中有好幾題的話打上要拆第幾題。</li>
         <li>按 Enter 送出，等大約 10 秒。</li>
         <li>傳圖片的話，會先顯示 AI 讀到的題目，請對照圖片確認。正確就按 <span class="btn">題目正確，繼續</span>；讀錯了按 <span class="btn">讀錯了，我來修改</span>，讀到的文字會放回輸入框，改對後再送出一次。</li>
       </ol>
       <div class="note warn">AI 只處理第 2 章的範圍。如果整題都不在範圍內（例如積分題），會顯示「這題超出目前的範圍」，請換一題。</div>
     </div>
     <div class="shots2">
-      <figure><div class="shot"><img src="img/01-bank.png" alt="從題庫選題的畫面：下拉選單、題目與選項、看看這題需要哪些能力按鈕" loading="lazy"></div><figcaption>從題庫選題：題目會附上學校、考試與題號。</figcaption></figure>
-      <figure><div class="shot"><img src="img/02-paste.png" alt="貼上自己的題目的畫面：文字框中貼了一題極限，下方是請 AI 拆解這題按鈕" loading="lazy"></div><figcaption>貼上自己的題目：這裡用 LaTeX 寫了一題極限。</figcaption></figure>
+      <figure><div class="shot"><img src="img/01-bank.png" alt="首頁：上方是你的學校與科系區塊，已選好學校與科系；下方從題庫選題的下拉選單、題目與選項、看看這題需要哪些能力按鈕" loading="lazy"></div><figcaption>先選好學校與科系，再從題庫選題：題目會附上學校、考試與題號。</figcaption></figure>
+      <figure><div class="shot"><img src="img/02-paste.png" alt="貼上自己的題目的畫面：聊天式輸入框中打了一題 LaTeX 寫的極限，左邊是加入圖片的加號，右邊是送出鍵" loading="lazy"></div><figcaption>貼上自己的題目：這裡用 LaTeX 寫了一題極限，按 Enter 或右邊的箭頭送出；截圖可以直接貼進同一個框。</figcaption></figure>
     </div>
   </div>
 </section>
