@@ -1914,3 +1914,129 @@ items:
       B: {why: 代入 3x² 時把 (−1)² 算成 −1}
       C: {why: 算成函數值 f(−1)}
     explain: y′ = 3x²，x = −1 時 3 · 1 = 3。
+
+  # ═════════════ 微分法則（2026-12-09，微分範圍擴充批次 1）═════════════
+
+  # ───────────── R01 冪次法則與線性性質 ─────────────
+  - id: PRB-R01-1
+    node: R01
+    kind: 概念
+    format: 單選
+    statement: 要用冪次法則對 √x 求導，第一步要把 √x 改寫成什麼？
+    choices: {A: "x^{1/2}", B: "x^{2}", C: "\\frac{1}{2}x", D: "不能用冪次法則，要用導數的定義"}
+    answer: A
+    distractors:
+      B: {why: 根號和平方弄反, points_to: P03a}
+      C: {why: 把 x 的 1/2 次方當成 x 乘以 1/2, points_to: P03a}
+      D: {why: 以為冪次法則只能用在正整數次方}
+    explain: √x = x^{1/2}，改寫後次方 1/2 拿下來、再減 1，得到 ½x^{−1/2}。
+  - id: PRB-R01-2
+    node: R01
+    kind: 應用
+    format: 單選
+    statement: f(x) = 1/x²，f′(x) 等於什麼？
+    choices: {A: "-\\frac{2}{x^{3}}", B: "\\frac{1}{2x}", C: "-\\frac{2}{x}", D: "\\frac{2}{x^{3}}"}
+    answer: A
+    check: {expr: "diff(1/x**2, x)", expect: "-2/x**3"}
+    distractors:
+      B: {why: 沒有先改寫成 x⁻²，直接對分母微分}
+      C: {why: 負次方減 1 往錯的方向算（−2 − 1 算成 −1）, points_to: P03a}
+      D: {why: 次方 −2 拿下來時漏了負號}
+    explain: 1/x² = x⁻²，次方 −2 拿下來再減 1：−2x⁻³ = −2/x³。
+  - id: PRB-R01-3
+    node: R01
+    kind: 應用
+    format: 單選
+    statement: f(x) = x^{3} - 4\sqrt{x} + 7，求 f'(4)
+    choices: {A: "47", B: "44", C: "54", D: "48"}
+    answer: A
+    check: {expr: "diff(x**3 - 4*sqrt(x) + 7, x).subs(x, 4)", expect: "47"}
+    distractors:
+      B: {why: √x 的導數寫成 √x/2}
+      C: {why: 常數 7 的導數沒有變成 0}
+      D: {why: 漏掉 √x 那一項}
+    explain: f′(x) = 3x² − 4 · ½x^{−1/2} = 3x² − 2/√x，f′(4) = 48 − 1 = 47。
+
+  # ───────────── R02 eˣ 與 aˣ 的導數 ─────────────
+  - id: PRB-R02-1
+    node: R02
+    kind: 概念
+    format: 單選
+    statement: 下列哪一個函數的導數等於它自己？
+    choices: {A: "e^{x}", B: "x^{e}", C: "e", D: "2^{x}"}
+    answer: A
+    distractors:
+      B: {why: "把 eˣ 和 xᵉ 搞混：xᵉ 的變數在底數，導數是 e·xᵉ⁻¹"}
+      C: {why: e 是常數，導數是 0, points_to: R01}
+      D: {why: 以為所有 aˣ 的導數都是自己，漏掉 ln a}
+    explain: (eˣ)′ = eˣ；其他底數 (aˣ)′ = aˣ ln a，只有 a = e 時 ln a = 1。
+  - id: PRB-R02-2
+    node: R02
+    kind: 應用
+    format: 單選
+    statement: f(x) = 5^{x}，f′(x) 等於什麼？
+    choices: {A: "5^{x}\\ln 5", B: "x \\cdot 5^{x-1}", C: "5^{x}", D: "\\frac{5^{x}}{\\ln 5}"}
+    answer: A
+    check: {expr: "diff(5**x, x)", expect: "5**x*log(5)"}
+    distractors:
+      B: {why: 把 5ˣ 當成冪次，用了冪次法則}
+      C: {why: (aˣ)′ 漏掉 ln a}
+      D: {why: ln 5 放到分母}
+    explain: (aˣ)′ = aˣ ln a，所以 (5ˣ)′ = 5ˣ ln 5。
+  - id: PRB-R02-3
+    node: R02
+    kind: 應用
+    format: 單選
+    statement: f(x) = 2e^{x} + x^{2}，求 f'(\ln 3)
+    choices: {A: "6 + 2\\ln 3", B: "4\\ln 3", C: "6 + (\\ln 3)^{2}", D: "6 + \\ln 3"}
+    answer: A
+    check: {expr: "diff(2*exp(x) + x**2, x).subs(x, log(3))", expect: "6 + 2*log(3)"}
+    distractors:
+      B: {why: "e^(ln 3) 沒有化簡成 3", points_to: P07b}
+      C: {why: 沒有求導，算成函數值 f(ln 3)}
+      D: {why: x² 的導數寫成 x, points_to: R01}
+    explain: f′(x) = 2eˣ + 2x；e^{ln 3} = 3，所以 f′(ln 3) = 6 + 2 ln 3。
+
+  # ───────────── R03 乘法律與除法律 ─────────────
+  - id: PRB-R03-1
+    node: R03
+    kind: 概念
+    format: 單選
+    statement: 除法律 (f/g)′ 等於什麼？
+    choices:
+      A: "\\frac{f'g - fg'}{g^{2}}"
+      B: "\\frac{fg' - f'g}{g^{2}}"
+      C: "\\frac{f'g - fg'}{g}"
+      D: "\\frac{f'}{g'}"
+    answer: A
+    distractors:
+      B: {why: 分子的兩項順序相反，差一個負號}
+      C: {why: 分母忘了平方}
+      D: {why: 以為商的導數是導數的商}
+    explain: (f/g)′ = (f′g − fg′)/g²：下乘上微，減上乘下微，除以下的平方。
+  - id: PRB-R03-2
+    node: R03
+    kind: 應用
+    format: 單選
+    statement: f(x) = (x^{2} + 3)(2x - 1)，求 f'(1)
+    choices: {A: "10", B: "4", C: "2", D: "8"}
+    answer: A
+    check: {expr: "diff((x**2 + 3)*(2*x - 1), x).subs(x, 1)", expect: "10"}
+    distractors:
+      B: {why: 乘積的導數寫成導數的乘積（2x · 2）}
+      C: {why: 只算了 f′g，漏掉 fg′}
+      D: {why: 只算了 fg′，漏掉 f′g}
+    explain: f′(x) = 2x(2x − 1) + (x² + 3) · 2，f′(1) = 2 + 8 = 10。
+  - id: PRB-R03-3
+    node: R03
+    kind: 應用
+    format: 單選
+    statement: f(x) = \frac{x}{x+1}，f′(x) 化簡後等於什麼？
+    choices: {A: "\\frac{1}{(x+1)^{2}}", B: "-\\frac{1}{(x+1)^{2}}", C: "\\frac{1}{x+1}", D: "1"}
+    answer: A
+    check: {expr: "diff(x/(x + 1), x)", expect: "1/(x + 1)**2"}
+    distractors:
+      B: {why: 除法律分子的兩項順序相反}
+      C: {why: 除法律的分母忘了平方}
+      D: {why: 分子、分母各自微分再相除}
+    explain: 分子 1 · (x + 1) − x · 1 = 1，分母 (x + 1)²，所以 f′(x) = 1/(x + 1)²。

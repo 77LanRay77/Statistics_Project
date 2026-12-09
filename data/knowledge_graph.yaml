@@ -433,7 +433,6 @@ nodes:
       - 1/x² 求導寫成 1/(2x)，沒有先改寫成 x⁻²
       - √x 的導數寫成 √x/2
       - 常數的導數不是 0
-    draft: true
 
   - id: R02
     name: eˣ 與 aˣ 的導數
@@ -443,7 +442,6 @@ nodes:
     misconceptions:
       - 把 aˣ 當成冪次，寫成 x·aˣ⁻¹
       - (aˣ)′ 漏掉 ln a
-    draft: true
 
   - id: R03
     name: 乘法律與除法律
@@ -454,7 +452,6 @@ nodes:
       - 乘積的導數寫成導數的乘積
       - 除法律分子的兩項順序相反（差一個負號）
       - 除法律的分母忘了平方
-    draft: true
 
   - id: R04
     name: 三角函數的導數

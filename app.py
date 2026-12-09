@@ -207,8 +207,15 @@ def confirm_read_problem():
     st.button("讀錯了，我來修改", on_click=edit_read_problem)
 
 
+def scope_text():
+    """The published scope, from the graph: chapter 2 plus whichever derivative rules (R) and
+    applications (A) of chapters 3–4 have left draft so far."""
+    added = [n["name"] for i, n in B.nodes.items() if i[0] in "RA"]
+    return "極限與導數的定義（Stewart 第 2 章）" + (f"，以及{'、'.join(added)}" if added else "")
+
+
 def paste_tab():
-    st.caption("目前範圍：極限與導數的定義（Stewart 第 2 章）。可以打字或貼上 LaTeX，也可以像跟 AI 聊天一樣"
+    st.caption(f"目前範圍：{scope_text()}。可以打字或貼上 LaTeX，也可以像跟 AI 聊天一樣"
                "直接貼上（⌘V／Ctrl+V）或拖曳題目的截圖、照片；按 Enter 送出，Shift+Enter 換行。"
                "圖中有好幾題的話，一起打上要拆第幾題。")
     sent = st.chat_input("貼上題目或截圖，按 Enter 送出", key="paste_input", accept_file=True,

@@ -1792,6 +1792,139 @@ def D06_reciprocal(r):
              check(f"expand(diff({f}, x).subs(x, {a})*(x - ({a})) + ({f}).subs(x, {a}))", right))
 
 
+# ═════════════ 微分法則 ═════════════
+
+def _signed(c, term):
+    """' + 3x^{-2}' / ' - 3x^{-2}' for building rewritten forms by hand."""
+    return f" + {c}{term}" if c > 0 else f" - {-c}{term}"
+
+
+def R01_rewrite(r):
+    a, b, n, c = ri(r, 2, 6), ri(r, -5, 5), ri(r, 2, 3), ri(r, 1, 9)
+    root, frac = a * sp.sqrt(x), b / x ** n
+    f = root + frac + c
+    right = sp.diff(f, x)
+    return Q(f"求 y = {L(f)} 的導數 y'", right,
+             [W(root / 2 + sp.diff(frac, x), f"√x 的導數寫成 √x/2"),
+              W(sp.diff(root, x) + b / (n * x ** (n - 1)), f"沒有先把 1/x^{n} 改寫成 x^(−{n})，直接對分母微分"),
+              W(right + c, f"常數 {c} 的導數沒有變成 0"),
+              W(sp.diff(root, x) - n * b / x ** (n - 1), "負次方減 1 時往錯的方向算（−2 − 1 算成 −1）", "P03a")],
+             f"先改寫成 y = {a}x^{{1/2}}{_signed(b, f'x^{{-{n}}}')} + {c}，再逐項用冪次法則；常數的導數是 0。",
+             check(f"diff({f}, x)", right))
+
+
+def R01_value(r):
+    a, m, b, c, x0 = ri(r, 1, 4), ri(r, 3, 5), ri(r, -6, 6), ri(r, 1, 9), r.choice([1, -1, 2])
+    f = a * x ** m + b * x + c
+    right = sp.Integer(a * m * x0 ** (m - 1) + b)
+    return Q(f"f(x) = {L(f)}，求 f'({x0})", right,
+             [W(sp.Integer(a * m * x0 ** m + b), "次方拿下來之後沒有減 1"),
+              W(right + c, f"常數 {c} 的導數沒有變成 0"),
+              W(f.subs(x, x0), f"沒有求導，算成函數值 f({x0})")],
+             f"f'(x) = {L(sp.diff(f, x))}，代入 x = {x0}。",
+             check(f"diff({f}, x).subs(x, {x0})", right))
+
+
+def R01_root(r):
+    p, q = r.choice([(1, 3), (2, 3), (1, 4), (3, 2), (3, 4), (2, 5)])
+    k = ri(r, 1, 6)
+    rad = "x" if p == 1 else f"x^{{{p}}}"
+    root = f"\\sqrt{{{rad}}}" if q == 2 else f"\\sqrt[{q}]{{{rad}}}"
+    e = sp.Rational(p, q)
+    f = k * x ** e
+    right = sp.diff(f, x)
+    return Q(f"x > 0 時，求 y = {'' if k == 1 else k}{root} 的導數", right,
+             [W(sp.diff(k * x ** (1 / e), x), "根號改寫成冪次時，分子分母弄反", "P03a"),
+              W(k * e * x ** e, "次方拿下來之後沒有減 1"),
+              W(k * e * x ** (e + 1), "次方加 1 而不是減 1")],
+             f"先改寫成 {'' if k == 1 else k}x^{{{p}/{q}}}，再用冪次法則：次方拿下來，再減 1。",
+             check(f"diff({f}, x)", right))
+
+
+def R02_sum(r):
+    a, b, n, sgn = ri(r, 2, 5), r.choice([2, 3, 5, 10]), ri(r, 2, 4), r.choice([1, -1])
+    power = sgn * x ** n
+    f = a * sp.exp(x) + b ** x + power
+    rest = sp.diff(power, x)
+    right = sp.diff(f, x)
+    return Q(f"求 y = {L(f)} 的導數", right,
+             [W(a * sp.exp(x) + b ** x + rest, f"({b}ˣ)′ 漏掉 ln {b}"),
+              W(a * sp.exp(x) + x * b ** (x - 1) + rest, f"把 {b}ˣ 當成冪次，寫成 x·{b}ˣ⁻¹"),
+              W(a * sp.exp(x) + b ** x / sp.log(b) + rest, f"ln {b} 放到分母"),
+              W(a * x * sp.exp(x - 1) + b ** x * sp.log(b) + rest, "把 eˣ 當成冪次")],
+             f"(eˣ)′ = eˣ，({b}ˣ)′ = {b}ˣ ln {b}，xⁿ 用冪次法則。",
+             check(f"diff({f}, x)", right))
+
+
+def R02_value(r):
+    a, b, x0 = ri(r, 1, 5), r.choice([2, 3, 5, 10]), r.choice([0, 1, 2])
+    f = a * b ** x
+    right = a * b ** x0 * sp.log(b)
+    return Q(f"f(x) = {L(f)}，求 f'({x0})", right,
+             [W(sp.Integer(a * b ** x0), f"漏掉 ln {b}"),
+              W(sp.Integer(a * x0 * b ** (x0 - 1)) if x0 else sp.Integer(0), f"把 {b}ˣ 當成冪次，寫成 x·{b}ˣ⁻¹"),
+              W(a * b ** x0 / sp.log(b), f"ln {b} 放到分母")],
+             f"f'(x) = {L(a * b ** x * sp.log(b))}，代入 x = {x0}。",
+             check(f"diff({f}, x).subs(x, {x0})", right))
+
+
+def R02_compare(r):
+    k = ri(r, 2, 5)
+    f = x ** k + k ** x
+    right = sp.diff(f, x)
+    return Q(f"求 y = {L(f)} 的導數", right,
+             [W(k * x ** (k - 1) + x * k ** (x - 1), f"把 {k}ˣ 也當成冪次"),
+              W(k * x ** (k - 1) + k ** x, f"({k}ˣ)′ 漏掉 ln {k}"),
+              W(x ** k * sp.log(x) + k ** x * sp.log(k), f"把 x^{k} 也當成指數函數")],
+             f"x^{k} 的底數是變數、次方固定，用冪次法則；{k}ˣ 的底數固定、變數在次方，(aˣ)′ = aˣ ln a。",
+             check(f"diff({f}, x)", right))
+
+
+def R03_quotient(r):
+    a, b = ri(r, -5, 5), ri(r, -4, 4)
+    if a == -b ** 2:          # x² + a would cancel with x + b
+        raise Retry
+    num, den = x ** 2 + a, x + b
+    top = sp.expand(2 * x * den - num)
+    right = top / den ** 2
+    return Q(f"求 y = {L(num / den)} 的導數", right,
+             [W(-top / den ** 2, "除法律分子的兩項順序相反（差一個負號）"),
+              W(top / den, "除法律的分母忘了平方"),
+              W(2 * x, "分子、分母各自微分再相除")],
+             f"分子 f'g − fg' = 2x({L(den)}) − ({L(num)}) = {L(top)}，分母 g² = {L(den ** 2)}。",
+             check(f"diff({num / den}, x)", right))
+
+
+def R03_product(r):
+    a, b, c, d, x0 = ri(r, 1, 3), ri(r, -4, 4), ri(r, 1, 4), ri(r, -5, 5), ri(r, -2, 2)
+    u, v = a * x ** 2 + b, c * x + d
+    f = sp.Mul(u, v, evaluate=False)
+    du, dv, u0, v0 = 2 * a * x0, c, u.subs(x, x0), v.subs(x, x0)
+    right = sp.Integer(du * v0 + u0 * dv)
+    return Q(f"f(x) = {L(f)}，求 f'({x0})", right,
+             [W(sp.Integer(du * dv), "乘積的導數寫成導數的乘積"),
+              W(sp.Integer(du * v0), "只算了 f'g，漏掉 fg'"),
+              W(sp.Integer(u0 * dv), "只算了 fg'，漏掉 f'g")],
+             f"令 f = {L(u)}、g = {L(v)}：f'({x0}) = {du}、g({x0}) = {v0}、f({x0}) = {u0}、g'({x0}) = {dv}，"
+             f"(fg)′ = f′g + fg′ = ({du})({v0}) + ({u0})({dv}) = {right}。",
+             check(f"diff(({u})*({v}), x).subs(x, {x0})", right))
+
+
+def R03_linear(r):
+    a, b, c, d = ri(r, 1, 5), ri(r, -5, 5), ri(r, 1, 3), ri(r, -5, 5)
+    det = a * d - b * c
+    if det == 0:
+        raise Retry
+    num, den = a * x + b, c * x + d
+    right = det / den ** 2
+    return Q(f"求 y = {L(num / den)} 的導數", right,
+             [W(-det / den ** 2, "除法律分子的兩項順序相反（差一個負號）"),
+              W(det / den, "除法律的分母忘了平方"),
+              W(sp.Rational(a, c), "分子、分母各自微分再相除")],
+             f"分子 {a}({L(den)}) − ({L(num)})·{c}，x 項互相抵消，剩 {det}；分母 ({L(den)})²。",
+             check(f"diff({num / den}, x)", right))
+
+
 # Tier 1 uses the first form (the lesson example's form), tier 2 the second, tier 3 any of them.
 FORMS = {
     "P01a": [P01a_add, P01a_sub, P01a_complex],
@@ -1839,4 +1972,7 @@ FORMS = {
     "D04": [D04_sign, D04_from_derivative, D04_shape],
     "D05": [D05_abs, D05_smooth_abs, D05_implication],
     "D06": [D06_power, D06_quadratic, D06_reciprocal],
+    "R01": [R01_rewrite, R01_value, R01_root],
+    "R02": [R02_sum, R02_value, R02_compare],
+    "R03": [R03_quotient, R03_product, R03_linear],
 }
