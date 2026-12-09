@@ -44,8 +44,8 @@ def test_full_flow_from_map_to_solution(target_index):
     at = AppTest.from_file(APP, default_timeout=30).run()
     assert not at.exception
     target_id = list(load_bank().targets)[target_index]
-    at.selectbox[0].set_value(target_id).run()
-    assert at.selectbox[0].value == target_id
+    at.selectbox(key="target_pick").set_value(target_id).run()
+    assert at.selectbox(key="target_pick").value == target_id
 
     click(at, "看看這題需要哪些能力")
     assert at.session_state.stage == "map"
@@ -72,7 +72,7 @@ def test_full_flow_from_map_to_solution(target_index):
 def start_learning(target_id):
     """Run the check answering (A) everywhere; return the app at the learning stage, or None."""
     at = AppTest.from_file(APP, default_timeout=30).run()
-    at.selectbox[0].set_value(target_id).run()
+    at.selectbox(key="target_pick").set_value(target_id).run()
     click(at, "看看這題需要哪些能力")
     click(at, "開始檢查")
     answer_until_stage_changes(at, "check")

@@ -12,7 +12,7 @@ from engine import usage_stats as us
 from engine.learning import LearningSession
 from engine.learning_map import required_nodes
 from engine.simulate import SimulatedStudent
-from engine.usage_log import UsageLog, normalize_group, problem_hash
+from engine.usage_log import UsageLog, group_code, load_schools, normalize_group, problem_hash
 
 ROOT = Path(__file__).resolve().parent.parent
 AppTest = pytest.importorskip("streamlit.testing.v1").AppTest
@@ -188,10 +188,10 @@ def test_simulated_dataset_finds_planted_weaknesses(bank, tmp_path):
     subprocess.run([sys.executable, str(ROOT / "scripts/seed_usage.py"), "--db", str(db)],
                    check=True, capture_output=True)
     data = us.load(db)
-    assert "示範 丁班" not in us.groups(data)       # 3 students: hidden
+    assert "示範大學 丁系" not in us.groups(data)       # 3 students: hidden
     comp = us.group_comparison(data, bank)
     found = set(zip(comp[comp.higher].group, comp[comp.higher].node))
-    planted = {("示範 甲班", "P08b"), ("示範 甲班", "L07"), ("示範 乙班", "P03c"), ("示範 丙班", "P02b")}
+    planted = {("示範大學 甲系", "P08b"), ("示範大學 甲系", "L07"), ("示範大學 乙系", "P03c"), ("示範大學 丙系", "P02b")}
     assert found <= planted and len(found) >= 2
 
 
@@ -235,15 +235,43 @@ def test_app_records_nothing_without_consent(usage_db):
     assert not usage_db.exists() or rows(usage_db, "SELECT COUNT(*) FROM sessions") == [(0,)]
 
 
+def test_school_list_loads_and_group_code_needs_both():
+    schools, departments = load_schools()
+    assert "國立臺北科技大學" in schools and "資訊工程系" in departments
+    assert len(set(schools)) == len(schools) and len(set(departments)) == len(departments)
+    assert group_code("國立臺北科技大學", "資訊工程系") == "國立臺北科技大學 資訊工程系"
+    assert group_code("國立臺北科技大學", None) == "" and group_code(None, "資訊工程系") == ""
+
+
+def start_button(at):
+    return next(b for b in at.button if b.label == "看看這題需要哪些能力")
+
+
+def test_app_requires_school_and_department_once_consent_is_given(usage_db):
+    at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=30).run()
+    assert not start_button(at).disabled                      # no consent: nothing required
+    assert at.selectbox(key="_school").disabled
+    at.checkbox[0].check().run()
+    assert start_button(at).disabled and at.warning
+    assert at.selectbox(key="_department").disabled            # pick the school first
+    at.selectbox(key="_school").set_value("國立臺北科技大學").run()
+    assert start_button(at).disabled
+    at.selectbox(key="_department").set_value("資訊工程系").run()
+    assert not start_button(at).disabled and not at.warning
+
+
 def test_app_records_a_session_with_consent_and_keeps_the_choice(usage_db):
     at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=30).run()
     at.checkbox[0].check().run()
-    at.text_input[0].input("nycu 微甲 a").run()
+    at.selectbox(key="_school").set_value("國立臺北科技大學").run()
+    at.selectbox(key="_department").set_value("資訊工程系").run()
     walk_to_solution(at)
     click(at, "換一題")
-    assert at.checkbox[0].value is True and at.text_input[0].value == "nycu 微甲 a"
+    assert at.checkbox[0].value is True
+    assert at.selectbox(key="_school").value == "國立臺北科技大學"
+    assert at.selectbox(key="_department").value == "資訊工程系"
     (row,) = rows(usage_db, "SELECT group_code, stage_reached, student_token FROM sessions")
-    assert row[0] == "NYCU 微甲 A" and row[1] == "solve" and row[2]
+    assert row[0] == "國立臺北科技大學 資訊工程系" and row[1] == "solve" and row[2]
     assert rows(usage_db, "SELECT COUNT(*) FROM answers")[0][0] > 0
 
 
@@ -255,5 +283,5 @@ def test_statistics_page_runs_on_empty_and_simulated_data(usage_db, tmp_path, mo
                     "--students-per-class", "20"], check=True, capture_output=True)
     at = AppTest.from_file(page, default_timeout=30).run()
     assert not at.exception and at.metric[0].value != "0"
-    at.selectbox[0].set_value("示範 甲班").run()
+    at.selectbox[0].set_value("示範大學 甲系").run()
     assert not at.exception

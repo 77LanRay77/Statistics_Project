@@ -11,7 +11,7 @@ from engine.learning import (DECISION_TEXT, MASTERY_NEED, MASTERY_WINDOW, Learni
                              tier_label)
 from engine.learning_map import LEGEND, COLORS, learning_order, node_states, required_nodes, to_dot
 from engine.render import to_markdown
-from engine.usage_log import UsageLog
+from engine.usage_log import UsageLog, group_code, load_schools
 
 CHECK_QUESTIONS = 10  # whole-problem diagnosis budget (98% on simulated students)
 
@@ -23,6 +23,11 @@ def bank():
     return load_bank()
 
 
+@st.cache_resource
+def schools():
+    return load_schools()
+
+
 B = bank()
 state = st.session_state
 state.setdefault("stage", "pick")
@@ -30,7 +35,7 @@ state.setdefault("student_token", uuid.uuid4().hex)  # anonymous: one per app vi
 
 
 # survive "換一題": the consent choice, and what was mastered during this visit (學習紀錄)
-KEEP_ON_RESET = ("consent", "group_code", "student_token", "mastered", "practice_later")
+KEEP_ON_RESET = ("consent", "school", "department", "student_token", "mastered", "practice_later")
 state.setdefault("mastered", {})        # node -> problem id it was mastered on, in order
 state.setdefault("practice_later", {})  # node -> problem id, not mastered yet
 
@@ -63,24 +68,37 @@ def start_log(target, source, text=None):
     state.pop("usage_log", None)
     if state.get("consent"):
         state.usage_log = UsageLog()
-        state.usage_log.start(B, target, state.get("group_code", ""), source, text,
+        state.usage_log.start(B, target, group_code(state.get("school"), state.get("department")),
+                              source, text,
                               required_nodes(B, target), student_token=state.student_token)
 
 
+def consent_incomplete():
+    """Agreed to be recorded but school or department not picked yet: the problem can't start."""
+    return bool(state.get("consent")) and not group_code(state.get("school"), state.get("department"))
+
+
 def consent_box():
-    with st.expander("📊 匿名使用紀錄（可選）", expanded=False):
-        st.markdown("同意的話，系統會記下你選的題目、檢查結果與學習結果，用來統計"
+    with st.expander("📊 匿名使用紀錄（可選）", expanded=consent_incomplete()):
+        st.markdown("同意的話，系統會記下你選的題目、檢查結果與學習結果，以及你的學校與科系，用來統計"
                     "「哪些能力最多人卡住」，回饋給老師安排補強教學。**不記錄姓名、學號或任何個人資料**；"
-                    "人數少於 5 人的班級不會單獨顯示。")
+                    "人數少於 5 人的科系不會單獨顯示。")
         # Streamlit drops a widget's key when the widget is not drawn (other stages), so the
         # choice lives in plain keys and seeds the widgets each time this page is shown
-        for widget, saved, default in (("_consent", "consent", False), ("_group_code", "group_code", "")):
+        for widget, saved, default in (("_consent", "consent", False), ("_school", "school", None),
+                                       ("_department", "department", None)):
             if widget not in state:
                 state[widget] = state.get(saved, default)
         st.checkbox("我同意匿名記錄這次的使用", key="_consent")
-        st.text_input("班級代碼（老師提供的話再填，可留空）", key="_group_code",
-                      placeholder="例如：NYCU 微甲 A", disabled=not state._consent)
-        state.consent, state.group_code = state._consent, state._group_code
+        school_list, department_list = schools()
+        left, right = st.columns(2)
+        left.selectbox("學校（必填）", school_list, key="_school", placeholder="選擇學校",
+                       disabled=not state._consent)
+        right.selectbox("科系（必填）", department_list, key="_department", placeholder="選擇科系",
+                        disabled=not state._consent or not state._school)
+        state.consent, state.school, state.department = state._consent, state._school, state._department
+        if consent_incomplete():
+            st.warning("已勾選同意，請選擇學校與科系後再開始；不想記錄的話取消勾選即可。")
 
 
 def md(text, prefix=""):
@@ -203,14 +221,14 @@ if state.stage == "pick":
     tab_bank, tab_own = st.tabs(["從題庫選題", "貼上自己的題目"])
     with tab_bank:
         target_id = st.selectbox(
-            "選一題你不會的題目", list(B.targets),
+            "選一題你不會的題目", list(B.targets), key="target_pick",
             format_func=lambda i: f"{B.targets[i]['source']['school']}｜{B.targets[i]['source']['exam']}"
                                   f"｜{B.targets[i]['source']['number']}（{B.targets[i]['section']}）")
         target = B.targets[target_id]
         md(target["statement"])
         if target.get("choices"):
             show_choices(target["choices"])
-        if st.button("看看這題需要哪些能力", type="primary"):
+        if st.button("看看這題需要哪些能力", type="primary", disabled=consent_incomplete()):
             state.target_id = target_id
             state.pop("custom_target", None)
             start_log(target, "bank")
@@ -220,7 +238,7 @@ if state.stage == "pick":
         st.caption("目前範圍：極限與導數的定義（Stewart 第 2 章）。可以用文字或 LaTeX 寫數學式。")
         text = st.text_area("貼上題目", height=140,
                             placeholder="例如：求 x 趨近 0 時 sin(3x)/x 的極限\n選擇題請把選項一起貼上")
-        if st.button("請 AI 拆解這題", type="primary", disabled=not text.strip()):
+        if st.button("請 AI 拆解這題", type="primary", disabled=not text.strip() or consent_incomplete()):
             with st.spinner("AI 正在拆解題目，大約 10 秒…"):
                 try:
                     target, note = analyze(text.strip())

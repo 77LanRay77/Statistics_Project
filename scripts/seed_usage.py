@@ -1,13 +1,13 @@
 """Fill records/simulated.sqlite3 with simulated students, to demo and test the statistics page.
 
 NOT real data: it goes to its own file (never records/usage.sqlite3), and the statistics page
-labels it as simulated. Each class is given a planted weakness, so the group comparison has
+labels it as simulated. Each department is given a planted weakness, so the group comparison has
 something true to find:
-  示範 甲班  P08b 三角恆等式、L07 特殊極限 sin θ/θ
-  示範 乙班  P03c 有理化（乘共軛式）
-  示範 丙班  P02b 因式分解
-  示範 丁班  only 3 students: must stay hidden (below MIN_GROUP)
-  (no code)  students who left the class code empty
+  示範大學 甲系  P08b 三角恆等式、L07 特殊極限 sin θ/θ
+  示範大學 乙系  P03c 有理化（乘共軛式）
+  示範大學 丙系  P02b 因式分解
+  示範大學 丁系  only 3 students: must stay hidden (below MIN_GROUP)
+  (no code)  records with no group (from before school and department became required)
 
 Students answer with noise (5% slips, 25% lucky guesses), some stop part way, and a taught node
 is learned with probability 0.7 each time its lesson (tier 1) is shown.
@@ -33,10 +33,10 @@ from engine.usage_log import DEFAULT_DB, UsageLog  # noqa: E402
 CHECK_QUESTIONS = 10
 BASE_GAP = 0.05
 CLASSES = {  # code -> (relative size, planted weak nodes)
-    "示範 甲班": (1.0, ["P08b", "L07"]),
-    "示範 乙班": (0.8, ["P03c"]),
-    "示範 丙班": (0.7, ["P02b"]),
-    "示範 丁班": (None, []),   # fixed 3 students
+    "示範大學 甲系": (1.0, ["P08b", "L07"]),
+    "示範大學 乙系": (0.8, ["P03c"]),
+    "示範大學 丙系": (0.7, ["P02b"]),
+    "示範大學 丁系": (None, []),   # fixed 3 students
     "": (0.5, []),
 }
 WEAK_GAP = 0.45

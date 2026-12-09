@@ -1,7 +1,8 @@
 """Anonymous usage records in SQLite: what students asked, what the check found, what they learned.
 
 Only students who tick the consent box are recorded. No name, student number or IP is stored;
-the group code (school / class) is whatever the student types, and may be empty. student_token is
+the group code is "<school> <department>", both picked from data/schools.yaml (required to be
+recorded; older records may have a free-typed class code or none). student_token is
 a random id made when the app is opened, so one visit's problems can be counted as one person.
 
 Tables (one row per …):
@@ -21,7 +22,10 @@ import uuid
 from datetime import datetime
 from pathlib import Path
 
+import yaml
+
 DEFAULT_DB = Path(__file__).resolve().parent.parent / "records" / "usage.sqlite3"
+SCHOOLS_FILE = Path(__file__).resolve().parent.parent / "data" / "schools.yaml"
 STAGES = ["map", "check", "plan", "learn", "solve"]  # in flow order; stage_reached is the furthest
 
 SCHEMA = """
@@ -96,6 +100,17 @@ def connect(path=None):
 
 def now():
     return datetime.now().isoformat(timespec="seconds")
+
+
+def load_schools(path=SCHOOLS_FILE):
+    """(schools, departments) for the consent dropdowns; every school shares one department list."""
+    data = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
+    return data["schools"], data["departments"]
+
+
+def group_code(school, department):
+    """The group a record is counted in: '國立臺北科技大學 資訊工程系', or '' until both are picked."""
+    return f"{school} {department}" if school and department else ""
 
 
 def normalize_group(code):

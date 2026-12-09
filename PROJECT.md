@@ -64,7 +64,7 @@ records/              使用紀錄 SQLite（usage.sqlite3 真實、simulated.sql
 | 4 | 11/18–11/24 | 教學內容、三層練習題 | 完成（教學內容 10/30；三層練習題 12/08 補完：45 節點的出題樣板，全部 SymPy 驗算） |
 | 5 | 11/25–12/01 | 精熟判定、A/B/C 下一步、學習紀錄 | 完成（12/08 補完：45 題「為什麼這樣做」、A／B／C 流程、側欄學習紀錄、精熟結果寫入使用紀錄） |
 | 6 | 12/02–12/08 | 整套流程串起來；評估是否接 API | 已接 API（Gemini Flash，貼題目可用，44 題評估完成）；使用說明完成；匿名使用紀錄＋使用統計頁完成 |
-| 7 | 12/09–12/15 | 找 3–5 位同學試用並修正 | |
+| 7 | 12/09–12/15 | 找 3–5 位同學試用並修正 | 進行中（試用前把使用紀錄的分組改成必選學校／科系） |
 | 8 | 12/16–12/22 | 緩衝、報告與 demo | |
 
 ## 進度紀錄
@@ -189,13 +189,14 @@ records/              使用紀錄 SQLite（usage.sqlite3 真實、simulated.sql
   - 部署目標改為 **GCP Cloud Run**（使用者原本的規劃；先前誤做成 Streamlit Community Cloud）：新增 `requirements.txt`、`Dockerfile`（python:3.15-slim，Streamlit 聽 `$PORT`）、`.dockerignore`、`.gcloudignore`（不上傳 `doc/`、`tests/`、`scripts/`、`records/`）。Gemini 在 Cloud Run 上用服務本身的服務帳戶（需 Vertex AI User 角色），不需要金鑰；`llm.make_client()` 仍保留可接服務帳戶金鑰（`st.secrets["gcp_service_account"]`）的寫法，本機照舊用 gcloud 登入。pytest 122 項全過。限制：容器內的 SQLite 使用紀錄在重新部署或執行個體重啟時會清空，正式收資料要改用外部資料庫（例如 Cloud SQL／Firestore）或定期匯出。
   - 已部署：https://calculus-map-580838077238.asia-east1.run.app（Cloud Run 服務 `calculus-map`，asia-east1，公開連線，最多 2 個執行個體、1 GiB、session affinity）。執行身分 `calculus-app`（Vertex AI User）；打包用 `calculus-build`（Cloud Run Builder＋Service Usage Consumer，因為專案預設的 Cloud Build 帳戶權限不足）。重新部署：`bash scripts/deploy.sh`。首頁與健康檢查回 200；「貼上題目」走 Gemini 的流程還沒在雲端實測（沙箱連不到 PyPI，裝不了 Playwright）。
   - **2026-12-09** 使用說明（`doc/使用說明/`）發布為 GitHub Pages，當作專案主頁：https://77lanray77.github.io/Statistics_Project/ 。由 `.github/workflows/pages.yml` 部署，`main` 上這個資料夾一有改動就自動重新部署；repo 的 Website 欄位也設成這個網址。使用說明刪掉「給架設的人：怎麼開啟 App」（本機 streamlit／gcloud 登入教學），改在頁首放「開啟學習地圖」按鈕連到 Cloud Run；FAQ「連不上 AI 服務」改成稍後再試或告訴負責的同學。
+  - 匿名使用紀錄的分組改為**必填的學校、科系下拉選單**（取代可留空的自由填寫班級代碼）：清單在 `data/schools.yaml`（56 所學校＋其他學校；科系各校共用 29 個＋其他科系，可直接增修），先選學校才能選科系；勾選同意但沒選完時，開始按鈕停用並提示。紀錄存成「學校 科系」（`engine/usage_log.py` 的 `load_schools()`、`group_code()`）。使用統計頁、`usage_report.py` 的「班級」改稱「科系」；模擬資料的示範組別改為「示範大學 甲系～丁系」。更新 `doc/功能總覽.md` 與使用說明 FAQ。pytest 124 項全過。
 
 ## 未來展望
 
 - **學習弱點彙整，回饋給教學單位**（2026-12-08 提出）：如果某一題很多人來問，代表那裡有共同的學習困難。把這個訊號彙整起來，交給該區域（學校、系所、班級）的教學單位，讓他們針對這部分安排補強教學；也可以做成公開的小資料庫，讓大家看到哪些題目被問的比率比較高。
   - 要彙整的應該是**根源缺口的節點**，不只是題目：不同題目常卡在同一個先備（例如 L02），按節點統計才看得出「這群學生哪個能力沒學好」，教學單位也才知道要補什麼。
   - 前提：要先有紀錄庫，記下每次使用的題目、檢查結果、根源缺口、教完後是否學會。**2026-12-08 已完成**（`engine/usage_log.py`、使用統計頁）；第 7 週試用會用同一份紀錄算真實的檢查準確率。
-  - 隱私：只存匿名資料，不存姓名、學號；「區域」只到學校／班級層級，由使用者自己選；人數太少（例如少於 5 人）的組別不公開，避免認出個人；試用前先徵得同意。
+  - 隱私：只存匿名資料，不存姓名、學號；「區域」只到學校／科系層級，由使用者從下拉選單選（2026-12-09 起同意記錄時必選）；人數太少（例如少於 5 人）的組別不公開，避免認出個人；試用前先徵得同意。
   - 進一步：區域彙整報表（各節點的缺口比率、與全體比較）、提供教學單位下載；需要登入或班級代碼，超出 8 週範圍。
 
 ## 待決定

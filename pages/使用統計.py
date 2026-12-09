@@ -1,4 +1,4 @@
-"""使用統計：哪些題目最多人問、哪些能力最多人卡住，可依班級代碼篩選並下載給教學單位。"""
+"""使用統計：哪些題目最多人問、哪些能力最多人卡住，可依學校科系篩選並下載給教學單位。"""
 import altair as alt
 import streamlit as st
 
@@ -37,7 +37,7 @@ def pct_cols(*names):
 st.title("📊 使用統計")
 st.caption(f"根源缺口比率＝這個能力是根源缺口的次數 ÷ 題目用到這個能力、且完成檢查的次數。"
            f"信賴區間為 95%（Wilson），依下限排序，避免次數很少的能力排到前面；"
-           f"學生少於 {us.MIN_GROUP} 人的班級不單獨顯示。")
+           f"學生少於 {us.MIN_GROUP} 人的科系不單獨顯示。")
 
 sources = {"真實紀錄": db_path()}
 if SIMULATED_DB.exists():
@@ -46,7 +46,7 @@ top = st.columns([2, 2, 3])
 source = top[0].radio("資料來源", list(sources), horizontal=True)
 data_all = us.load(sources[source])
 group_options = ["全部"] + us.groups(data_all)
-group = top[1].selectbox("班級代碼", group_options)
+group = top[1].selectbox("學校科系", group_options)
 data = data_all if group == "全部" else us.subset(data_all, group)
 
 if source != "真實紀錄":
@@ -63,10 +63,10 @@ m[0].metric("學生", ov["students"])
 m[1].metric("使用次數", ov["sessions"])
 m[2].metric("完成檢查", ov["diagnosed"])
 m[3].metric("走完全程", ov["finished"])
-m[4].metric(f"班級（≥{us.MIN_GROUP} 人）", ov["groups"] if group == "全部" else group)
+m[4].metric(f"科系（≥{us.MIN_GROUP} 人）", ov["groups"] if group == "全部" else group)
 
 tab_nodes, tab_problems, tab_groups, tab_learn, tab_items = st.tabs(
-    ["最多人卡住的能力", "最多人問的題目", "班級比較", "學習成效", "診斷題品質"])
+    ["最多人卡住的能力", "最多人問的題目", "科系比較", "學習成效", "診斷題品質"])
 
 # ── 能力 ────────────────────────────────────────────────────────────
 with tab_nodes:
@@ -110,15 +110,15 @@ with tab_problems:
         column_config=pct_cols("佔全部"), hide_index=True, use_container_width=True)
     st.caption("同一題被問很多次，代表那裡可能有共同的困難；要看卡在哪個能力，請看「最多人卡住的能力」。")
 
-# ── 班級 ────────────────────────────────────────────────────────────
+# ── 科系 ────────────────────────────────────────────────────────────
 with tab_groups:
     comp = us.group_comparison(data_all, B)
-    st.markdown(f"每個班級（≥{us.MIN_GROUP} 人）和其他所有人比較根源缺口比率：單尾 Fisher 精確檢定"
+    st.markdown(f"每個科系（≥{us.MIN_GROUP} 人）和其他所有人比較根源缺口比率：單尾 Fisher 精確檢定"
                 "（次數太少，不適合 z 檢定；只問「是否比較高」），"
                 "所有比較一起用 Benjamini–Hochberg 校正。q < 0.05 標「明顯偏高」；"
                 "只有未校正的 p < 0.05 標「值得留意」，資料再多一些才能確定。")
     if comp.empty:
-        st.info(f"還沒有人數達 {us.MIN_GROUP} 人的班級。")
+        st.info(f"還沒有人數達 {us.MIN_GROUP} 人的科系。")
     else:
         if group != "全部":
             comp = comp[comp.group == group]
@@ -129,16 +129,16 @@ with tab_groups:
             ["group", "signal", "node", "name", "rate", "rest_rate", "root", "exposed", "ci_low",
              "ci_high", "p", "q"]]
         st.dataframe(view.rename(columns={
-            "group": "班級", "signal": "判讀", "node": "節點", "name": "能力", "rate": "本班比率",
+            "group": "學校科系", "signal": "判讀", "node": "節點", "name": "能力", "rate": "本系比率",
             "rest_rate": "其他人比率", "root": "根源次數", "exposed": "用到次數", "ci_low": "CI 下限",
             "ci_high": "CI 上限", "p": "p 值", "q": "q 值（BH）"}),
-            column_config={**pct_cols("本班比率", "CI 下限", "CI 上限", "其他人比率"),
+            column_config={**pct_cols("本系比率", "CI 下限", "CI 上限", "其他人比率"),
                            "p 值": st.column_config.NumberColumn(format="%.4f"),
                            "q 值（BH）": st.column_config.NumberColumn(format="%.4f")},
             hide_index=True, use_container_width=True)
         comp = comp.drop(columns="_o")
-        st.download_button("下載班級比較（CSV）", comp.to_csv(index=False).encode("utf-8-sig"),
-                           file_name=f"班級比較_{group}.csv", mime="text/csv")
+        st.download_button("下載科系比較（CSV）", comp.to_csv(index=False).encode("utf-8-sig"),
+                           file_name=f"科系比較_{group}.csv", mime="text/csv")
 
 # ── 學習 ────────────────────────────────────────────────────────────
 with tab_learn:
