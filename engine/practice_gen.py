@@ -1078,7 +1078,7 @@ def P04a_root(r):
 
 
 def P04a_log(r):
-    k = ri(r, -2, 3)
+    k = ri(r, -2, 3, exclude=(0, 1))                    # k = 1: {e, eᵏ} and {eᵏ} coincide
     coef = "" if k == 1 else "-" if k == -1 else str(k)
     right = sp.FiniteSet(1, sp.exp(k))
     return Q(f"解方程式 \\left(\\ln x\\right)^{{2}} = {coef}\\ln x", right,
@@ -2525,7 +2525,9 @@ def R10_cone(r):
 
 
 def R10_balloon(r):
-    k, r0 = r.choice([4, 8, 10, 12, 16, 20, 36, 50, 100]), ri(r, 1, 6)
+    # r = 2: k/(8πr) (surface-area formula) equals the answer k/(4πr²), so that error would be marked
+    # right; r = 6: it equals 3k/(4πr²) (missing the 3)
+    k, r0 = r.choice([4, 8, 10, 12, 16, 20, 36, 50, 100]), ri(r, 1, 8, exclude=(0, 2, 6))
     diameter = r.random() < 0.5
     right = sp.Rational(k, 4 * r0 ** 2) / sp.pi
     wrongs = [W(sp.Rational(k, 8 * r0) / sp.pi, "把球的體積公式記成表面積 4πr²", "P10a"),
