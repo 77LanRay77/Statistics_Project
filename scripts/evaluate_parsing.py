@@ -1,0 +1,160 @@
+"""Measure how well the AI splitter labels target problems with knowledge-graph nodes.
+
+Each of the 44 target problems is sent to the model as a student would paste it (statement
+and choices, annotations hidden), with that problem left out of the few-shot examples.
+The predicted nodes are compared with our hand annotation:
+  strict    precision / recall of the nodes named in the steps
+  lenient   a predicted node also counts when it is a prerequisite of an annotated node,
+            and an annotated node counts as found when a predicted node builds on it
+            (the ability map adds all prerequisites anyway, so these errors cost little)
+  answers   the model's SymPy check (verified / mismatch / …) and whether its claimed
+            answer equals ours
+
+Usage: .venv/bin/python scripts/evaluate_parsing.py [max_problems]
+Writes doc/eval/parsing-<model>-<date>.json (local only: it restates exam problems).
+"""
+import collections
+import datetime
+import json
+import sys
+import time
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+from engine import load_bank, llm  # noqa: E402
+from engine.sympy_check import evaluate, is_safe, ns, safe_ns  # noqa: E402
+
+bank = load_bank()
+targets = list(bank.targets.values())[:int(sys.argv[1]) if len(sys.argv) > 1 else None]
+client = llm.make_client()
+model = llm.model_name()
+
+
+def call(target, attempts=4):
+    for i in range(attempts):
+        try:
+            start = time.time()
+            data, usage = llm.split_problem(llm.problem_text(target), bank, client, model, exclude=target["id"])
+            return data, usage, time.time() - start, None
+        except llm.SplitError as e:
+            error = f"SplitError: {e}"
+        except Exception as e:  # noqa: BLE001 - rate limits and server errors: retry
+            error = f"{type(e).__name__}: {e}"
+            if not any(code in str(e) for code in ("429", "503", "500", "RESOURCE_EXHAUSTED", "UNAVAILABLE")):
+                break
+        time.sleep(2 ** i * 3)
+    return None, {"input": 0, "output": 0}, 0, error
+
+
+def letters(text):
+    return "".join(sorted(c for c in str(text).upper() if c in "ABCDEFGH"))
+
+
+def same_answer(target, data):
+    """Does the model's answer equal ours? Choice questions compare the letters (our checks
+    there verify intermediate values); others compare check_expect with our expect by SymPy.
+    None when there is nothing to compare (proofs)."""
+    if target.get("choices"):
+        return letters(data.get("answer")) == letters(target["answer"])
+    gold = (target.get("check") or {}).get("expect")
+    claimed = data.get("check_expect", "").strip()
+    if not gold or not claimed:
+        return None
+    # Our checks often verify a tuple of intermediate values (e.g. both squeeze bounds), so
+    # also compare the model's value with our displayed answer, and the displayed answers.
+    pairs = [(claimed, gold), (claimed, normalize(target["answer"])),
+             (normalize(data.get("answer")), normalize(target["answer"]))]
+    for a, b in pairs:
+        if a and b and a == b:
+            return True
+        if is_safe(a) and is_safe(b):
+            try:
+                if evaluate(a, b, {**ns, **safe_ns})[0]:
+                    return True
+            except Exception:  # noqa: BLE001 - unparsable text just does not match
+                pass
+    return False
+
+
+def normalize(text):
+    """Display answer → SymPy-ish text: '2/π' → '2/pi', 'y = 9x − 17' → '9x-17'."""
+    text = str(text or "")
+    for a, b in (("π", "pi"), ("−", "-"), ("√", "sqrt"), ("∞", "oo"), (" ", "")):
+        text = text.replace(a, b)
+    return text.removeprefix("y=")
+
+
+def evaluate_one(target):
+    data, usage, seconds, error = call(target)
+    gold = {s for step in target["steps"] for s in step["skills"]}
+    row = {"id": target["id"], "gold": sorted(gold), "seconds": round(seconds, 1), "usage": usage, "error": error}
+    if data is None:
+        return row
+    row["in_scope"] = data.get("in_scope", True)
+    pred = {s for step in data.get("steps", []) for s in step["skills"]}
+    row["pred"] = sorted(pred)
+    row["steps"] = data.get("steps", [])
+    row["check"] = llm.verify(data)[0] if row["in_scope"] else "none"
+    row["same_answer"] = same_answer(target, data)
+    row["answer"] = {"gold": str(target["answer"]), "model": data.get("answer"),
+                     "check_expr": data.get("check_expr"), "check_expect": data.get("check_expect")}
+    gold_closure = gold | {a for g in gold for a in bank.ancestors(g)}
+    pred_closure = pred | {a for p in pred for a in bank.ancestors(p)}
+    row["hit"] = len(pred & gold)
+    row["lenient_hit_pred"] = len(pred & gold_closure)   # predicted nodes that are gold or below gold
+    row["lenient_hit_gold"] = len(gold & pred_closure)   # gold nodes covered by the predicted map
+    return row
+
+
+with ThreadPoolExecutor(max_workers=4) as pool:
+    rows = list(pool.map(evaluate_one, targets))
+
+ok = [r for r in rows if "pred" in r]
+n_pred = sum(len(r["pred"]) for r in ok)
+n_gold = sum(len(r["gold"]) for r in ok)
+
+
+def ratio(a, b):
+    return a / b if b else 0.0
+
+
+for r in rows:
+    if "pred" not in r:
+        print(f"  FAIL  {r['id']}: {r['error']}")
+        continue
+    missing = sorted(set(r["gold"]) - set(r["pred"]))
+    extra = sorted(set(r["pred"]) - set(r["gold"]))
+    flag = "" if r["in_scope"] else "  [判為超出範圍]"
+    print(f"  {r['hit']}/{len(r['gold'])}  {r['id']:<22} 漏 {missing or '-'}  多 {extra or '-'}  "
+          f"驗算 {r['check']}  答案相同 {r['same_answer']}  {r['seconds']}s{flag}")
+
+checks = collections.Counter(r["check"] for r in ok)
+answers = [r["same_answer"] for r in ok if r["same_answer"] is not None]
+tokens_in = sum(r["usage"]["input"] for r in rows)
+tokens_out = sum(r["usage"]["output"] for r in rows)
+summary = {
+    "model": model,
+    "date": datetime.date.today().isoformat(),
+    "problems": len(rows),
+    "failed": len(rows) - len(ok),
+    "out_of_scope": sum(1 for r in ok if not r["in_scope"]),
+    "strict_precision": round(ratio(sum(r["hit"] for r in ok), n_pred), 3),
+    "strict_recall": round(ratio(sum(r["hit"] for r in ok), n_gold), 3),
+    "lenient_precision": round(ratio(sum(r["lenient_hit_pred"] for r in ok), n_pred), 3),
+    "lenient_recall": round(ratio(sum(r["lenient_hit_gold"] for r in ok), n_gold), 3),
+    "checks": dict(checks),
+    "same_answer": f"{sum(answers)}/{len(answers)}",
+    "mean_seconds": round(ratio(sum(r["seconds"] for r in ok), len(ok)), 1),
+    "tokens": {"input": tokens_in, "output": tokens_out},
+}
+print()
+for key, value in summary.items():
+    print(f"{key:>18}: {value}")
+
+out = ROOT / "doc" / "eval" / f"parsing-{model}-{summary['date']}.json"
+out.parent.mkdir(parents=True, exist_ok=True)
+out.write_text(json.dumps({"summary": summary, "rows": rows}, ensure_ascii=False, indent=1), encoding="utf-8")
+print(f"\n寫入 {out.relative_to(ROOT)}")

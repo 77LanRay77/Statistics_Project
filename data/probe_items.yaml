@@ -1,0 +1,1912 @@
+# 診斷題 v0.1（2026-10-30）
+# 每個知識節點 3–5 題，用來確認學生是否真的會這個節點。全部做成可自動判分的形式，不需要 AI。
+#
+# 欄位說明
+#   id           PRB-節點-序號
+#   node         這題測的節點（knowledge_graph.yaml 的 id）
+#   kind         概念（懂不懂）/ 應用（會不會用）。兩者都錯 → 情況 C；概念對、應用錯 → 情況 B
+#   format       單選 / 填充
+#   statement    題目（LaTeX）
+#   choices      選項（單選必填）
+#   answer       正確選項或答案
+#   check        SymPy 驗算（同 target_problems.yaml，由 scripts/verify_answers.py 執行）
+#   distractors  錯誤選項 → 原因。points_to：選了這個選項時，錯誤真正屬於的節點，下一步就探測它。
+#                通常是先備節點（例如 P03b → P01b），也可能是平行節點（例如在夾擠題誤套
+#                sin x / x → 1，錯在 L07 而非 L05）。沒有 points_to 表示是本節點內的迷思，
+#                直接進入本節點的教學
+#   explain      答對或答錯後顯示的一句說明
+#
+# 原創題目（自行編寫），不含考古題原文。
+
+items:
+
+  # ───────────── P01b 絕對值 ─────────────
+
+  - id: PRB-P01b-1
+    node: P01b
+    kind: 概念
+    format: 單選
+    statement: 當 x < 0 時，|x| 等於什麼？
+    choices: {A: "x", B: "-x", C: "0", D: "要看 x 的值才知道"}
+    answer: B
+    distractors:
+      A: {why: 以為 |x| 永遠等於 x}
+      D: {why: 不知道 |x| 可以依 x 的正負改寫成分段形式}
+    explain: x < 0 時 −x 是正數，所以 |x| = −x。
+
+  - id: PRB-P01b-2
+    node: P01b
+    kind: 應用
+    format: 單選
+    statement: 當 x < 3 時，|x − 3| 等於什麼？
+    choices: {A: "x - 3", B: "3 - x", C: "-x - 3", D: "x + 3"}
+    answer: B
+    check: {expr: "Abs(x - 3).subs(x, 1)", expect: "2"}
+    distractors:
+      A: {why: 忘了 x − 3 < 0 時要變號}
+      C: {why: 只把 x 變號，沒有把整個 x − 3 變號}
+    explain: x < 3 時 x − 3 < 0，所以 |x − 3| = −(x − 3) = 3 − x。
+
+  - id: PRB-P01b-3
+    node: P01b
+    kind: 應用
+    format: 單選
+    statement: 當 x < 0 時，\frac{|x|}{x} 等於多少？
+    choices: {A: "1", B: "-1", C: "0", D: "沒有定義"}
+    answer: B
+    check: {expr: "(Abs(x)/x).subs(x, -2)", expect: "-1"}
+    distractors:
+      A: {why: 把 |x| 當成 x 直接約掉}
+      D: {why: 以為只要有絕對值就無法化簡}
+    explain: x < 0 時 |x| = −x，所以 |x|/x = −x/x = −1。
+
+  # ───────────── P03a 指數律 ─────────────
+
+  - id: PRB-P03a-1
+    node: P03a
+    kind: 概念
+    format: 單選
+    statement: x^{3/2}（x > 0）等於下列哪一個？
+    choices: {A: "\\sqrt{x^3}", B: "\\frac{x^3}{2}", C: "\\frac{3x}{2}", D: "\\sqrt[3]{x^2}"}
+    answer: A
+    check: {expr: "a**Rational(3,2) - sqrt(a**3)", expect: "0"}  # a 宣告為正數，對應題目的 x > 0
+    distractors:
+      B: {why: 把分數指數當成除法}
+      C: {why: 把指數當成係數}
+      D: {why: 分數指數的分子分母對調}
+    explain: x^{m/n} = \sqrt[n]{x^m}，所以 x^{3/2} = \sqrt{x^3}。
+
+  - id: PRB-P03a-2
+    node: P03a
+    kind: 應用
+    format: 單選
+    statement: (2x)^3 等於什麼？
+    choices: {A: "8x^3", B: "2x^3", C: "6x^3", D: "6x"}
+    answer: A
+    check: {expr: "expand((2*x)**3)", expect: "8*x**3"}
+    distractors:
+      B: {why: 只把次方給了 x，忘了係數 2 也要三次方}
+      C: {why: 把 2³ 算成 2 × 3}
+      D: {why: 把次方當成乘法}
+    explain: (ab)^n = a^n b^n，所以 (2x)^3 = 2^3 x^3 = 8x^3。
+
+  - id: PRB-P03a-3
+    node: P03a
+    kind: 應用
+    format: 單選
+    statement: 當 x > 0 時，把 \sqrt{4x^2 + x} 提出 x，可以寫成 x\sqrt{\,?\,}。括號裡是什麼？
+    choices: {A: "4 + \\frac{1}{x}", B: "4 + x", C: "2 + \\frac{1}{x}", D: "4x + 1"}
+    answer: A
+    check: {expr: "sqrt(4*x**2 + x).subs(x, 3) - (3*sqrt(4 + Rational(1,3)))", expect: "0"}
+    distractors:
+      B: {why: 根號內除以 x² 時，x 這一項沒有除對}
+      C: {why: 把 4 也開了根號，但根號還留著}
+      D: {why: 只除以 x 而不是 x²（根號外提出 x，根號內要除以 x²）}
+    explain: √(4x² + x) = √(x²(4 + 1/x)) = |x|√(4 + 1/x)，x > 0 時就是 x√(4 + 1/x)。
+
+  # ───────────── P03b 根號與 √(x²) = |x| ─────────────
+
+  - id: PRB-P03b-1
+    node: P03b
+    kind: 概念
+    format: 單選
+    statement: 對所有實數 x，\sqrt{x^2} 等於什麼？
+    choices: {A: "x", B: "|x|", C: "\\pm x", D: "x^2"}
+    answer: B
+    distractors:
+      A: {why: 把 √(x²) 當成 x，x 為負時會錯, points_to: P01b}
+      C: {why: 把「開根號」和「解 x² = a」混淆；√ 只取非負的值}
+    explain: 根號的值一定 ≥ 0，所以 √(x²) = |x|，不一定等於 x。
+
+  - id: PRB-P03b-2
+    node: P03b
+    kind: 應用
+    format: 單選
+    statement: x = −3 時，\sqrt{x^2} 等於多少？
+    choices: {A: "-3", B: "3", C: "\\pm 3", D: "9"}
+    answer: B
+    check: {expr: "sqrt((-3)**2)", expect: "3"}
+    distractors:
+      A: {why: 直接把 √(x²) 換成 x}
+      C: {why: 以為根號會給出正負兩個值}
+      D: {why: 忘了開根號}
+    explain: √((−3)²) = √9 = 3 = |−3|。
+
+  - id: PRB-P03b-3
+    node: P03b
+    kind: 應用
+    format: 單選
+    statement: \lim_{x\to-\infty}\frac{\sqrt{x^2+1}}{x} 等於多少？
+    choices: {A: "1", B: "-1", C: "0", D: "\\infty"}
+    answer: B
+    check: {expr: "limit(sqrt(x**2 + 1)/x, x, -oo)", expect: "-1"}
+    distractors:
+      A: {why: 提出 √(x²) 時當成 x，沒注意 x < 0 時是 −x, points_to: P01b}
+      C: {why: 以為分子分母同為無窮大，比值趨近 0, points_to: L11}
+    explain: x < 0 時 √(x² + 1) = |x|√(1 + 1/x²) = −x√(1 + 1/x²)，所以比值 → −1。
+
+  # ───────────── P03c 有理化 ─────────────
+
+  - id: PRB-P03c-1
+    node: P03c
+    kind: 概念
+    format: 單選
+    statement: 要化簡 \frac{\sqrt{x+4}-2}{x}，分子分母應該同乘什麼？
+    choices: {A: "\\sqrt{x+4}-2", B: "\\sqrt{x+4}+2", C: "\\sqrt{x+4}", D: "x"}
+    answer: B
+    distractors:
+      A: {why: 共軛式的正負號寫錯}
+      C: {why: 只乘根號，無法消去根號差}
+      D: {why: 不知道有理化的目的是用平方差消去根號}
+    explain: 共軛式是把中間的減號改成加號，(√(x+4) − 2)(√(x+4) + 2) = x + 4 − 4 = x。
+
+  - id: PRB-P03c-2
+    node: P03c
+    kind: 應用
+    format: 單選
+    statement: (\sqrt{a}-\sqrt{b})(\sqrt{a}+\sqrt{b}) 等於什麼？（a, b > 0）
+    choices: {A: "a - b", B: "a + b", C: "a^2 - b^2", D: "\\sqrt{a - b}"}
+    answer: A
+    check: {expr: "expand((sqrt(a) - sqrt(Rational(3)))*(sqrt(a) + sqrt(Rational(3))))", expect: "a - 3"}
+    distractors:
+      B: {why: 平方差公式的符號記錯, points_to: P02a}
+      C: {why: 忘了 (√a)² = a，多平方了一次, points_to: P02a}
+      D: {why: 以為乘完還保留根號}
+    explain: 用平方差公式，(√a)² − (√b)² = a − b，根號就消掉了。
+
+  - id: PRB-P03c-3
+    node: P03c
+    kind: 應用
+    format: 單選
+    statement: 將 \frac{1}{\sqrt{5}-2} 的分母有理化，結果是什麼？
+    choices: {A: "\\sqrt{5}+2", B: "\\frac{\\sqrt{5}+2}{3}", C: "\\sqrt{5}-2", D: "\\frac{\\sqrt{5}+2}{9}"}
+    answer: A
+    check: {expr: "1/(sqrt(5) - 2)", expect: "sqrt(5) + 2"}
+    distractors:
+      B: {why: 分母算成 5 − 2，忘了 2 也要平方, points_to: P02a}
+      C: {why: 共軛式正負號寫錯}
+      D: {why: 分母多平方了一次（25 − 16）}
+    explain: 分子分母同乘 √5 + 2，分母 = 5 − 4 = 1，結果是 √5 + 2。
+
+  # ───────────── P04b 不等式與符號判斷 ─────────────
+
+  - id: PRB-P04b-1
+    node: P04b
+    kind: 概念
+    format: 單選
+    statement: 若 a < b 且 c < 0，則 ac 與 bc 的大小關係為何？
+    choices: {A: "ac < bc", B: "ac > bc", C: "ac = bc", D: "無法判斷"}
+    answer: B
+    distractors:
+      A: {why: 不等式兩邊乘負數沒有變號}
+      D: {why: 不知道乘上負數的規則}
+    explain: 不等式兩邊同乘負數，不等號要反向。
+
+  - id: PRB-P04b-2
+    node: P04b
+    kind: 應用
+    format: 單選
+    statement: 已知 −1 ≤ cos t ≤ 1。三邊同乘 x²（x ≠ 0），得到什麼？
+    choices:
+      A: "-x^2 \\le x^2\\cos t \\le x^2"
+      B: "-x^2 \\ge x^2\\cos t \\ge x^2"
+      C: "-1 \\le x^2\\cos t \\le 1"
+      D: "無法判斷，要看 x 的正負"
+    answer: A
+    distractors:
+      B: {why: 以為乘上任何東西都要變號}
+      C: {why: 只乘了中間，兩端沒有乘}
+      D: {why: 沒注意到 x² ≥ 0，乘上它不用變號}
+    explain: x² > 0，所以三邊同乘 x² 時不等號方向不變。這正是夾擠定理常用的一步。
+
+  - id: PRB-P04b-3
+    node: P04b
+    kind: 應用
+    format: 單選
+    statement: 不等式 (x − 1)(x + 2) > 0 的解是什麼？
+    choices: {A: "x > 1", B: "-2 < x < 1", C: "x < -2 或 x > 1", D: "x > -2"}
+    answer: C
+    check: {expr: "solve_univariate_inequality((x - 1)*(x + 2) > 0, x, relational=False)", expect: "Union(Interval.open(-oo, -2), Interval.open(1, oo))"}
+    distractors:
+      A: {why: 只看了一個因式}
+      B: {why: 各區間的正負判斷反了（這是 < 0 的解）}
+      D: {why: 只看了另一個因式}
+    explain: 分界點 −2、1 把數線分成三段，兩個因式同號的區間是 x < −2 和 x > 1。
+
+  # ───────────── P06a 複合函數與代換 ─────────────
+
+  - id: PRB-P06a-1
+    node: P06a
+    kind: 概念
+    format: 單選
+    statement: f(x) = x²，g(x) = x + 1，f(g(x)) 等於什麼？
+    choices: {A: "(x+1)^2", B: "x^2+1", C: "x^2(x+1)", D: "2x+1"}
+    answer: A
+    check: {expr: "(x**2).subs(x, x + 1)", expect: "(x + 1)**2"}
+    distractors:
+      B: {why: 先算外層再算內層，順序弄反（這是 g(f(x))）}
+      C: {why: 把合成當成相乘}
+      D: {why: 把合成當成微分}
+    explain: f(g(x)) 是先算 g，再把結果整個放進 f：(x + 1)²。
+
+  - id: PRB-P06a-2
+    node: P06a
+    kind: 應用
+    format: 單選
+    statement: 要用 \lim_{u\to0}\frac{\sin u}{u}=1 求 \lim_{x\to0}\frac{\sin 3x}{3x}，應該令 u 等於什麼？
+    choices: {A: "3x", B: "x", C: "\\sin x", D: "\\frac{1}{3x}"}
+    answer: A
+    distractors:
+      B: {why: 沒看出 sin 裡面和分母必須是同一個式子}
+      D: {why: 代換後 u → ∞，不符合特殊極限 u → 0 的前提}
+    explain: 令 u = 3x，x → 0 時 u → 0，式子就變成 sin u / u。
+
+  - id: PRB-P06a-3
+    node: P06a
+    kind: 應用
+    format: 單選
+    statement: 求 \lim_{x\to\infty}\frac{\sin(1/x)}{1/x} 時令 u = 1/x。當 x → ∞ 時，u 趨近多少？
+    choices: {A: "0", B: "\\infty", C: "1", D: "-\\infty"}
+    answer: A
+    check: {expr: "limit(1/x, x, oo)", expect: "0"}
+    distractors:
+      B: {why: 代換後沒有一起更新極限的趨近點}
+      C: {why: 和特殊極限的值 1 混淆}
+    explain: 代換時趨近點也要跟著換：x → ∞ 時 u = 1/x → 0，所以原極限 = lim_{u→0} sin u / u = 1。
+
+  # ───────────── P08c 三角函數的值域 ─────────────
+
+  - id: PRB-P08c-1
+    node: P08c
+    kind: 概念
+    format: 單選
+    statement: 對所有實數 t，cos t 的範圍是什麼？
+    choices: {A: "[-1, 1]", B: "(-1, 1)", C: "[0, 1]", D: "所有實數"}
+    answer: A
+    distractors:
+      B: {why: 不知道端點 ±1 取得到}
+      C: {why: 以為三角函數值不會是負的}
+    explain: 單位圓上的點 (cos t, sin t) 座標都在 −1 到 1 之間，而且端點取得到。
+
+  - id: PRB-P08c-2
+    node: P08c
+    kind: 應用
+    format: 單選
+    statement: 當 x → ∞ 時，cos x 的行為是什麼？
+    choices: {A: "趨近 1", B: "趨近 0", C: "在 −1 與 1 之間震盪，沒有極限", D: "沒有定義"}
+    answer: C
+    distractors:
+      A: {why: 以為 cos(很大的數) 會趨近某個值}
+      B: {why: 以為 cos(很大的數) 會趨近某個值}
+      D: {why: 以為 cos 在很大的數沒有定義}
+    explain: cos x 週期為 2π，會一直在 −1 與 1 之間來回，沒有極限，但永遠有界。
+
+  - id: PRB-P08c-3
+    node: P08c
+    kind: 應用
+    format: 單選
+    statement: 對所有 x ≠ 0，下列哪一個一定成立？
+    choices:
+      A: "-1 \\le \\sin(1/x) \\le 1"
+      B: "\\sin(1/x) \\le \\frac{1}{x}"
+      C: "x \\to 0 時 \\sin(1/x) \\to 0"
+      D: "\\sin(1/x) 在 x 接近 0 時沒有定義"
+    answer: A
+    distractors:
+      B: {why: 混淆了 |sin u| ≤ |u| 的條件與正負}
+      C: {why: 以為 sin 裡面的東西 → 0，但這裡 1/x → ∞}
+      D: {why: 以為震盪就是沒有定義}
+    explain: 不管裡面是什麼，sin 的值都在 [−1, 1]。這個「有界」是夾擠定理的關鍵。
+
+  # ───────────── L02 極限運算律與直接代入 ─────────────
+
+  - id: PRB-L02-1
+    node: L02
+    kind: 概念
+    format: 單選
+    statement: 求 \lim_{x\to a}f(x) 時，直接代入 x = a 得到 \frac{0}{0}。這代表什麼？
+    choices: {A: "極限不存在", B: "極限等於 0", C: "還不能判斷，需要先化簡或改寫", D: "極限等於 1"}
+    answer: C
+    distractors:
+      A: {why: 以為代入得 0/0 就是極限不存在}
+      B: {why: 把 0/0 當成 0}
+      D: {why: 把 0/0 當成 1}
+    explain: 0/0 是不定型，只表示「直接代入行不通」，極限可能是任何值，要先化簡。
+
+  - id: PRB-L02-2
+    node: L02
+    kind: 應用
+    format: 單選
+    statement: \lim_{x\to2}\frac{x^2+1}{x-3} 等於多少？
+    choices: {A: "-5", B: "5", C: "不存在", D: "0/0 型，需要化簡"}
+    answer: A
+    check: {expr: "limit((x**2 + 1)/(x - 3), x, 2)", expect: "-5"}
+    distractors:
+      B: {why: 分母 2 − 3 的正負號算錯}
+      C: {why: 看到分式就以為要特別處理}
+      D: {why: 沒有先代入檢查，其實不是不定型}
+    explain: 分母在 x = 2 不為 0，可以直接代入：5/(−1) = −5。
+
+  - id: PRB-L02-3
+    node: L02
+    kind: 應用
+    format: 單選
+    statement: |
+      某生寫：\lim_{x\to0}x\sin\frac{1}{x}=\lim_{x\to0}x\cdot\lim_{x\to0}\sin\frac{1}{x}=0\cdot\lim_{x\to0}\sin\frac{1}{x}=0。這個論證如何？
+    choices:
+      A: "完全正確"
+      B: "答案對，但論證錯：lim sin(1/x) 不存在，不能拆開用乘法律"
+      C: "答案錯，極限不存在"
+      D: "答案錯，應該是 1"
+    answer: B
+    check: {expr: "limit(x*sin(1/x), x, 0)", expect: "0"}
+    distractors:
+      A: {why: 不知道乘法律要求兩個極限都存在}
+      C: {why: 看到震盪就認定極限不存在, points_to: L05}
+      D: {why: 誤套 sin u / u → 1，但這裡 1/x → ∞, points_to: L07}
+    explain: 乘法律只在兩個極限都存在時能用。正確做法是夾擠：−|x| ≤ x sin(1/x) ≤ |x|。（台大評分標準：拆成兩個極限的乘積是錯誤做法。）
+
+  # ───────────── L05 夾擠定理 ─────────────
+
+  - id: PRB-L05-1
+    node: L05
+    kind: 概念
+    format: 單選
+    statement: 用夾擠定理證明 \lim_{x\to a}f(x)=L，需要哪些條件？
+    choices:
+      A: "在 a 附近 g(x) ≤ f(x) ≤ h(x)，且 lim g = lim h = L"
+      B: "只要在 a 附近 g(x) ≤ f(x) ≤ h(x)"
+      C: "lim g ≤ lim h"
+      D: "f 有界"
+    answer: A
+    distractors:
+      B: {why: 忘了上下界的極限必須相同}
+      C: {why: 上下界極限不同就夾不出來}
+      D: {why: 有界只能得到上下界，不能決定極限}
+    explain: 上下界要把 f 夾住，而且上下界趨近同一個值，f 才被逼著趨近那個值。
+
+  - id: PRB-L05-2
+    node: L05
+    kind: 應用
+    format: 單選
+    statement: 求 \lim_{x\to0}x^2\sin\frac{1}{x} 時，最適合的上下界是什麼？
+    choices: {A: "-x^2 與 x^2", B: "-1 與 1", C: "0 與 x^2", D: "-x 與 x"}
+    answer: A
+    check: {expr: "(limit(-x**2, x, 0), limit(x**2, x, 0), limit(x**2*sin(1/x), x, 0))", expect: "(0, 0, 0)"}
+    distractors:
+      B: {why: 上下界的極限不同（−1 與 1），夾不出結果}
+      C: {why: 沒注意 x² sin(1/x) 可能是負的, points_to: P08c}
+      D: {why: x < 0 時 −x > x，不等號方向反了；應該用 −|x| 與 |x|, points_to: P04b}
+    explain: 由 −1 ≤ sin(1/x) ≤ 1 同乘 x² ≥ 0，得 −x² ≤ x² sin(1/x) ≤ x²，兩邊 → 0。
+
+  - id: PRB-L05-3
+    node: L05
+    kind: 應用
+    format: 單選
+    statement: \lim_{x\to\infty}\frac{\sin x}{x} 等於多少？
+    choices: {A: "0", B: "1", C: "不存在", D: "\\infty"}
+    answer: A
+    check: {expr: "limit(sin(x)/x, x, oo)", expect: "0"}
+    distractors:
+      B: {why: 誤套特殊極限 sin x / x → 1，但那是 x → 0, points_to: L07}
+      C: {why: 看到 sin x 震盪就認定極限不存在}
+    explain: −1/x ≤ sin x / x ≤ 1/x（x > 0），兩邊 → 0，由夾擠定理得 0。
+
+  # ───────────── L06 絕對值與分段函數的極限 ─────────────
+
+  - id: PRB-L06-1
+    node: L06
+    kind: 概念
+    format: 單選
+    statement: \lim_{x\to a}f(x) 存在的條件是什麼？
+    choices:
+      A: "左極限、右極限都存在且相等"
+      B: "f(a) 有定義"
+      C: "左極限存在"
+      D: "f 在 a 連續"
+    answer: A
+    distractors:
+      B: {why: 以為極限和函數值有關, points_to: L01}
+      C: {why: 只看單邊}
+      D: {why: 連續是更強的條件，極限存在不需要連續, points_to: L09}
+    explain: 雙邊極限存在 ⇔ 左右極限都存在而且相等，和 f(a) 本身無關。
+
+  - id: PRB-L06-2
+    node: L06
+    kind: 應用
+    format: 單選
+    statement: \lim_{x\to0}\frac{|x|}{x} 等於多少？
+    choices: {A: "1", B: "-1", C: "0", D: "不存在"}
+    answer: D
+    check: {expr: "(limit(Abs(x)/x, x, 0, '+'), limit(Abs(x)/x, x, 0, '-'))", expect: "(1, -1)"}
+    distractors:
+      A: {why: 只算了右極限（或把 |x| 當成 x）, points_to: P01b}
+      B: {why: 只算了左極限}
+      C: {why: 以為正負抵銷}
+    explain: 右極限 1、左極限 −1，不相等，所以極限不存在。
+
+  - id: PRB-L06-3
+    node: L06
+    kind: 應用
+    format: 單選
+    statement: f(x) = \begin{cases} x+1, & x<1 \\ 3x, & x\ge1 \end{cases}，\lim_{x\to1}f(x) 等於多少？
+    choices: {A: "2", B: "3", C: "不存在", D: "4"}
+    answer: C
+    check: {expr: "(limit(x + 1, x, 1, '-'), limit(3*x, x, 1, '+'))", expect: "(2, 3)"}
+    distractors:
+      A: {why: 只算了左極限}
+      B: {why: 直接代 f(1) = 3，或只算右極限, points_to: P05c}
+      D: {why: 把兩段公式的值相加}
+    explain: 左極限 1 + 1 = 2，右極限 3 · 1 = 3，不相等，極限不存在。
+
+  # ───────────── L07 特殊極限 sin θ / θ ─────────────
+
+  - id: PRB-L07-1
+    node: L07
+    kind: 概念
+    format: 單選
+    statement: \lim_{\theta\to0}\frac{\sin\theta}{\theta}=1 成立的前提是什麼？
+    choices:
+      A: "θ 用弧度，而且 θ → 0"
+      B: "θ 趨近任何值都可以"
+      C: "θ 用角度"
+      D: "只在 θ > 0 時成立"
+    answer: A
+    distractors:
+      B: {why: 套用到 θ → ∞ 的情況（例如 sin(1/x)/(1/x)，x → 0）}
+      C: {why: 不知道微積分的三角公式以弧度為基礎, points_to: P08a}
+      D: {why: sin θ / θ 是偶函數，左右都成立}
+    explain: 這個特殊極限只在角度（弧度）趨近 0 時成立。台大評分標準：在 1/x → ∞ 時套用它最多得 1 分。
+
+  - id: PRB-L07-2
+    node: L07
+    kind: 應用
+    format: 單選
+    statement: \lim_{x\to0}\frac{\sin 5x}{x} 等於多少？
+    choices: {A: "1", B: "5", C: "\\frac{1}{5}", D: "0"}
+    answer: B
+    check: {expr: "limit(sin(5*x)/x, x, 0)", expect: "5"}
+    distractors:
+      A: {why: 直接當成 sin x / x，漏了係數 5}
+      C: {why: 湊特殊極限時乘反了}
+      D: {why: 把 0/0 當成 0, points_to: L02}
+    explain: sin 5x / x = 5 · sin 5x / (5x) → 5 · 1 = 5。
+
+  - id: PRB-L07-3
+    node: L07
+    kind: 應用
+    format: 單選
+    statement: \lim_{x\to0}\frac{1-\cos x}{x^2} 等於多少？
+    choices: {A: "0", B: "\\frac{1}{2}", C: "1", D: "2"}
+    answer: B
+    check: {expr: "limit((1 - cos(x))/x**2, x, 0)", expect: "1/2"}
+    distractors:
+      A: {why: 看到 1 − cos x → 0 就以為極限是 0, points_to: L02}
+      C: {why: 乘 (1 + cos x) 後忘了分母還有 1 + cos x → 2, points_to: P08b}
+      D: {why: 1/(1 + cos x) 的值算錯}
+    explain: 分子分母同乘 1 + cos x：sin²x / (x²(1 + cos x)) → 1 · 1/2 = 1/2。
+
+  # ───────────── L09 連續的定義 ─────────────
+
+  - id: PRB-L09-1
+    node: L09
+    kind: 概念
+    format: 單選
+    statement: f 在 x = a 連續，需要哪些條件？
+    choices:
+      A: "f(a) 有定義"
+      B: "\\lim_{x\\to a}f(x) 存在"
+      C: "f(a) 有定義、極限存在，而且兩者相等"
+      D: "f 在 a 可微"
+    answer: C
+    distractors:
+      A: {why: 以為函數在該點有定義就連續}
+      B: {why: 忽略了極限必須等於函數值}
+      D: {why: 可微是比連續更強的條件, points_to: D05}
+    explain: 連續的三個條件缺一不可：f(a) 有定義、lim f 存在、lim f = f(a)。
+
+  - id: PRB-L09-2
+    node: L09
+    kind: 應用
+    format: 單選
+    statement: f(x) = \frac{x^2-1}{x-1}（x ≠ 1），f(1) = 3。f 在 x = 1 連續嗎？
+    choices:
+      A: "連續"
+      B: "不連續，因為極限是 2，不等於 f(1) = 3"
+      C: "不連續，因為 x = 1 時分母為 0"
+      D: "連續，因為 f(1) 有定義"
+    answer: B
+    check: {expr: "limit((x**2 - 1)/(x - 1), x, 1)", expect: "2"}
+    distractors:
+      A: {why: 沒有實際計算極限}
+      C: {why: f(1) 已經另外定義了，分母為 0 不是理由, points_to: P02c}
+      D: {why: 以為有定義就連續}
+    explain: 約分後 lim (x + 1) = 2，但 f(1) = 3，極限不等於函數值，所以不連續。
+
+  - id: PRB-L09-3
+    node: L09
+    kind: 應用
+    format: 單選
+    statement: f(x) = \frac{\sin 2x}{x}（x ≠ 0），f(0) = c。要讓 f 在 x = 0 連續，c 應該是多少？
+    choices: {A: "0", B: "1", C: "2", D: "不存在這樣的 c"}
+    answer: C
+    check: {expr: "limit(sin(2*x)/x, x, 0)", expect: "2"}
+    distractors:
+      A: {why: 把 0/0 當成 0, points_to: L02}
+      B: {why: 漏了係數 2, points_to: L07}
+      D: {why: 以為 x = 0 時分母為 0 就無法連續}
+    explain: 連續需要 c = lim_{x→0} sin 2x / x = 2。
+
+  # ───────────── L11 無窮遠的極限：有理函數 ─────────────
+
+  - id: PRB-L11-1
+    node: L11
+    kind: 概念
+    format: 單選
+    statement: 求 \lim_{x\to\infty}\frac{3x^2+1}{2x^2-x}，第一步應該怎麼做？
+    choices:
+      A: "分子分母同除以 x²"
+      B: "直接代入 ∞，得 ∞/∞ = 1"
+      C: "分子分母同除以 x"
+      D: "用 ∞ − ∞ = 0"
+    answer: A
+    distractors:
+      B: {why: 把 ∞/∞ 當成 1}
+      C: {why: 沒有除以最高次項，結果仍是不定型}
+      D: {why: 把 ∞ − ∞ 當成 0}
+    explain: 分子分母同除以分母的最高次項 x²，其他項都會 → 0。
+
+  - id: PRB-L11-2
+    node: L11
+    kind: 應用
+    format: 單選
+    statement: \lim_{x\to\infty}\frac{3x^2+1}{2x^2-x} 等於多少？
+    choices: {A: "\\frac{3}{2}", B: "1", C: "0", D: "\\infty"}
+    answer: A
+    check: {expr: "limit((3*x**2 + 1)/(2*x**2 - x), x, oo)", expect: "3/2"}
+    distractors:
+      B: {why: 把 ∞/∞ 當成 1}
+      C: {why: 以為分母減了 x 會比較大}
+      D: {why: 只看分子趨近無窮大}
+    explain: 同除以 x² 得 (3 + 1/x²)/(2 − 1/x) → 3/2。
+
+  - id: PRB-L11-3
+    node: L11
+    kind: 應用
+    format: 單選
+    statement: \lim_{x\to\infty}\left(\sqrt{x^2+x}-x\right) 等於多少？
+    choices: {A: "0", B: "\\frac{1}{2}", C: "1", D: "\\infty"}
+    answer: B
+    check: {expr: "limit(sqrt(x**2 + x) - x, x, oo)", expect: "1/2"}
+    distractors:
+      A: {why: 把 ∞ − ∞ 當成 0}
+      C: {why: 有理化後分母只取了一個 x, points_to: P03c}
+      D: {why: 以為 √(x² + x) 比 x 大很多}
+    explain: 有理化得 x / (√(x² + x) + x)，同除以 x 得 1/(√(1 + 1/x) + 1) → 1/2。
+
+  # ═════════════ 第二批：其餘先備節點（2026-10-30）═════════════
+
+  # ───────────── P01a 分數運算與通分 ─────────────
+  - id: PRB-P01a-1
+    node: P01a
+    kind: 概念
+    format: 單選
+    statement: 要把 \frac{a}{b}+\frac{c}{d} 合成一個分式，第一步是什麼？
+    choices: {A: "通分：把分母化成 bd", B: "分子相加、分母相加", C: "分子相乘、分母相乘", D: "直接把分子相加"}
+    answer: A
+    distractors:
+      B: {why: 分子分母分別相加（a/b + c/d ≠ (a + c)/(b + d)）}
+      C: {why: 把加法當成乘法}
+      D: {why: 分母不同時不能直接加分子}
+    explain: 分母不同要先通分：a/b + c/d = (ad + bc)/(bd)。
+  - id: PRB-P01a-2
+    node: P01a
+    kind: 應用
+    format: 單選
+    statement: \frac{1}{x}-\frac{1}{x+1} 化簡後是什麼？
+    choices: {A: "\\frac{1}{x(x+1)}", B: "0", C: "\\frac{-1}{x(x+1)}", D: "\\frac{x}{x+1}"}
+    answer: A
+    check: {expr: "simplify(1/x - 1/(x + 1))", expect: "1/(x*(x + 1))"}
+    distractors:
+      B: {why: 分子分母分別相減，得 0/(−1)}
+      C: {why: 通分後分子相減的順序弄反}
+    explain: 通分得 [(x + 1) − x] / [x(x + 1)] = 1/[x(x + 1)]。
+  - id: PRB-P01a-3
+    node: P01a
+    kind: 應用
+    format: 單選
+    statement: 繁分式 \frac{\frac{1}{x+h}-\frac{1}{x}}{h}（h ≠ 0）化簡後是什麼？
+    choices: {A: "\\frac{-1}{x(x+h)}", B: "\\frac{1}{x(x+h)}", C: "\\frac{-h}{x(x+h)}", D: "0"}
+    answer: A
+    check: {expr: "simplify((1/(x + h) - 1/x)/h)", expect: "-1/(x*(x + h))"}
+    distractors:
+      B: {why: 通分後分子 x − (x + h) 的正負號算錯}
+      C: {why: 忘了最後還要除以 h}
+      D: {why: 以為 1/(x + h) 和 1/x 差不多就相消}
+    explain: 分子通分得 [x − (x + h)] / [x(x + h)] = −h / [x(x + h)]，再除以 h 得 −1/[x(x + h)]。
+
+  # ───────────── P02a 乘法公式 ─────────────
+  - id: PRB-P02a-1
+    node: P02a
+    kind: 概念
+    format: 單選
+    statement: (a + b)² 等於什麼？
+    choices: {A: "a^2+2ab+b^2", B: "a^2+b^2", C: "a^2+ab+b^2", D: "2a+2b"}
+    answer: A
+    check: {expr: "expand((x + k)**2)", expect: "x**2 + 2*x*k + k**2"}
+    distractors:
+      B: {why: 漏了中間項 2ab}
+      C: {why: 中間項係數記錯}
+      D: {why: 把平方當成乘以 2}
+    explain: (a + b)² = (a + b)(a + b) = a² + 2ab + b²。
+  - id: PRB-P02a-2
+    node: P02a
+    kind: 應用
+    format: 單選
+    statement: (\sqrt{x}-3)(\sqrt{x}+3)（x > 0）等於什麼？
+    choices: {A: "x-9", B: "x-3", C: "x+9", D: "\\sqrt{x}-9"}
+    answer: A
+    check: {expr: "expand((sqrt(a) - 3)*(sqrt(a) + 3))", expect: "a - 9"}
+    distractors:
+      B: {why: 忘了 3 也要平方}
+      C: {why: 平方差的符號記錯}
+      D: {why: 忘了 (√x)² = x}
+    explain: 平方差公式：(√x)² − 3² = x − 9。
+  - id: PRB-P02a-3
+    node: P02a
+    kind: 應用
+    format: 單選
+    statement: (x + h)² − x² 等於什麼？
+    choices: {A: "2xh+h^2", B: "h^2", C: "2xh", D: "x^2+h^2"}
+    answer: A
+    check: {expr: "expand((x + h)**2 - x**2)", expect: "2*x*h + h**2"}
+    distractors:
+      B: {why: 把 (x + h)² 展開成 x² + h²}
+      C: {why: 漏了 h² 項}
+      D: {why: 沒有減掉 x²}
+    explain: (x + h)² = x² + 2xh + h²，減去 x² 得 2xh + h²。這是導數定義中最常見的一步。
+
+  # ───────────── P02b 因式分解 ─────────────
+  - id: PRB-P02b-1
+    node: P02b
+    kind: 概念
+    format: 單選
+    statement: x² − 9 因式分解是什麼？
+    choices: {A: "(x-3)(x+3)", B: "(x-3)^2", C: "(x-9)(x+1)", D: "無法分解"}
+    answer: A
+    check: {expr: "factor(x**2 - 9)", expect: "(x - 3)*(x + 3)"}
+    distractors:
+      B: {why: 把平方差和完全平方混淆, points_to: P02a}
+      D: {why: 沒認出平方差的形式, points_to: P02a}
+    explain: x² − 9 = x² − 3² = (x − 3)(x + 3)。
+  - id: PRB-P02b-2
+    node: P02b
+    kind: 應用
+    format: 單選
+    statement: x² + 5x + 6 因式分解是什麼？
+    choices: {A: "(x+2)(x+3)", B: "(x+1)(x+6)", C: "(x-2)(x-3)", D: "(x+5)(x+1)"}
+    answer: A
+    check: {expr: "factor(x**2 + 5*x + 6)", expect: "(x + 2)*(x + 3)"}
+    distractors:
+      B: {why: 兩數相乘是 6，但相加不是 5}
+      C: {why: 正負號錯}
+      D: {why: 一次項和常數項都湊錯（展開是 x² + 6x + 5）}
+    explain: 找兩數相乘 6、相加 5：2 和 3。
+  - id: PRB-P02b-3
+    node: P02b
+    kind: 應用
+    format: 單選
+    statement: x³ − 8 因式分解是什麼？
+    choices: {A: "(x-2)(x^2+2x+4)", B: "(x-2)(x^2-2x+4)", C: "(x-2)^3", D: "(x-2)(x^2+4)"}
+    answer: A
+    check: {expr: "factor(x**3 - 8)", expect: "(x - 2)*(x**2 + 2*x + 4)"}
+    distractors:
+      B: {why: 立方差公式中間項正負號記錯}
+      C: {why: 把 a³ − b³ 當成 (a − b)³}
+      D: {why: 漏了中間項}
+    explain: a³ − b³ = (a − b)(a² + ab + b²)，a = x、b = 2。
+
+  # ───────────── P02c 分式約分與保留限制 ─────────────
+  - id: PRB-P02c-1
+    node: P02c
+    kind: 概念
+    format: 單選
+    statement: \frac{x+1}{x} 可以怎麼化簡？
+    choices: {A: "不能把 x 約掉；可以拆成 1 + 1/x", B: "約掉 x 得 2", C: "約掉 x 得 1", D: "約掉 x 得 x"}
+    answer: A
+    distractors:
+      B: {why: 把加法式中的 x 當成因式約掉}
+      C: {why: 把加法式中的 x 當成因式約掉}
+      D: {why: 把加法式中的 x 當成因式約掉}
+    explain: 只能約掉共同的「因式」。分子 x + 1 是加法式，x 不是它的因式。
+  - id: PRB-P02c-2
+    node: P02c
+    kind: 應用
+    format: 單選
+    statement: \frac{x^2-4}{x-2} 化簡成 x + 2，要附加什麼條件？
+    choices: {A: "x ≠ 2", B: "x ≠ −2", C: "不需要條件", D: "x ≠ 0"}
+    answer: A
+    distractors:
+      B: {why: 把 x + 2 的零點當成限制}
+      C: {why: 約分後忘了原式在分母為 0 處沒有定義}
+      D: {why: 隨便加了常見的限制}
+    explain: 原式在 x = 2 時分母為 0，約分後仍要保留 x ≠ 2。這正是「極限存在但函數值不存在」的典型例子。
+  - id: PRB-P02c-3
+    node: P02c
+    kind: 應用
+    format: 單選
+    statement: \frac{x^2-1}{x^2-x}（x ≠ 0, 1）化簡後是什麼？
+    choices: {A: "\\frac{x+1}{x}", B: "\\frac{x-1}{x}", C: "x+1", D: "\\frac{x+1}{x-1}"}
+    answer: A
+    check: {expr: "cancel((x**2 - 1)/(x**2 - x))", expect: "(x + 1)/x"}
+    distractors:
+      B: {why: 約錯了因式}
+      C: {why: 分母的 x 也被約掉了}
+      D: {why: 分母因式分解錯誤, points_to: P02b}
+    explain: 分子 (x − 1)(x + 1)，分母 x(x − 1)，約去 x − 1 得 (x + 1)/x。
+
+  # ───────────── P02d 多項式長除法 ─────────────
+  - id: PRB-P02d-1
+    node: P02d
+    kind: 概念
+    format: 單選
+    statement: 計算 (x³ + 1) ÷ (x − 1) 的長除法時，被除式應該怎麼寫？
+    choices: {A: "x³ + 0x² + 0x + 1", B: "x³ + 1，不用改", C: "x² + 1", D: "x³ + x + 1"}
+    answer: A
+    distractors:
+      B: {why: 缺項沒有補 0，直式對位會錯}
+      C: {why: 次數寫錯}
+      D: {why: 亂補了不存在的項}
+    explain: 長除法要按次數排好，缺的次方補 0，否則每一步對位都會錯。
+  - id: PRB-P02d-2
+    node: P02d
+    kind: 應用
+    format: 單選
+    statement: (x² + 3x + 5) ÷ (x + 1) 的商式是什麼？
+    choices: {A: "x+2", B: "x+3", C: "x+4", D: "x+1"}
+    answer: A
+    check: {expr: "quo(x**2 + 3*x + 5, x + 1, x)", expect: "x + 2"}
+    distractors:
+      B: {why: 只把 3x 除以 x，沒有扣掉上一步的 x}
+      C: {why: 減法時正負號錯}
+    explain: x² + 3x + 5 = (x + 1)(x + 2) + 3，商 x + 2、餘 3。
+  - id: PRB-P02d-3
+    node: P02d
+    kind: 應用
+    format: 單選
+    statement: (2x³ + x − 1) ÷ (x² + 1) 的商式是什麼？
+    choices: {A: "2x", B: "2x+1", C: "2x-1", D: "2x^2"}
+    answer: A
+    check: {expr: "quo(2*x**3 + x - 1, x**2 + 1, x)", expect: "2*x"}
+    distractors:
+      B: {why: 缺 x² 項沒有補 0，對位錯了}
+      C: {why: 缺 x² 項沒有補 0，對位錯了}
+      D: {why: 次數相減算錯}
+    explain: 2x³ + 0x² + x − 1 = 2x(x² + 1) + (−x − 1)，商 2x、餘 −x − 1。
+
+  # ───────────── P05a 函數代入 ─────────────
+  - id: PRB-P05a-1
+    node: P05a
+    kind: 概念
+    format: 單選
+    statement: f(x) = x² + 1，f(x + h) 等於什麼？
+    choices: {A: "(x+h)^2+1", B: "x^2+1+h", C: "x^2+h^2+1", D: "(x+h)^2+h"}
+    answer: A
+    check: {expr: "(x**2 + 1).subs(x, x + h)", expect: "(x + h)**2 + 1"}
+    distractors:
+      B: {why: 把 f(x + h) 當成 f(x) + h}
+      C: {why: (x + h)² 展開錯誤, points_to: P02a}
+      D: {why: 每個 x 換成 x + h 時，常數也被改了}
+    explain: 把原式中每一個 x 都換成 (x + h)：(x + h)² + 1。
+  - id: PRB-P05a-2
+    node: P05a
+    kind: 應用
+    format: 單選
+    statement: f(x) = 3x − 2，f(a + 1) 等於什麼？
+    choices: {A: "3a+1", B: "3a-1", C: "3a+3", D: "4a-2"}
+    answer: A
+    check: {expr: "(3*x - 2).subs(x, k + 1) - (3*k + 1)", expect: "0"}
+    distractors:
+      B: {why: 算成 f(a) + 1}
+      C: {why: 漏了 −2}
+      D: {why: 把 a + 1 只代進了一部分}
+    explain: f(a + 1) = 3(a + 1) − 2 = 3a + 1。
+  - id: PRB-P05a-3
+    node: P05a
+    kind: 應用
+    format: 單選
+    statement: f(x) = \frac{1}{x}，f(2x) 等於什麼？
+    choices: {A: "\\frac{1}{2x}", B: "\\frac{2}{x}", C: "\\frac{1}{x}+2", D: "2x"}
+    answer: A
+    check: {expr: "(1/x).subs(x, 2*x)", expect: "1/(2*x)"}
+    distractors:
+      B: {why: 算成 2 · f(x)}
+      C: {why: 算成 f(x) + 2}
+    explain: 把 x 換成 2x：f(2x) = 1/(2x)。
+
+  # ───────────── P05b 定義域 ─────────────
+  - id: PRB-P05b-1
+    node: P05b
+    kind: 概念
+    format: 單選
+    statement: f(x) = \frac{\sqrt{x-1}}{x-3} 的定義域必須滿足哪些條件？
+    choices: {A: "x − 1 ≥ 0 且 x − 3 ≠ 0", B: "x − 1 > 0", C: "x ≠ 3", D: "x ≥ 1"}
+    answer: A
+    distractors:
+      B: {why: 根號內可以等於 0}
+      C: {why: 漏了根號的條件}
+      D: {why: 漏了分母的條件}
+    explain: 根號內 ≥ 0、分母 ≠ 0，兩個條件要同時成立。
+  - id: PRB-P05b-2
+    node: P05b
+    kind: 應用
+    format: 單選
+    statement: f(x) = \frac{\sqrt{x-1}}{x-3} 的定義域是什麼？
+    choices: {A: "[1, 3) ∪ (3, ∞)", B: "(1, ∞)", C: "[1, ∞)", D: "(3, ∞)"}
+    answer: A
+    distractors:
+      B: {why: 漏了 x = 1，也沒排除 x = 3}
+      C: {why: 忘了排除 x = 3}
+      D: {why: 把 x ≠ 3 誤當成 x > 3, points_to: P04b}
+    explain: x ≥ 1 且 x ≠ 3，所以是 [1, 3) ∪ (3, ∞)。
+  - id: PRB-P05b-3
+    node: P05b
+    kind: 應用
+    format: 單選
+    statement: \frac{x^2-4}{x-2} 和 x + 2 的定義域相同嗎？
+    choices: {A: "不同：前者不含 x = 2", B: "相同，因為化簡後一樣", C: "不同：前者不含 x = −2", D: "兩者都不含 x = 2"}
+    answer: A
+    distractors:
+      B: {why: 只看化簡後的式子決定定義域, points_to: P02c}
+      C: {why: 排除錯了點}
+      D: {why: x + 2 在 x = 2 有定義}
+    explain: 定義域要看原式：(x² − 4)/(x − 2) 在 x = 2 沒有定義，x + 2 則處處有定義。
+
+  # ───────────── P05c 分段函數 ─────────────
+  - id: PRB-P05c-1
+    node: P05c
+    kind: 概念
+    format: 單選
+    statement: f(x) = \begin{cases} x^2, & x<1 \\ 2x+1, & x\ge1 \end{cases}，f(1) 等於多少？
+    choices: {A: "3", B: "1", C: "2", D: "不存在"}
+    answer: A
+    check: {expr: "2*1 + 1", expect: "3"}
+    distractors:
+      B: {why: 在分界點用錯段的公式（x² 只適用 x < 1）}
+      C: {why: 兩段取平均}
+      D: {why: 以為分界點的值不存在}
+    explain: x = 1 屬於 x ≥ 1 那段，所以 f(1) = 2 · 1 + 1 = 3。
+  - id: PRB-P05c-2
+    node: P05c
+    kind: 應用
+    format: 單選
+    statement: 同上題的 f，f(−2) 等於多少？
+    choices: {A: "4", B: "-3", C: "-4", D: "3"}
+    answer: A
+    check: {expr: "(-2)**2", expect: "4"}
+    distractors:
+      B: {why: 用錯段（2x + 1）}
+      C: {why: 平方時正負號錯}
+    explain: −2 < 1，用 x² 那段：(−2)² = 4。
+  - id: PRB-P05c-3
+    node: P05c
+    kind: 應用
+    format: 單選
+    statement: 把 |x| 寫成分段函數，正確的是哪一個？
+    choices:
+      A: "x（x ≥ 0）、−x（x < 0）"
+      B: "x（x > 0）、x（x < 0）"
+      C: "−x（x ≥ 0）、x（x < 0）"
+      D: "x（x ≥ 0）、0（x < 0）"
+    answer: A
+    distractors:
+      B: {why: 以為 |x| 永遠等於 x, points_to: P01b}
+      C: {why: 兩段寫反了, points_to: P01b}
+      D: {why: 以為負數的絕對值是 0, points_to: P01b}
+    explain: x ≥ 0 時 |x| = x；x < 0 時 |x| = −x。
+
+  # ───────────── P05d 基本圖形與平移 ─────────────
+  - id: PRB-P05d-1
+    node: P05d
+    kind: 概念
+    format: 單選
+    statement: y = f(x − 2) 的圖形，是把 y = f(x) 怎麼移動？
+    choices: {A: "向右 2", B: "向左 2", C: "向上 2", D: "向下 2"}
+    answer: A
+    distractors:
+      B: {why: 看到減號就以為向左}
+      C: {why: 把左右平移和上下平移混淆}
+    explain: 原本在 x = 0 的點，現在要 x − 2 = 0，也就是 x = 2 才會出現，所以向右移 2。
+  - id: PRB-P05d-2
+    node: P05d
+    kind: 應用
+    format: 單選
+    statement: y = \frac{1}{x}，當 x → 0⁺ 時，y 趨近什麼？
+    choices: {A: "+∞", B: "−∞", C: "0", D: "1"}
+    answer: A
+    check: {expr: "limit(1/x, x, 0, '+')", expect: "oo"}
+    distractors:
+      B: {why: 記錯了 1/x 在 y 軸右邊的圖形}
+      C: {why: 把 x → 0 和 x → ∞ 的行為搞混}
+    explain: x 是很小的正數時，1/x 是很大的正數。
+  - id: PRB-P05d-3
+    node: P05d
+    kind: 應用
+    format: 單選
+    statement: 把 y = √x 的圖形向上移 1、向左移 3，新的式子是什麼？
+    choices: {A: "y=\\sqrt{x+3}+1", B: "y=\\sqrt{x-3}+1", C: "y=\\sqrt{x+1}+3", D: "y=\\sqrt{x+3}-1"}
+    answer: A
+    distractors:
+      B: {why: 左右平移的方向反了}
+      C: {why: 把左右和上下的移動量對調}
+      D: {why: 上下平移的方向反了}
+    explain: 向左 3：x 換成 x + 3；向上 1：整個式子加 1。
+
+  # ───────────── P06b 平均變化率與差商 ─────────────
+  - id: PRB-P06b-1
+    node: P06b
+    kind: 概念
+    format: 單選
+    statement: 差商 \frac{f(x+h)-f(x)}{h} 在圖形上代表什麼？
+    choices:
+      A: "兩點 (x, f(x)) 與 (x + h, f(x + h)) 連線的斜率"
+      B: "在 x 的切線斜率"
+      C: "函數值 f(x)"
+      D: "曲線下的面積"
+    answer: A
+    distractors:
+      B: {why: 把割線斜率和切線斜率混淆；切線斜率要再取 h → 0 的極限}
+      C: {why: 不知道差商代表變化率}
+    explain: 差商是割線斜率（平均變化率）。h → 0 時的極限才是切線斜率。
+  - id: PRB-P06b-2
+    node: P06b
+    kind: 應用
+    format: 單選
+    statement: f(x) = x²，差商 \frac{f(x+h)-f(x)}{h}（h ≠ 0）化簡後是什麼？
+    choices: {A: "2x+h", B: "2x", C: "h", D: "2x+h^2"}
+    answer: A
+    check: {expr: "simplify(((x + h)**2 - x**2)/h)", expect: "2*x + h"}
+    distractors:
+      B: {why: 還沒取極限就把 h 當成 0}
+      C: {why: (x + h)² 展開成 x² + h², points_to: P02a}
+      D: {why: 除以 h 時漏除了 h²}
+    explain: "[(x + h)² − x²]/h = (2xh + h²)/h = 2x + h。"
+  - id: PRB-P06b-3
+    node: P06b
+    kind: 應用
+    format: 單選
+    statement: |
+      化簡 \frac{(x+h)^2-x^2}{h} 時，某生直接把分子分母的 h 約掉，得到 (x+1)^2 - x^2。錯在哪裡？
+    choices:
+      A: "h 不是整個分子的因式，不能直接約"
+      B: "沒有錯"
+      C: "應該約掉 x 才對"
+      D: "應該先代 h = 0"
+    answer: A
+    distractors:
+      B: {why: 不知道只能約共同因式, points_to: P02c}
+      C: {why: 同樣是約掉非因式}
+      D: {why: 代 h = 0 會得到 0/0, points_to: L02}
+    explain: 要先展開分子成 h(2x + h)，h 成為因式後才能約掉。
+
+  # ───────────── P07a 指數與對數 ─────────────
+  - id: PRB-P07a-1
+    node: P07a
+    kind: 概念
+    format: 單選
+    statement: log₂ 8 等於多少？
+    choices: {A: "3", B: "4", C: "1/3", D: "16"}
+    answer: A
+    check: {expr: "log(8, 2)", expect: "3"}
+    distractors:
+      B: {why: 把 8 除以 2}
+      C: {why: 把底數和真數的角色弄反}
+      D: {why: 把對數當成乘法}
+    explain: log₂ 8 = y 代表 2^y = 8，所以 y = 3。
+  - id: PRB-P07a-2
+    node: P07a
+    kind: 應用
+    format: 單選
+    statement: ln(e^{2x}) 等於什麼？
+    choices: {A: "2x", B: "e^{2x}", C: "2", D: "2\\ln x"}
+    answer: A
+    check: {expr: "simplify(log(exp(2*x)))", expect: "2*x"}
+    distractors:
+      B: {why: 不知道 ln 和 e^x 互為反函數}
+      D: {why: 把指數位置的 x 當成真數}
+    explain: ln 和 e^x 互為反函數，ln(e^{2x}) = 2x。
+  - id: PRB-P07a-3
+    node: P07a
+    kind: 應用
+    format: 單選
+    statement: log(M + N) = log M + log N 成立嗎？（M, N > 0）
+    choices:
+      A: "不成立；乘法律適用於 log(MN) = log M + log N"
+      B: "成立"
+      C: "只在 M = N 時成立"
+      D: "只對自然對數成立"
+    answer: A
+    distractors:
+      B: {why: 把 log(MN) 的法則誤用到 M + N}
+      C: {why: 試了特例就以為成立}
+    explain: 例如 log(1 + 1) = log 2，但 log 1 + log 1 = 0，所以不成立。
+
+  # ───────────── P07b eˣ 與 ln x 的趨勢 ─────────────
+  - id: PRB-P07b-1
+    node: P07b
+    kind: 概念
+    format: 單選
+    statement: 當 x → −∞ 時，e^x 趨近什麼？
+    choices: {A: "0", B: "−∞", C: "1", D: "+∞"}
+    answer: A
+    check: {expr: "limit(exp(x), x, -oo)", expect: "0"}
+    distractors:
+      B: {why: 以為 e^x 會跟著 x 變成負無窮}
+      C: {why: 和 e⁰ = 1 混淆}
+    explain: e^x 永遠是正的；x → −∞ 時 e^x = 1/e^{−x} → 0。
+  - id: PRB-P07b-2
+    node: P07b
+    kind: 應用
+    format: 單選
+    statement: 當 x → 0⁺ 時，ln x 趨近什麼？
+    choices: {A: "−∞", B: "0", C: "1", D: "不存在（ln 0 沒有定義）"}
+    answer: A
+    check: {expr: "limit(log(x), x, 0, '+')", expect: "-oo"}
+    distractors:
+      B: {why: 以為 ln x 會趨近 ln 0 = 0}
+      D: {why: 函數值沒定義不代表單邊極限不存在, points_to: L01}
+    explain: ln x 的圖形在 x 接近 0 時往下無限延伸，所以 → −∞。
+  - id: PRB-P07b-3
+    node: P07b
+    kind: 應用
+    format: 單選
+    statement: \lim_{x\to\infty}e^{-x} 等於多少？
+    choices: {A: "0", B: "∞", C: "−∞", D: "1"}
+    answer: A
+    check: {expr: "limit(exp(-x), x, oo)", expect: "0"}
+    distractors:
+      B: {why: 沒注意指數是 −x}
+      C: {why: 以為負號會讓整個結果變負}
+    explain: e^{−x} = 1/e^x，分母 → ∞，所以 → 0。
+
+  # ───────────── P08a 弧度與特殊角 ─────────────
+  - id: PRB-P08a-1
+    node: P08a
+    kind: 概念
+    format: 單選
+    statement: 180° 等於多少弧度？
+    choices: {A: "π", B: "2π", C: "π/2", D: "180"}
+    answer: A
+    distractors:
+      B: {why: 和一圈 360° = 2π 混淆}
+      D: {why: 不知道弧度和角度要換算}
+    explain: 180° = π rad，所以 1° = π/180 rad。
+  - id: PRB-P08a-2
+    node: P08a
+    kind: 應用
+    format: 單選
+    statement: sin(π/6) 等於多少？
+    choices: {A: "1/2", B: "√3/2", C: "√2/2", D: "1"}
+    answer: A
+    check: {expr: "sin(pi/6)", expect: "1/2"}
+    distractors:
+      B: {why: 和 cos(π/6) 或 sin(π/3) 混淆}
+      C: {why: 和 π/4 的值混淆}
+    explain: π/6 = 30°，sin 30° = 1/2。
+  - id: PRB-P08a-3
+    node: P08a
+    kind: 應用
+    format: 單選
+    statement: 計算機設定成「角度模式」時，sin(0.01)/0.01 約為 0.01745，而不是接近 1。原因是什麼？
+    choices:
+      A: "特殊極限 sin θ / θ → 1 只在 θ 用弧度時成立"
+      B: "計算機算錯"
+      C: "0.01 還不夠小"
+      D: "sin θ / θ 本來就不會趨近 1"
+    answer: A
+    check: {expr: "Abs(sin(pi/18000)/Rational(1,100) - pi/180) < Rational(1, 10**6)", expect: "True"}
+    distractors:
+      C: {why: 不管 θ 多小，角度模式都會差一個 π/180 倍}
+      D: {why: 不知道 sin θ / θ → 1 這個特殊極限, points_to: L07}
+    explain: 角度模式下其實算的是 sin(0.01°) = sin(0.01 · π/180)，所以結果約 π/180 ≈ 0.01745。
+  
+  # ───────────── P08b 三角恆等式 ─────────────
+  - id: PRB-P08b-1
+    node: P08b
+    kind: 概念
+    format: 單選
+    statement: 對所有實數 x，sin²x + cos²x 等於多少？
+    choices: {A: "1", B: "0", C: "2", D: "sin 2x"}
+    answer: A
+    check: {expr: "simplify(sin(x)**2 + cos(x)**2)", expect: "1"}
+    distractors:
+      D: {why: 和倍角公式混淆}
+    explain: 單位圓上的點 (cos x, sin x) 到原點距離為 1，所以 cos²x + sin²x = 1。
+  - id: PRB-P08b-2
+    node: P08b
+    kind: 應用
+    format: 單選
+    statement: (1 − cos x)(1 + cos x) 等於什麼？
+    choices: {A: "\\sin^2 x", B: "1-\\cos x", C: "\\cos^2 x", D: "2-\\cos^2 x"}
+    answer: A
+    check: {expr: "simplify((1 - cos(x))*(1 + cos(x)))", expect: "sin(x)**2"}
+    distractors:
+      B: {why: 乘開時漏了項, points_to: P02a}
+      C: {why: 1 − cos²x 誤寫成 cos²x}
+      D: {why: 平方差公式的符號錯, points_to: P02a}
+    explain: 平方差得 1 − cos²x，再用 sin²x + cos²x = 1 得 sin²x。這是處理 1 − cos x 型極限的關鍵一步。
+  - id: PRB-P08b-3
+    node: P08b
+    kind: 應用
+    format: 單選
+    statement: 1 − cos 2x 等於什麼？
+    choices: {A: "2\\sin^2 x", B: "2\\cos^2 x", C: "\\sin^2 x", D: "1-2\\cos x"}
+    answer: A
+    check: {expr: "simplify(1 - cos(2*x) - 2*sin(x)**2)", expect: "0"}
+    distractors:
+      B: {why: 倍角公式選錯形式（1 + cos 2x = 2cos²x）}
+      C: {why: 漏了係數 2}
+      D: {why: 把 cos 2x 當成 2cos x}
+    explain: cos 2x = 1 − 2sin²x，所以 1 − cos 2x = 2sin²x。
+
+  # ───────────── P08d 反三角函數 ─────────────
+  - id: PRB-P08d-1
+    node: P08d
+    kind: 概念
+    format: 單選
+    statement: tan⁻¹x 代表什麼？
+    choices:
+      A: "正切值為 x 的角，取值在 (−π/2, π/2)"
+      B: "1 / tan x"
+      C: "tan x 的 −1 次方"
+      D: "cot x"
+    answer: A
+    distractors:
+      B: {why: 把反函數符號 ⁻¹ 當成倒數}
+      C: {why: 把反函數符號 ⁻¹ 當成倒數}
+      D: {why: 把反函數符號 ⁻¹ 當成倒數}
+    explain: tan⁻¹ 是反函數，不是倒數。tan⁻¹x 的值域是 (−π/2, π/2)。
+  - id: PRB-P08d-2
+    node: P08d
+    kind: 應用
+    format: 單選
+    statement: \lim_{x\to\infty}\tan^{-1}x 等於多少？
+    choices: {A: "π/2", B: "∞", C: "0", D: "π"}
+    answer: A
+    check: {expr: "limit(atan(x), x, oo)", expect: "pi/2"}
+    distractors:
+      B: {why: 以為 tan⁻¹x 會跟著 x 趨近無窮}
+      D: {why: 值域記錯}
+    explain: tan⁻¹x 的值永遠在 (−π/2, π/2)，x → ∞ 時趨近上界 π/2。
+  - id: PRB-P08d-3
+    node: P08d
+    kind: 應用
+    format: 單選
+    statement: \lim_{x\to-\infty}\tan^{-1}x 等於多少？
+    choices: {A: "−π/2", B: "π/2", C: "−∞", D: "0"}
+    answer: A
+    check: {expr: "limit(atan(x), x, -oo)", expect: "-pi/2"}
+    distractors:
+      B: {why: 沒有分開考慮 x → −∞}
+      C: {why: 以為 tan⁻¹x 會跟著 x 趨近無窮}
+    explain: x → −∞ 時 tan⁻¹x 趨近下界 −π/2。
+
+  # ───────────── P09a 直線方程式 ─────────────
+  - id: PRB-P09a-1
+    node: P09a
+    kind: 概念
+    format: 單選
+    statement: 過點 (x₁, y₁)、斜率為 m 的直線方程式是什麼？
+    choices: {A: "y-y_1=m(x-x_1)", B: "y+y_1=m(x+x_1)", C: "y=mx+x_1", D: "y-x_1=m(x-y_1)"}
+    answer: A
+    distractors:
+      B: {why: 點斜式的正負號記錯}
+      D: {why: x₁ 和 y₁ 的位置對調}
+    explain: 點斜式：y − y₁ = m(x − x₁)。
+  - id: PRB-P09a-2
+    node: P09a
+    kind: 應用
+    format: 單選
+    statement: 過點 (2, 3)、斜率 −1 的直線是哪一條？
+    choices: {A: "y=-x+5", B: "y=-x+1", C: "y=x+1", D: "y=-x-5"}
+    answer: A
+    check: {expr: "(-x + 5).subs(x, 2)", expect: "3"}
+    distractors:
+      B: {why: 代入點斜式時 x₁ 的正負號錯}
+      C: {why: 斜率的正負號錯}
+      D: {why: 移項時正負號錯}
+    explain: y − 3 = −(x − 2)，所以 y = −x + 5。
+  - id: PRB-P09a-3
+    node: P09a
+    kind: 應用
+    format: 單選
+    statement: 過 (1, 2) 和 (3, 8) 兩點的直線，斜率是多少？
+    choices: {A: "3", B: "1/3", C: "6", D: "2"}
+    answer: A
+    check: {expr: "Rational(8 - 2, 3 - 1)", expect: "3"}
+    distractors:
+      B: {why: 分子分母弄反（Δx/Δy）}
+      C: {why: 只算了 Δy}
+      D: {why: 只算了 Δx}
+    explain: 斜率 = (8 − 2)/(3 − 1) = 3。
+
+  # ═════════════ 第三批：其餘極限與導數節點（2026-10-30）═════════════
+
+  # ───────────── L01 極限的直觀意義與單邊極限 ─────────────
+  - id: PRB-L01-1
+    node: L01
+    kind: 概念
+    format: 單選
+    statement: 如果 f(a) 沒有定義，\lim_{x\to a}f(x) 可能存在嗎？
+    choices: {A: "可能；極限只看 a 附近的值，不看 f(a)", B: "不可能", C: "只有 f 連續時才可能", D: "可能，而且一定是 0"}
+    answer: A
+    distractors:
+      B: {why: 以為 f(a) 沒有定義，極限就不存在}
+      C: {why: 把極限和連續混淆, points_to: L09}
+    explain: 例如 (x² − 1)/(x − 1) 在 x = 1 沒有定義，但極限是 2。
+  - id: PRB-L01-2
+    node: L01
+    kind: 應用
+    format: 單選
+    statement: 已知 \lim_{x\to2^-}f(x)=5、\lim_{x\to2^+}f(x)=5、f(2)=7，則 \lim_{x\to2}f(x) 等於多少？
+    choices: {A: "5", B: "7", C: "不存在", D: "6"}
+    answer: A
+    distractors:
+      B: {why: 以為極限值一定等於函數值}
+      C: {why: 因為 f(2) ≠ 5 就以為極限不存在}
+      D: {why: 把極限值和函數值取平均}
+    explain: 左右極限都是 5，所以極限是 5；f(2) = 7 不影響極限（只表示 f 在 2 不連續）。
+  - id: PRB-L01-3
+    node: L01
+    kind: 應用
+    format: 單選
+    statement: 已知左極限為 1、右極限為 3，則 \lim_{x\to a}f(x) 等於多少？
+    choices: {A: "不存在", B: "2", C: "1", D: "3"}
+    answer: A
+    distractors:
+      B: {why: 把左右極限取平均}
+      C: {why: 只看左邊}
+      D: {why: 只看右邊}
+    explain: 左右極限不相等，雙邊極限不存在。
+
+  # ───────────── L03 0/0 型：因式分解消去 ─────────────
+  - id: PRB-L03-1
+    node: L03
+    kind: 概念
+    format: 單選
+    statement: 求 \lim_{x\to3}\frac{x^2-9}{x-3}，第一步應該做什麼？
+    choices: {A: "分子因式分解，約去 x − 3", B: "直接代入，得極限不存在", C: "0/0 = 0，所以極限是 0", D: "分母有理化"}
+    answer: A
+    distractors:
+      B: {why: 以為代入得 0/0 就是極限不存在, points_to: L02}
+      C: {why: 把 0/0 當成 0, points_to: L02}
+      D: {why: 分母沒有根號，用錯方法}
+    explain: 代入得 0/0，表示分子分母有共同因式 x − 3，先分解再約掉。
+  - id: PRB-L03-2
+    node: L03
+    kind: 應用
+    format: 單選
+    statement: \lim_{x\to3}\frac{x^2-9}{x-3} 等於多少？
+    choices: {A: "6", B: "0", C: "不存在", D: "3"}
+    answer: A
+    check: {expr: "limit((x**2 - 9)/(x - 3), x, 3)", expect: "6"}
+    distractors:
+      B: {why: 把 0/0 當成 0, points_to: L02}
+      C: {why: 以為分母為 0 就沒有極限, points_to: L01}
+      D: {why: 約分後代入錯了式子}
+    explain: (x − 3)(x + 3)/(x − 3) = x + 3（x ≠ 3），所以極限是 6。
+  - id: PRB-L03-3
+    node: L03
+    kind: 應用
+    format: 單選
+    statement: \lim_{x\to1}\frac{x^3-1}{x-1} 等於多少？
+    choices: {A: "3", B: "1", C: "0", D: "2"}
+    answer: A
+    check: {expr: "limit((x**3 - 1)/(x - 1), x, 1)", expect: "3"}
+    distractors:
+      B: {why: 約分後代入算錯}
+      C: {why: 把 0/0 當成 0, points_to: L02}
+      D: {why: 立方差分解錯誤（寫成 (x − 1)(x² + 1)）, points_to: P02b}
+    explain: x³ − 1 = (x − 1)(x² + x + 1)，約分後代入得 1 + 1 + 1 = 3。
+
+  # ───────────── L04 0/0 型：有理化 ─────────────
+  - id: PRB-L04-1
+    node: L04
+    kind: 概念
+    format: 單選
+    statement: 求 \lim_{x\to0}\frac{\sqrt{x+9}-3}{x} 時，為什麼不能直接代入？
+    choices: {A: "代入得 0/0，是不定型", B: "分母有根號", C: "x 不能等於 0，所以極限不存在", D: "其實可以直接代入"}
+    answer: A
+    distractors:
+      B: {why: 根號在分子，而且根號本身不是問題}
+      C: {why: 以為 x 取不到 0 就沒有極限, points_to: L01}
+      D: {why: 沒有先檢查代入的結果, points_to: L02}
+    explain: 代入得 (3 − 3)/0 = 0/0，需要先有理化消去造成 0 的因式。
+  - id: PRB-L04-2
+    node: L04
+    kind: 應用
+    format: 單選
+    statement: \lim_{x\to0}\frac{\sqrt{x+9}-3}{x} 等於多少？
+    choices: {A: "1/6", B: "0", C: "1/3", D: "6"}
+    answer: A
+    check: {expr: "limit((sqrt(x + 9) - 3)/x, x, 0)", expect: "1/6"}
+    distractors:
+      B: {why: 把 0/0 當成 0, points_to: L02}
+      C: {why: 有理化後分母 √(x + 9) + 3 只算成 3, points_to: P03c}
+      D: {why: 最後一步上下顛倒}
+    explain: 乘共軛得 x / [x(√(x + 9) + 3)] = 1/(√(x + 9) + 3) → 1/6。
+  - id: PRB-L04-3
+    node: L04
+    kind: 應用
+    format: 單選
+    statement: \lim_{x\to4}\frac{x-4}{\sqrt{x}-2} 等於多少？
+    choices: {A: "4", B: "0", C: "2", D: "1/4"}
+    answer: A
+    check: {expr: "limit((x - 4)/(sqrt(x) - 2), x, 4)", expect: "4"}
+    distractors:
+      B: {why: 把 0/0 當成 0, points_to: L02}
+      C: {why: 有理化後只取了 √x 或 2}
+      D: {why: 結果上下顛倒}
+    explain: x − 4 = (√x − 2)(√x + 2)，約分後 √x + 2 → 4。
+
+  # ───────────── L08 ε-δ 定義 ─────────────
+  - id: PRB-L08-1
+    node: L08
+    kind: 概念
+    format: 單選
+    statement: "\\lim_{x\\to a}f(x)=L 的 ε-δ 定義是哪一個？"
+    choices:
+      A: "對每個 ε > 0，存在 δ > 0，使 0 < |x − a| < δ 時 |f(x) − L| < ε"
+      B: "存在 ε > 0，對所有 δ > 0，使 |x − a| < δ 時 |f(x) − L| < ε"
+      C: "對每個 δ > 0，存在 ε > 0，使 |f(x) − L| < ε 時 |x − a| < δ"
+      D: "對每個 x，存在 δ > 0，使 |f(x) − L| < δ"
+    answer: A
+    distractors:
+      B: {why: 「對每個」與「存在」的順序弄反}
+      C: {why: ε 與 δ 的角色對調}
+      D: {why: 沒有掌握 ε 是「容許誤差」、δ 是「x 要多接近 a」}
+    explain: 不管要求 f(x) 多接近 L（ε），都能找到 x 夠接近 a 的範圍（δ）。
+  - id: PRB-L08-2
+    node: L08
+    kind: 應用
+    format: 單選
+    statement: 證明 \lim_{x\to1}(3x-1)=2 時，給定 ε > 0，應該取 δ 等於什麼？
+    choices: {A: "ε/3", B: "3ε", C: "ε", D: "ε − 3"}
+    answer: A
+    check: {expr: "simplify(Abs(3*x - 1 - 2) - 3*Abs(x - 1))", expect: "0"}
+    distractors:
+      B: {why: 由 |f(x) − L| = 3|x − 1| 反推時乘除弄反, points_to: P04b}
+      C: {why: 沒有考慮斜率 3 的放大效果}
+      D: {why: δ 必須是正數，而且應該用除的}
+    explain: "|(3x − 1) − 2| = 3|x − 1|，要它 < ε，只要 |x − 1| < ε/3。"
+  - id: PRB-L08-3
+    node: L08
+    kind: 應用
+    format: 單選
+    statement: 證明 \lim_{x\to2}5x=10 時，某生取 δ = ε/x。這樣做有什麼問題？
+    choices:
+      A: "δ 只能依賴 ε（和 a），不能依賴 x"
+      B: "沒有問題"
+      C: "應該取 δ = 5ε"
+      D: "應該取 δ = ε"
+    answer: A
+    distractors:
+      B: {why: 以為 δ 可以取決於 x}
+      C: {why: 乘除弄反}
+      D: {why: 忽略斜率 5}
+    explain: δ 必須在選 x 之前就決定好。正確的取法是 δ = ε/5。
+
+  # ───────────── L10 中間值定理 ─────────────
+  - id: PRB-L10-1
+    node: L10
+    kind: 概念
+    format: 單選
+    statement: 用中間值定理說明「f(a) < 0 < f(b) 時，(a, b) 內有根」，一定需要哪個條件？
+    choices: {A: "f 在 [a, b] 上連續", B: "f 在 [a, b] 上可微", C: "f 是多項式", D: "f(a) < f(b)"}
+    answer: A
+    distractors:
+      B: {why: 要求過強；連續就夠了}
+      C: {why: 要求過強；連續函數都可以}
+      D: {why: 這只是題目給的條件，關鍵是連續}
+    explain: 中間值定理的前提是閉區間上連續；沒有連續，函數可以「跳過」0。
+  - id: PRB-L10-2
+    node: L10
+    kind: 應用
+    format: 單選
+    statement: f(x) = x³ + x − 1 在下列哪個區間內一定有根？
+    choices: {A: "(0, 1)", B: "(1, 2)", C: "(−1, 0)", D: "(2, 3)"}
+    answer: A
+    check: {expr: "((x**3 + x - 1).subs(x, 0), (x**3 + x - 1).subs(x, 1))", expect: "(-1, 1)"}
+    distractors:
+      B: {why: f(1)、f(2) 同號，中間值定理無法保證}
+      C: {why: f(−1)、f(0) 同號，中間值定理無法保證}
+      D: {why: f(2)、f(3) 同號，中間值定理無法保證}
+    explain: f(0) = −1 < 0、f(1) = 1 > 0，多項式連續，所以 (0, 1) 內有根。
+  - id: PRB-L10-3
+    node: L10
+    kind: 應用
+    format: 單選
+    statement: f(x) = 1/x，f(−1) = −1 < 0、f(1) = 1 > 0。所以 (−1, 1) 內有根嗎？
+    choices:
+      A: "不一定；f 在 x = 0 不連續，不能用中間值定理（實際上沒有根）"
+      B: "有，由中間值定理"
+      C: "有，根是 x = 0"
+      D: "沒有，因為 f(−1) 和 f(1) 同號"
+    answer: A
+    distractors:
+      B: {why: 套用中間值定理卻忘了檢查連續}
+      C: {why: f(0) 沒有定義，0 不可能是根, points_to: P05b}
+      D: {why: 符號判斷錯誤}
+    explain: 1/x 在 x = 0 斷開，從負的跳到正的而沒有經過 0。
+
+  # ───────────── L12 無窮遠的極限：含根號 ─────────────
+  - id: PRB-L12-1
+    node: L12
+    kind: 概念
+    format: 單選
+    statement: 當 x → −∞ 時，把根號中的 x² 提出來，\sqrt{x^2} 應該寫成什麼？
+    choices: {A: "−x", B: "x", C: "±x", D: "x²"}
+    answer: A
+    distractors:
+      B: {why: 把 √(x²) 當成 x, points_to: P03b}
+      C: {why: 以為根號有正負兩個值, points_to: P03b}
+    explain: √(x²) = |x|，x < 0 時 |x| = −x。
+  - id: PRB-L12-2
+    node: L12
+    kind: 應用
+    format: 單選
+    statement: \lim_{x\to-\infty}\frac{\sqrt{4x^2+1}}{x+1} 等於多少？
+    choices: {A: "−2", B: "2", C: "0", D: "不存在"}
+    answer: A
+    check: {expr: "limit(sqrt(4*x**2 + 1)/(x + 1), x, -oo)", expect: "-2"}
+    distractors:
+      B: {why: x → −∞ 時把 √(x²) 當成 x, points_to: P03b}
+      C: {why: 以為兩個無窮大相除是 0, points_to: L11}
+    explain: 分子 = |x|√(4 + 1/x²) = −x√(4 + 1/x²)，同除以 x 得 −2/1 = −2。
+  - id: PRB-L12-3
+    node: L12
+    kind: 應用
+    format: 單選
+    statement: \lim_{x\to-\infty}\left(\sqrt{x^2+2x}+x\right) 等於多少？
+    choices: {A: "−1", B: "1", C: "0", D: "∞"}
+    answer: A
+    check: {expr: "limit(sqrt(x**2 + 2*x) + x, x, -oo)", expect: "-1"}
+    distractors:
+      B: {why: 有理化後同除以 x 時忘了 x < 0, points_to: P03b}
+      C: {why: 把 ∞ − ∞ 當成 0, points_to: L11}
+    explain: 有理化得 2x / (√(x² + 2x) − x)；x < 0 同除以 x 得 2/(−√(1 + 2/x) − 1) → −1。
+
+  # ───────────── L13 無窮遠的極限：指數函數 ─────────────
+  - id: PRB-L13-1
+    node: L13
+    kind: 概念
+    format: 單選
+    statement: 求 \frac{e^x}{e^x+1} 在 x → ∞ 與 x → −∞ 的極限時，為什麼要分開算？
+    choices:
+      A: "兩個方向的主導項不同：x → −∞ 時 eˣ → 0"
+      B: "不需要分開，結果一定相同"
+      C: "因為 eˣ 不連續"
+      D: "因為 eˣ 在負數沒有定義"
+    answer: A
+    distractors:
+      B: {why: 沒注意 eˣ 在兩個方向的行為完全不同}
+      C: {why: eˣ 處處連續, points_to: P07b}
+      D: {why: eˣ 對所有實數都有定義, points_to: P07b}
+    explain: x → ∞ 時 eˣ 主導（極限 1），x → −∞ 時 eˣ → 0（極限 0）。
+  - id: PRB-L13-2
+    node: L13
+    kind: 應用
+    format: 單選
+    statement: \lim_{x\to-\infty}\frac{e^x}{e^x+1} 等於多少？
+    choices: {A: "0", B: "1", C: "1/2", D: "∞"}
+    answer: A
+    check: {expr: "limit(exp(x)/(exp(x) + 1), x, -oo)", expect: "0"}
+    distractors:
+      B: {why: 用了 x → ∞ 的結果, points_to: P07b}
+      C: {why: 用了 x = 0 時的值}
+    explain: x → −∞ 時 eˣ → 0，分子 → 0、分母 → 1，極限為 0。
+  - id: PRB-L13-3
+    node: L13
+    kind: 應用
+    format: 單選
+    statement: \lim_{x\to\infty}\frac{3e^x+x}{e^x+2} 等於多少？
+    choices: {A: "3", B: "1", C: "∞", D: "0"}
+    answer: A
+    check: {expr: "limit((3*exp(x) + x)/(exp(x) + 2), x, oo)", expect: "3"}
+    distractors:
+      B: {why: 把 ∞/∞ 當成 1, points_to: L11}
+      C: {why: 以為分子多了 x 就會比較大}
+    explain: 同除以 eˣ：(3 + x/eˣ)/(1 + 2/eˣ) → 3，因為 eˣ 增長得比 x 快，x/eˣ → 0。
+
+  # ───────────── L14 無窮極限與垂直漸近線 ─────────────
+  - id: PRB-L14-1
+    node: L14
+    kind: 概念
+    format: 單選
+    statement: x = a 是 y = f(x) 的垂直漸近線，條件是什麼？
+    choices:
+      A: "至少一個單邊極限是 +∞ 或 −∞"
+      B: "分母在 x = a 為 0"
+      C: "f(a) 沒有定義"
+      D: "f 在 x = a 不連續"
+    answer: A
+    distractors:
+      B: {why: 分母為 0 不一定有垂直漸近線（可能可以約分）}
+      C: {why: 沒有定義的點不一定是漸近線, points_to: L01}
+      D: {why: 跳躍不連續也不是漸近線}
+    explain: 垂直漸近線看的是函數值是否「衝向無窮」，要用單邊極限判斷。
+  - id: PRB-L14-2
+    node: L14
+    kind: 應用
+    format: 單選
+    statement: f(x) = \frac{x^2-1}{x-1} 在 x = 1 有垂直漸近線嗎？
+    choices: {A: "沒有，約分後極限是 2", B: "有，因為分母為 0", C: "有，因為 f(1) 沒有定義", D: "無法判斷"}
+    answer: A
+    check: {expr: "limit((x**2 - 1)/(x - 1), x, 1)", expect: "2"}
+    distractors:
+      B: {why: 沒有先檢查能否約分}
+      C: {why: 沒有定義不等於趨近無窮, points_to: L01}
+    explain: 約分後是 x + 1，x → 1 時極限是 2，不是無窮，所以只是一個「洞」。
+  - id: PRB-L14-3
+    node: L14
+    kind: 應用
+    format: 單選
+    statement: \lim_{x\to2^+}\frac{1}{x-2} 等於多少？
+    choices: {A: "+∞", B: "−∞", C: "0", D: "不存在（也不是 ±∞）"}
+    answer: A
+    check: {expr: "limit(1/(x - 2), x, 2, '+')", expect: "oo"}
+    distractors:
+      B: {why: 分母正負號判斷錯誤（x > 2 時 x − 2 > 0）, points_to: P04b}
+      C: {why: 以為分母 → 0 整個式子就 → 0}
+    explain: x 從右邊靠近 2 時 x − 2 是很小的正數，1/(x − 2) → +∞。
+
+  # ───────────── L15 水平漸近線 ─────────────
+  - id: PRB-L15-1
+    node: L15
+    kind: 概念
+    format: 單選
+    statement: 一個函數最多有幾條水平漸近線？
+    choices: {A: "2", B: "1", C: "無限多", D: "0"}
+    answer: A
+    distractors:
+      B: {why: 忘了 x → ∞ 和 x → −∞ 可能趨近不同的值}
+      C: {why: 和垂直漸近線混淆（垂直漸近線可以有無限多條）}
+    explain: 水平漸近線只來自 x → ∞ 和 x → −∞ 兩個方向，所以最多兩條。
+  - id: PRB-L15-2
+    node: L15
+    kind: 應用
+    format: 單選
+    statement: f(x) = \frac{x}{\sqrt{x^2+1}} 的水平漸近線是什麼？
+    choices: {A: "y = 1 與 y = −1", B: "只有 y = 1", C: "y = 0", D: "沒有"}
+    answer: A
+    check: {expr: "(limit(x/sqrt(x**2 + 1), x, oo), limit(x/sqrt(x**2 + 1), x, -oo))", expect: "(1, -1)"}
+    distractors:
+      B: {why: 只算了 x → ∞，或 x → −∞ 時把 √(x²) 當成 x, points_to: P03b}
+      C: {why: 以為分母次數「看起來」比較大}
+    explain: x → ∞ 時 → 1，x → −∞ 時 √(x²) = −x，→ −1，所以有兩條。
+  - id: PRB-L15-3
+    node: L15
+    kind: 應用
+    format: 單選
+    statement: f(x) = \frac{2x+1}{x-3} 的水平漸近線是什麼？
+    choices: {A: "y = 2", B: "y = −1/3", C: "x = 3", D: "y = 0"}
+    answer: A
+    check: {expr: "limit((2*x + 1)/(x - 3), x, oo)", expect: "2"}
+    distractors:
+      B: {why: 用了 x = 0 時的值}
+      C: {why: 和垂直漸近線混淆, points_to: L14}
+      D: {why: 以為有理函數的水平漸近線都是 y = 0, points_to: L11}
+    explain: 分子分母次數相同，水平漸近線是最高次項係數比 2/1 = 2。
+
+  # ───────────── L16 斜漸近線 ─────────────
+  - id: PRB-L16-1
+    node: L16
+    kind: 概念
+    format: 單選
+    statement: 有理函數在什麼情況下有斜漸近線？
+    choices: {A: "分子次數恰好比分母多 1", B: "分子次數比分母大", C: "分子分母次數相同", D: "分母次數比較大"}
+    answer: A
+    distractors:
+      B: {why: 多 2 次以上時圖形像拋物線，沒有斜漸近線}
+      C: {why: 次數相同時是水平漸近線, points_to: L15}
+      D: {why: 分母次數較大時水平漸近線是 y = 0, points_to: L15}
+    explain: 長除法後商式是一次式 mx + b，才會有斜漸近線 y = mx + b。
+  - id: PRB-L16-2
+    node: L16
+    kind: 應用
+    format: 單選
+    statement: f(x) = \frac{x^2+1}{x} 的斜漸近線是什麼？
+    choices: {A: "y = x", B: "y = x + 1", C: "y = 1", D: "沒有"}
+    answer: A
+    check: {expr: "quo(x**2 + 1, x, x)", expect: "x"}
+    distractors:
+      B: {why: 把餘式也算進了截距, points_to: P02d}
+      D: {why: 不知道次數差 1 就有斜漸近線}
+    explain: (x² + 1)/x = x + 1/x，1/x → 0，所以斜漸近線是 y = x。
+  - id: PRB-L16-3
+    node: L16
+    kind: 應用
+    format: 單選
+    statement: f(x) = \frac{2x^2+3x}{x-1} 的斜漸近線是什麼？
+    choices: {A: "y = 2x + 5", B: "y = 2x", C: "y = 2x + 3", D: "y = 5"}
+    answer: A
+    check: {expr: "quo(2*x**2 + 3*x, x - 1, x)", expect: "2*x + 5"}
+    distractors:
+      B: {why: 只算出斜率，漏了截距}
+      C: {why: 長除法第二步沒有扣掉上一步的乘積, points_to: P02d}
+      D: {why: 只寫了截距}
+    explain: 2x² + 3x = (x − 1)(2x + 5) + 5，所以斜漸近線是 y = 2x + 5。
+
+  # ───────────── D01 切線斜率與瞬時變化率 ─────────────
+  - id: PRB-D01-1
+    node: D01
+    kind: 概念
+    format: 單選
+    statement: 曲線在點 P 的切線斜率，是怎麼定義的？
+    choices:
+      A: "割線 PQ 的斜率在 Q 趨近 P 時的極限"
+      B: "任意一條過 P 的割線斜率"
+      C: "P 點的函數值"
+      D: "曲線在某區間的平均變化率"
+    answer: A
+    distractors:
+      B: {why: 不知道切線要靠極限定義}
+      D: {why: 把平均變化率和瞬時變化率混淆, points_to: P06b}
+    explain: 讓割線的另一點越來越靠近 P，割線斜率的極限就是切線斜率。
+  - id: PRB-D01-2
+    node: D01
+    kind: 應用
+    format: 單選
+    statement: 位置 s(t) = t²（公尺），t 從 1 秒到 3 秒的平均速度是多少（公尺／秒）？
+    choices: {A: "4", B: "2", C: "8", D: "6"}
+    answer: A
+    check: {expr: "Rational(3**2 - 1**2, 3 - 1)", expect: "4"}
+    distractors:
+      B: {why: 用了 t = 1 的瞬時速度}
+      C: {why: 只算了位移，沒有除以時間}
+      D: {why: 用了 t = 3 的瞬時速度}
+    explain: 平均速度 = 位移 / 時間 = (9 − 1)/(3 − 1) = 4。
+  - id: PRB-D01-3
+    node: D01
+    kind: 應用
+    format: 單選
+    statement: s(t) = t² 在 t = 1 的瞬時速度，是下列哪一個式子的極限（h → 0）？
+    choices:
+      A: "\\frac{s(1+h)-s(1)}{h}"
+      B: "\\frac{s(3)-s(1)}{2}"
+      C: "\\frac{s(1)}{1}"
+      D: "s(1+h)-s(1)"
+    answer: A
+    check: {expr: "limit(((1 + h)**2 - 1)/h, h, 0)", expect: "2"}
+    distractors:
+      B: {why: 這是固定區間的平均速度，不會趨近瞬時速度}
+      D: {why: 忘了除以時間 h, points_to: P06b}
+    explain: 瞬時速度 = 平均速度在時間間隔 h → 0 時的極限，這裡等於 2。
+
+  # ───────────── D02 導數的定義 ─────────────
+  - id: PRB-D02-1
+    node: D02
+    kind: 概念
+    format: 單選
+    statement: f′(a) 的定義是什麼？
+    choices:
+      A: "\\lim_{h\\to0}\\frac{f(a+h)-f(a)}{h}"
+      B: "\\frac{f(a+h)-f(a)}{h}"
+      C: "\\lim_{h\\to0}f(a+h)"
+      D: "\\frac{f(a)}{a}"
+    answer: A
+    distractors:
+      B: {why: 漏了取極限，這只是割線斜率, points_to: P06b}
+      C: {why: 這是 f 在 a 的極限（連續性），不是導數, points_to: L09}
+    explain: 導數是差商在 h → 0 時的極限。
+  - id: PRB-D02-2
+    node: D02
+    kind: 應用
+    format: 單選
+    statement: f(x) = x²，用導數定義求 f′(3)。
+    choices: {A: "6", B: "9", C: "3", D: "0"}
+    answer: A
+    check: {expr: "limit(((3 + h)**2 - 9)/h, h, 0)", expect: "6"}
+    distractors:
+      B: {why: 算成函數值 f(3)}
+      D: {why: 化簡前就讓 h = 0，把 0/0 當成 0, points_to: L02}
+    explain: "[(3 + h)² − 9]/h = (6h + h²)/h = 6 + h → 6。"
+  - id: PRB-D02-3
+    node: D02
+    kind: 應用
+    format: 單選
+    statement: f(x) = \frac{1}{x}，用導數定義求 f′(2)。
+    choices: {A: "−1/4", B: "1/4", C: "−1/2", D: "0"}
+    answer: A
+    check: {expr: "limit((1/(2 + h) - Rational(1, 2))/h, h, 0)", expect: "-1/4"}
+    distractors:
+      B: {why: 通分時分子的正負號錯, points_to: P01a}
+      C: {why: 化簡後代入錯了}
+      D: {why: 把 0/0 當成 0, points_to: L02}
+    explain: 通分得 [2 − (2 + h)] / [2h(2 + h)] = −1/[2(2 + h)] → −1/4。
+
+  # ───────────── D03 分段函數在接點的導數 ─────────────
+  - id: PRB-D03-1
+    node: D03
+    kind: 概念
+    format: 單選
+    statement: 判斷分段函數在接點 x = a 是否可微，正確的做法是什麼？
+    choices:
+      A: "先確認連續，再用定義分別算左右導數，看是否相等"
+      B: "兩段公式各自微分，代入 a 比較"
+      C: "分段函數在接點一定不可微"
+      D: "只要在 a 連續就一定可微"
+    answer: A
+    distractors:
+      B: {why: 各自微分只算出兩段在各自範圍的導數，沒檢查連續，接點可能根本不可微}
+      C: {why: 以為分段函數在接點一定不可微}
+      D: {why: 連續不一定可微, points_to: D05}
+    explain: 接點的導數要用定義算左右導數；不連續的話一定不可微。
+  - id: PRB-D03-2
+    node: D03
+    kind: 應用
+    format: 單選
+    statement: f(x) = \begin{cases} x^2, & x\le1 \\ 2x-1, & x>1 \end{cases}，f 在 x = 1 可微嗎？
+    choices: {A: "可微，f′(1) = 2", B: "不可微，因為是分段函數", C: "不可微，左右導數不同", D: "不可微，因為不連續"}
+    answer: A
+    check: {expr: "(limit(((1 + h)**2 - 1)/h, h, 0, '-'), limit((2*(1 + h) - 1 - 1)/h, h, 0, '+'))", expect: "(2, 2)"}
+    distractors:
+      B: {why: 以為分段函數在接點一定不可微}
+      C: {why: 左右導數計算錯誤, points_to: D02}
+      D: {why: 沒有實際檢查連續（左右極限都是 1）, points_to: L09}
+    explain: 連續（兩段在 1 都等於 1），左導數 2、右導數 2，所以可微。
+  - id: PRB-D03-3
+    node: D03
+    kind: 應用
+    format: 單選
+    statement: f(x) = \begin{cases} x^2, & x<1 \\ 2x, & x\ge1 \end{cases}。某生說：「x² 的導數 2x 和 2x 的導數 2，在 x = 1 都是 2，所以可微。」對嗎？
+    choices:
+      A: "不對：f 在 x = 1 不連續（左極限 1，f(1) = 2），所以不可微"
+      B: "對"
+      C: "不對，因為分段函數在接點一定不可微"
+      D: "對，因為 f(1) 有定義"
+    answer: A
+    check: {expr: "(limit(x**2, x, 1, '-'), limit(2*x, x, 1, '+'))", expect: "(1, 2)"}
+    distractors:
+      B: {why: 用「兩段公式各自微分」判斷接點，忽略了連續性}
+      C: {why: 結論對但理由錯；分段函數在接點可以可微}
+      D: {why: 有定義不代表連續或可微, points_to: L09}
+    explain: 改編自台大 114 學年微積分1 A3 的題目設計：先檢查連續，不連續就不可微。
+
+  # ───────────── D04 導函數與圖形的關係 ─────────────
+  - id: PRB-D04-1
+    node: D04
+    kind: 概念
+    format: 單選
+    statement: 若 f 在某個區間內遞增，則在這個區間內 f′ 是什麼？
+    choices: {A: "f′ ≥ 0（通常 > 0）", B: "f′ < 0", C: "f′ 也遞增", D: "f′ = 0"}
+    answer: A
+    distractors:
+      B: {why: 遞增和導數正負的關係記反}
+      C: {why: 把 f 的遞增誤當成 f′ 的遞增}
+    explain: 遞增代表切線往右上，斜率（f′）為正。
+  - id: PRB-D04-2
+    node: D04
+    kind: 應用
+    format: 單選
+    statement: f 的圖形在 x = 2 是局部最高點，而且切線是水平的。f′(2) 等於多少？
+    choices: {A: "0", B: "最大值", C: "不存在", D: "正數"}
+    answer: A
+    distractors:
+      B: {why: 把 f 的值最大誤當成 f′ 最大}
+      C: {why: 不知道水平切線的斜率是 0}
+      D: {why: 以為最高點附近都在上升}
+    explain: 水平切線的斜率是 0，所以 f′(2) = 0。
+  - id: PRB-D04-3
+    node: D04
+    kind: 應用
+    format: 單選
+    statement: f(x) = x² 的導函數 f′(x) 的圖形是什麼？
+    choices: {A: "過原點、斜率 2 的直線", B: "拋物線", C: "水平線", D: "開口向下的拋物線"}
+    answer: A
+    check: {expr: "diff(x**2, x)", expect: "2*x"}
+    distractors:
+      B: {why: 以為導函數和原函數長得一樣}
+      C: {why: 以為導數是常數}
+    explain: f′(x) = 2x：x < 0 時 f 遞減、f′ < 0；x > 0 時 f 遞增、f′ > 0。
+
+  # ───────────── D05 可微與連續的關係 ─────────────
+  - id: PRB-D05-1
+    node: D05
+    kind: 概念
+    format: 單選
+    statement: 下列哪一個敘述正確？
+    choices: {A: "可微 ⇒ 連續", B: "連續 ⇒ 可微", C: "連續 ⇔ 可微", D: "可微和連續沒有關係"}
+    answer: A
+    distractors:
+      B: {why: 以為連續就一定可微}
+      C: {why: 以為兩者等價}
+    explain: 可微一定連續；但連續不一定可微，例如 |x| 在 0。
+  - id: PRB-D05-2
+    node: D05
+    kind: 應用
+    format: 單選
+    statement: f(x) = |x| 在 x = 0 的情況是哪一種？
+    choices: {A: "連續但不可微", B: "連續且可微", C: "不連續", D: "可微但不連續"}
+    answer: A
+    check: {expr: "(limit(Abs(h)/h, h, 0, '-'), limit(Abs(h)/h, h, 0, '+'))", expect: "(-1, 1)"}
+    distractors:
+      B: {why: 以為連續就可微}
+      C: {why: 看到尖點就以為斷開, points_to: L09}
+      D: {why: 可微一定連續，這個選項不可能成立}
+    explain: 左導數 −1、右導數 1，不相等，所以在尖點不可微；但圖形沒有斷，所以連續。
+  - id: PRB-D05-3
+    node: D05
+    kind: 應用
+    format: 單選
+    statement: f(x) = \sqrt[3]{x} 在 x = 0 的情況是哪一種？
+    choices: {A: "連續但不可微（垂直切線）", B: "可微", C: "不連續", D: "f′(0) = 0"}
+    answer: A
+    check: {expr: "limit(h**Rational(1,3)/h, h, 0, '+')", expect: "oo"}
+    distractors:
+      B: {why: 圖形平滑就以為可微}
+      D: {why: 把垂直切線誤當成水平切線}
+    explain: 差商 ∛h / h = h^(−2/3) → ∞，切線是垂直的，斜率不存在。
+
+  # ───────────── D06 切線方程式 ─────────────
+  - id: PRB-D06-1
+    node: D06
+    kind: 概念
+    format: 單選
+    statement: y = f(x) 在 x = a 的切線方程式是什麼？
+    choices:
+      A: "y − f(a) = f′(a)(x − a)"
+      B: "y − f(a) = f′(x)(x − a)"
+      C: "y = f′(a)x"
+      D: "y − a = f′(a)(x − f(a))"
+    answer: A
+    distractors:
+      B: {why: 斜率代入了 f′(x) 而不是 f′(a)}
+      C: {why: 忘了切線要通過 (a, f(a)), points_to: P09a}
+      D: {why: 點的座標代反了, points_to: P09a}
+    explain: 切線過點 (a, f(a))、斜率 f′(a)，用點斜式。
+  - id: PRB-D06-2
+    node: D06
+    kind: 應用
+    format: 單選
+    statement: y = x² 在 x = 1 的切線方程式是什麼？
+    choices: {A: "y = 2x − 1", B: "y = 2x", C: "y = 2x + 1", D: "y = x"}
+    answer: A
+    check: {expr: "(2*x - 1).subs(x, 1)", expect: "1"}
+    distractors:
+      B: {why: 只有斜率，沒有通過 (1, 1), points_to: P09a}
+      C: {why: 點斜式的正負號錯, points_to: P09a}
+      D: {why: 斜率算錯}
+    explain: f′(1) = 2，過 (1, 1)：y − 1 = 2(x − 1)，即 y = 2x − 1。
+  - id: PRB-D06-3
+    node: D06
+    kind: 應用
+    format: 單選
+    statement: y = x³ 在 x = −1 的切線斜率是多少？
+    choices: {A: "3", B: "−3", C: "−1", D: "1"}
+    answer: A
+    check: {expr: "diff(x**3, x).subs(x, -1)", expect: "3"}
+    distractors:
+      B: {why: 代入 3x² 時把 (−1)² 算成 −1}
+      C: {why: 算成函數值 f(−1)}
+    explain: y′ = 3x²，x = −1 時 3 · 1 = 3。

@@ -1,0 +1,29 @@
+# Python / 環境
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# macOS
+.DS_Store
+
+# 機密設定（Gemini 走 gcloud 登入，不該有 key；保險起見）
+.env
+.env.*
+*.json.key
+application_default_credentials.json
+
+# 原始考卷 PDF：有版權，不能公開（可用 scripts/download_exams.py 重新下載）
+doc/raw/
+
+# 使用紀錄資料庫（含真實作答；模擬資料可用 scripts/seed_usage.py 重新產生）
+records/*.sqlite3
+records/*.sqlite3-journal
+records/*.sqlite3-wal
+records/*.sqlite3-shm
+
+# Streamlit 本機設定（可能含 secrets）
+.streamlit/secrets.toml
+
+# 若要開「公開」repo，取消下面這行的註解：題目是逐字抄錄的考古題，公開前需改寫或取得授權
+# data/target_problems.yaml

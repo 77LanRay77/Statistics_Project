@@ -1,0 +1,128 @@
+"""Verify every problem's answer in a problems YAML file with SymPy.
+
+Each problem may carry a `check` block:
+    check:
+      expr: "limit(sqrt(3*x**2 + 1)/(3*x - 5), x, -oo)"   # what to compute
+      expect: "-sqrt(3)/3"                                  # the answer we claim
+Both strings are parsed with SymPy; the check passes when simplify(expr - expect) == 0
+or both are the same infinity. A tuple "(a, b, ...)" is compared element by element,
+e.g. the limits at +oo and -oo of one function.
+Problems without `check` (concept / proof questions) are listed as "manual".
+"""
+import sys
+from pathlib import Path
+
+import sympy as sp
+import yaml
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from engine.sympy_check import ns, same  # noqa: E402  (shared with the AI splitter)
+
+path = Path(sys.argv[1] if len(sys.argv) > 1 else Path(__file__).parent.parent / "data/target_problems.yaml")
+data = yaml.safe_load(path.read_text(encoding="utf-8"))
+is_probe = "items" in data      # probe_items.yaml
+is_lesson = "lessons" in data   # lessons.yaml
+graph_path = path.parent / "knowledge_graph.yaml"
+node_ids = ({n["id"] for n in yaml.safe_load(graph_path.read_text(encoding="utf-8"))["nodes"]}
+            if graph_path.exists() else set())
+if is_lesson:
+    problems = [{"id": f"LESSON-{l.get('node')}", "lesson": l, "check": (l.get("example") or {}).get("check")}
+                for l in data["lessons"]]
+else:
+    problems = data["items"] if is_probe else data["problems"]
+
+FORMATS = {"單選", "多選", "填充", "計算", "證明"}
+EVIDENCE = {"評分標準", "先備PDF", "題目設計", "推測"}
+
+KINDS = {"概念", "應用"}
+
+def probe_errors(p, pid):
+    errs = []
+    if node_ids and p.get("node") not in node_ids:
+        errs.append(f"{pid}: unknown node {p.get('node')!r}")
+    if p.get("kind") not in KINDS:
+        errs.append(f"{pid}: kind {p.get('kind')!r} not in {sorted(KINDS)}")
+    choices = p.get("choices") or {}
+    if p.get("format") == "單選" and p.get("answer") not in choices:
+        errs.append(f"{pid}: answer {p.get('answer')!r} is not one of the choices")
+    for key, d in (p.get("distractors") or {}).items():
+        if key not in choices:
+            errs.append(f"{pid}: distractor {key} is not one of the choices")
+        if key == p.get("answer"):
+            errs.append(f"{pid}: the answer {key} is also listed as a distractor")
+        target = d.get("points_to")
+        if target and node_ids and target not in node_ids:
+            errs.append(f"{pid}: distractor {key} points_to unknown node {target}")
+    return errs
+
+
+def lesson_errors(problems):
+    errs, covered = [], set()
+    for p in problems:
+        lesson, pid = p["lesson"], p["id"]
+        if lesson.get("node") not in node_ids:
+            errs.append(f"{pid}: unknown node")
+        if lesson.get("node") in covered:
+            errs.append(f"{pid}: duplicate lesson")
+        covered.add(lesson.get("node"))
+        for field in ("concept", "alt"):
+            if not str(lesson.get(field) or "").strip():
+                errs.append(f"{pid}: missing {field}")
+        example = lesson.get("example") or {}
+        for field in ("question", "steps", "answer"):
+            if not example.get(field):
+                errs.append(f"{pid}: example missing {field}")
+    errs += [f"node {n}: no lesson" for n in sorted(node_ids - covered)]
+    return errs
+
+
+def structure_errors(problems):
+    if is_lesson:
+        return lesson_errors(problems)
+    errs, seen = [], set()
+    for p in problems:
+        pid = p.get("id", "?")
+        if pid in seen:
+            errs.append(f"{pid}: duplicate id")
+        seen.add(pid)
+        if p.get("format") not in FORMATS:
+            errs.append(f"{pid}: format {p.get('format')!r} not in {sorted(FORMATS)}")
+        if p.get("format") in ("單選", "多選") and not p.get("choices"):
+            errs.append(f"{pid}: multiple-choice problem without choices")
+        if is_probe:
+            errs.extend(probe_errors(p, pid))
+            continue
+        for w in p.get("wrong_answers", []):
+            if ("pick" in w) == ("pattern" in w):
+                errs.append(f"{pid}: wrong answer needs exactly one of pick/pattern: {w}")
+            if w.get("evidence") not in EVIDENCE:
+                errs.append(f"{pid}: evidence {w.get('evidence')!r} not in {sorted(EVIDENCE)}")
+    return errs
+
+ok = bad = manual = 0
+for p in problems:
+    c = p.get("check")
+    if not c:
+        manual += 1
+        print(f"  manual  {p['id']}")
+        continue
+    try:
+        got = sp.sympify(c["expr"], locals=ns)
+        if hasattr(got, "doit"):
+            got = got.doit()
+        exp = sp.sympify(c["expect"], locals=ns)
+        if same(got, exp):
+            ok += 1
+            print(f"  ok      {p['id']}")
+        else:
+            bad += 1
+            print(f"  MISMATCH {p['id']}: computed {got}, claimed {exp}")
+    except Exception as e:
+        bad += 1
+        print(f"  ERROR   {p['id']}: {e}")
+print(f"\n{ok} verified, {bad} failed, {manual} need manual review")
+errs = structure_errors(problems)
+for e in errs:
+    print(f"  STRUCTURE {e}")
+print(f"structure: {len(errs)} problems")
+sys.exit(1 if bad or errs else 0)

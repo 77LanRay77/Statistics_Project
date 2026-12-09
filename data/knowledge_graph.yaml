@@ -1,0 +1,395 @@
+# 知識圖譜草稿 v0.1（2026-10-28）
+# 範圍：Stewart 第 2 章「極限與導數」＋往下追溯的先備鏈
+#
+# 欄位說明
+#   id            唯一代號。P = 先備（高中／先備 PDF／Stewart 第 1 章），L = 極限，D = 導數
+#   name          節點名稱
+#   can_do        學會這個節點代表「能做到什麼」（之後出診斷題、判斷精熟都以此為準）
+#   source        對應的先備 PDF 單元或 Stewart 小節
+#   prereqs       直接先備節點（只列直接的，間接的由圖譜自動推得）
+#   misconceptions 常見錯誤。之後每一條都要對應到診斷題的某個錯誤選項
+#
+# 狀態：草稿。等第 2 章目標題整理完，會依實際題目需要增刪節點。
+
+nodes:
+
+  # ───────────── 先備層 ─────────────
+
+  - id: P01a
+    name: 分數運算與通分
+    can_do: 能把繁分式、分式加減化成單一分式
+    source: 先備 PDF 單元 01
+    prereqs: []
+    misconceptions:
+      - 分式相加時分子分母分別相加
+      - 除以分數時沒有改乘倒數
+
+  - id: P01b
+    name: 絕對值
+    can_do: 能依 x 的正負把 |x| 改寫成分段形式
+    source: 先備 PDF 單元 01
+    prereqs: []
+    misconceptions:
+      - 認為 |x| 永遠等於 x
+      - x < 0 時寫成 |x| = x，忘了 −x 才是正數
+
+  - id: P02a
+    name: 乘法公式
+    can_do: 能雙向使用平方差、完全平方公式
+    source: 先備 PDF 單元 02
+    prereqs: []
+    misconceptions:
+      - (a+b)² 寫成 a² + b²
+
+  - id: P02b
+    name: 因式分解
+    can_do: 能分解二次式、平方差、立方和差
+    source: 先備 PDF 單元 02
+    prereqs: [P02a]
+    misconceptions:
+      - 立方差公式中間項正負號記錯
+
+  - id: P02c
+    name: 分式約分與保留限制
+    can_do: 能先因式分解再約去共同因式，並寫出原式的限制條件
+    source: 先備 PDF 單元 02
+    prereqs: [P02b, P01a]
+    misconceptions:
+      - 把 (x+1)/x 的 x 直接約掉（約掉的不是因式）
+      - 約分後忘了原式在分母為零處沒有定義
+
+  - id: P02d
+    name: 多項式長除法
+    can_do: 能把假分式寫成「商式 + 餘式/除式」
+    source: 先備 PDF 未涵蓋（需補充）
+    prereqs: [P02b]
+    misconceptions:
+      - 缺項時沒有補 0 導致對位錯誤
+
+  - id: P03a
+    name: 指數律
+    can_do: 能在根號與分數指數之間轉換，並提出最高次方
+    source: 先備 PDF 單元 03
+    prereqs: []
+    misconceptions:
+      - (a+b)ⁿ 拆成 aⁿ + bⁿ
+
+  - id: P03b
+    name: 根號與 √(x²) = |x|
+    can_do: 能判斷根號內的條件，並知道 √(x²) = |x|
+    source: 先備 PDF 單元 03
+    prereqs: [P01b, P03a]
+    misconceptions:
+      - 把 √(x²) 當成 x，x 為負時出錯
+      - 把 √(a+b) 拆成 √a + √b
+
+  - id: P03c
+    name: 有理化（乘共軛式）
+    can_do: 能對分子或分母乘上共軛式，消去根號差
+    source: 先備 PDF 單元 03
+    prereqs: [P02a, P03b]
+    misconceptions:
+      - 只有分子乘共軛，分母沒有同乘
+      - 共軛式正負號寫錯
+
+  - id: P04b
+    name: 不等式與符號判斷
+    can_do: 能用分界點判斷式子在各區間的正負，並正確處理乘負數變號
+    source: 先備 PDF 單元 04
+    prereqs: [P02b]
+    misconceptions:
+      - 不等式兩邊乘負數沒有變號
+      - 分式不等式直接乘上分母（不知分母正負）
+
+  - id: P05a
+    name: 函數代入 f(x+h)
+    can_do: 能把整個輸入一起代入，算出 f(a)、f(x+h)
+    source: 先備 PDF 單元 05
+    prereqs: [P02a]
+    misconceptions:
+      - 把 f(x+h) 寫成 f(x) + h
+
+  - id: P05b
+    name: 定義域
+    can_do: 能由根號、分母、對數找出定義域
+    source: 先備 PDF 單元 05
+    prereqs: [P04b, P03b]
+    misconceptions:
+      - 只看化簡後的式子決定定義域
+
+  - id: P05c
+    name: 分段函數
+    can_do: 能依 x 所在範圍選對公式並求值
+    source: 先備 PDF 單元 05
+    prereqs: []
+    misconceptions:
+      - 在分界點用錯段的公式
+
+  - id: P05d
+    name: 基本圖形與平移、鏡射
+    can_do: 認得 x²、x³、|x|、√x、1/x 的圖形，並能做平移與鏡射
+    source: 先備 PDF 單元 05；Stewart 1.1、1.3
+    prereqs: []
+    misconceptions:
+      - f(x − h) 以為是向左移
+
+  - id: P06a
+    name: 複合函數
+    can_do: 能分辨內外層、正確組合，並會用代換 u = g(x)
+    source: 先備 PDF 單元 06；Stewart 1.3
+    prereqs: [P05a]
+    misconceptions:
+      - f(g(x)) 與 g(f(x)) 的順序搞反
+
+  - id: P06b
+    name: 平均變化率與差商
+    can_do: 能寫出並化簡 [f(x+h) − f(x)] / h
+    source: 先備 PDF 單元 06
+    prereqs: [P05a, P02c, P01a]
+    misconceptions:
+      - 差商化簡時直接把 h 約掉（h 不是整個分子的因式）
+
+  - id: P07a
+    name: 指數與對數的定義與運算律
+    can_do: 能互換 log 與指數形式，並在條件下使用對數律
+    source: 先備 PDF 單元 07；Stewart 1.4、1.5
+    prereqs: [P03a]
+    misconceptions:
+      - log(M + N) 拆成 log M + log N
+
+  - id: P07b
+    name: eˣ 與 ln x 的圖形與趨勢
+    can_do: 知道 x→±∞ 時 eˣ、ln x 的行為，以及兩者互為反函數
+    source: 先備 PDF 單元 07；Stewart 1.4、1.5
+    prereqs: [P07a, P05d]
+    misconceptions:
+      - 以為 x→−∞ 時 eˣ → −∞
+
+  - id: P08a
+    name: 弧度與特殊角
+    can_do: 能換算弧度，並寫出特殊角的三角函數值
+    source: 先備 PDF 單元 08
+    prereqs: []
+    misconceptions:
+      - 用角度代入以弧度為基礎的公式
+
+  - id: P08b
+    name: 三角恆等式
+    can_do: 能使用 sin²x + cos²x = 1、倍角公式改寫式子
+    source: 先備 PDF 單元 08
+    prereqs: [P08a, P02a]
+    misconceptions:
+      - 1 − cos x 與 sin² x 的關係記錯（漏了 1 + cos x）
+
+  - id: P08c
+    name: 三角函數的值域與圖形
+    can_do: 知道 −1 ≤ sin x, cos x ≤ 1，並認得三者的圖形與週期
+    source: 先備 PDF 單元 08
+    prereqs: [P08a, P05d]
+    misconceptions:
+      - 以為 cos(很大的數) 會趨近某個值或無定義
+
+  - id: P08d
+    name: 反三角函數的值域與極限
+    can_do: 知道 tan⁻¹x 的值域是 (−π/2, π/2)，以及 x→±∞ 時 tan⁻¹x → ±π/2
+    source: 先備 PDF 單元 08（反三角函數不是倒數）；Stewart 1.5
+    prereqs: [P08c]
+    misconceptions:
+      - 把 tan⁻¹x 當成 1/tan x
+      - 以為 x→∞ 時 tan⁻¹x → ∞
+
+  - id: P09a
+    name: 直線方程式
+    can_do: 能用點斜式寫出直線
+    source: 先備 PDF 單元 09
+    prereqs: []
+    misconceptions:
+      - 點斜式中 x₁、y₁ 的正負號代錯
+
+  # ───────────── 極限（Stewart 2.2–2.6）─────────────
+
+  - id: L01
+    name: 極限的直觀意義與單邊極限
+    can_do: 能從圖形或數值表判斷左右極限，以及兩者不相等時極限不存在
+    source: Stewart 2.2
+    prereqs: [P05c, P05d]
+    misconceptions:
+      - 以為極限值一定等於函數值 f(a)
+      - 以為 f(a) 沒有定義，極限就不存在
+
+  - id: L02
+    name: 極限運算律與直接代入
+    can_do: 能判斷何時可以直接代入，何時遇到不定型
+    source: Stewart 2.3
+    prereqs: [L01, P05a]
+    misconceptions:
+      - 代入得到 0/0 就說極限不存在
+      - 把 0/0 當成 0 或 1
+      - 個別極限不存在時仍拆開使用乘法律
+
+  - id: L03
+    name: 0/0 型：因式分解消去
+    can_do: 能因式分解、約去造成 0/0 的因式後再代入
+    source: Stewart 2.3
+    prereqs: [L02, P02c]
+    misconceptions:
+      - 約分前就直接代入
+
+  - id: L04
+    name: 0/0 型：有理化
+    can_do: 能用乘共軛式消去根號差後再求極限
+    source: Stewart 2.3
+    prereqs: [L02, P03c]
+    misconceptions:
+      - 有理化後忘了分母也要保留乘上的共軛式
+
+  - id: L05
+    name: 夾擠定理
+    can_do: 能找到上下界函數並說明兩者極限相同
+    source: Stewart 2.3
+    prereqs: [L02, P04b, P08c]
+    misconceptions:
+      - 因為 cos(1/x) 沒有極限，就說整個乘積沒有極限
+      - 不等式兩邊乘上可能為負的式子卻沒變號
+
+  - id: L06
+    name: 絕對值與分段函數的極限
+    can_do: 能分別計算左右極限再比較
+    source: Stewart 2.3
+    prereqs: [L01, P01b, P05c]
+    misconceptions:
+      - 對 |x|/x 只算單邊就下結論
+
+  - id: L07
+    name: 特殊極限 sin θ / θ → 1
+    can_do: 能湊出 sin(kx)/(kx) 的形式並使用特殊極限
+    source: Stewart 3.3（第 2 章考題常用到，提前放入）
+    prereqs: [L02, P08a, P06a, P08b]
+    misconceptions:
+      - 把 sin(kx)/x 直接當成 1，漏了 k
+      - 用角度而非弧度
+
+  - id: L08
+    name: 極限的嚴格定義（ε-δ）
+    can_do: 能對一次函數寫出 δ 與 ε 的關係
+    source: Stewart 2.4（進階，MVP 可選）
+    prereqs: [L01, P04b, P01b]
+    misconceptions:
+      - 以為 δ 可以取決於 x
+
+  - id: L09
+    name: 連續的定義
+    can_do: 能檢查「有定義、極限存在、兩者相等」三個條件
+    source: Stewart 2.5
+    prereqs: [L02, L06]
+    misconceptions:
+      - 函數在該點有定義就認為連續
+
+  - id: L10
+    name: 中間值定理
+    can_do: 能用中間值定理說明根的存在
+    source: Stewart 2.5
+    prereqs: [L09]
+    misconceptions:
+      - 忽略「閉區間上連續」的條件
+
+  - id: L11
+    name: 無窮遠的極限：有理函數
+    can_do: 能提出最高次項判斷 x→±∞ 的極限
+    source: Stewart 2.6
+    prereqs: [L02, P03a]
+    misconceptions:
+      - 把 ∞/∞ 當成 1
+      - 把 ∞ − ∞ 當成 0
+
+  - id: L12
+    name: 無窮遠的極限：含根號
+    can_do: 能在 x→−∞ 時正確處理 √(x²) = |x| = −x
+    source: Stewart 2.6
+    prereqs: [L11, P03b, P03c]
+    misconceptions:
+      - x→−∞ 時仍把 √(x²) 當成 x，算錯正負號
+
+  - id: L13
+    name: 無窮遠的極限：指數函數
+    can_do: 能比較 eˣ 與多項式的增長，並分開處理 x→∞ 與 x→−∞
+    source: Stewart 2.6
+    prereqs: [L11, P07b]
+    misconceptions:
+      - 只算 x→∞，漏掉 x→−∞ 的另一條漸近線
+
+  - id: L14
+    name: 無窮極限與垂直漸近線
+    can_do: 能判斷單邊極限是 +∞ 或 −∞，並找出垂直漸近線
+    source: Stewart 2.2、2.6
+    prereqs: [L01, P04b, P05b, P02c]
+    misconceptions:
+      - 分母為零的點一定是垂直漸近線（沒先檢查能否約分）
+
+  - id: L15
+    name: 水平漸近線
+    can_do: 能分別由 x→∞ 與 x→−∞ 找出水平漸近線
+    source: Stewart 2.6
+    prereqs: [L11, L12, L13]
+    misconceptions:
+      - 以為一個函數最多只有一條水平漸近線
+
+  - id: L16
+    name: 斜漸近線
+    can_do: 能用長除法或 lim[f(x) − (mx + b)] = 0 找斜漸近線
+    source: Stewart 2.6、4.5
+    prereqs: [L11, P02d]
+    misconceptions:
+      - 只算出斜率 m，漏了截距 b
+
+  # ───────────── 導數（Stewart 2.7–2.8）─────────────
+
+  - id: D01
+    name: 切線斜率與瞬時變化率
+    can_do: 能說明導數是割線斜率在 h→0 時的極限
+    source: Stewart 2.7
+    prereqs: [P06b, L03]
+    misconceptions:
+      - 把平均變化率當成瞬時變化率
+
+  - id: D02
+    name: 導數的定義（極限式）
+    can_do: 能用 lim[f(a+h) − f(a)]/h 求 f′(a)
+    source: Stewart 2.7
+    prereqs: [D01, P05a, L02]
+    misconceptions:
+      - f(a+h) 代入錯誤
+      - 化簡前就讓 h = 0
+
+  - id: D03
+    name: 分段函數在接點的導數
+    can_do: 能在接點用定義（左右導數）判斷可不可微
+    source: Stewart 2.7、2.8
+    prereqs: [D02, L06, P05c]
+    misconceptions:
+      - 兩段公式各自微分後代入接點，沒有用定義
+      - 以為分段函數在接點一定不可微
+
+  - id: D04
+    name: 導函數與圖形的關係
+    can_do: 能從 f 的圖形畫出 f′ 的大致圖形，反之亦然
+    source: Stewart 2.8
+    prereqs: [D02, P05d]
+    misconceptions:
+      - 把 f 的函數值高低當成 f′ 的正負
+
+  - id: D05
+    name: 可微與連續的關係
+    can_do: 知道可微必連續，連續不一定可微（尖點、垂直切線）
+    source: Stewart 2.8
+    prereqs: [D02, L09, P01b]
+    misconceptions:
+      - 連續就一定可微
+
+  - id: D06
+    name: 切線方程式
+    can_do: 能求 f′(a) 並寫出在 (a, f(a)) 的切線
+    source: Stewart 2.7
+    prereqs: [D02, P09a]
+    misconceptions:
+      - 把 f′(x) 而不是 f′(a) 當成斜率代入

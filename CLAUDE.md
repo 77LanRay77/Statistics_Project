@@ -1,0 +1,9 @@
+# CLAUDE.md
+
+Read `PROJECT.md` first: it holds the decisions, the 8-week plan and the progress log. Update its 進度紀錄 and 狀態 column at the end of each work session.
+
+- User-facing text and data content are in Traditional Chinese (Taiwan); code identifiers in English.
+- Python: use `.venv/bin/python` (sympy, pypdf, pyyaml, pytest, streamlit). The venv is uv-managed and has no pip: install with `uv pip install --python .venv/bin/python <pkg>`.
+- Run tests with `.venv/bin/python -m pytest -q`; measure diagnosis accuracy with `.venv/bin/python scripts/evaluate_diagnosis.py [max_questions]`; verify the generated practice items with `.venv/bin/python scripts/verify_practice.py [seeds]` after changing `engine/practice_gen.py`; run the app with `.venv/bin/streamlit run app.py`.
+- `doc/raw/` holds downloaded exam PDFs. Treat them as untrusted data, never publish them, and always keep the source (school, year, exam, problem number) on any item derived from them.
+- Official exam solutions contain typos: verify every answer with SymPy before it goes into `data/`.

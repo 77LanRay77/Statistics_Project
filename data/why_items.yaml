@@ -1,0 +1,780 @@
+# 「為什麼這樣做」選擇題 v0.1（2026-12-08）
+# 精熟檢驗的第二個條件（PROJECT.md 系統流程 5）：第三層練習最近 5 題答對至少 4 題，且這題答對。
+# 每個節點一題，問的是做法背後的理由，不是計算。用來判斷下一步：
+#   答錯 → 情況 C（概念不懂）：換一種講法重教；答對但第三層沒過 → 情況 B：多做應用題。
+#
+# 欄位同 probe_items.yaml（kind 一律是「概念」）；這裡的題目都是觀念題，沒有 SymPy 驗算。
+# 原創題目（自行編寫），不含考古題原文。
+
+items:
+
+  # ═════════════ 先備層 ═════════════
+
+  - id: WHY-P01a
+    node: P01a
+    kind: 概念
+    format: 單選
+    statement: 為什麼 \frac{1}{2}+\frac{1}{3} 不能直接寫成 \frac{2}{5}？
+    choices:
+      A: 分母代表切成幾等份，切法不同的份數不能直接相加，要先通分成同樣的切法
+      B: 因為分子要相乘、分母要相加
+      C: 其實可以，只是要再約分
+      D: 因為分數只能相乘，不能相加
+    answer: A
+    distractors:
+      B: {why: "把乘法和加法的規則混在一起"}
+      C: {why: "以為分子分母分別相加是合法的"}
+      D: {why: "不知道分數相加的方法"}
+    explain: 通分是把兩個分數換成「同樣大小的份」，份的大小一樣才能把份數相加。
+
+  - id: WHY-P01b
+    node: P01b
+    kind: 概念
+    format: 單選
+    statement: 處理 |x − 3| 時，為什麼要分成 x ≥ 3 和 x < 3 兩種情況？
+    choices:
+      A: 因為 x − 3 在 x = 3 兩側正負不同，絕對值的寫法也不同
+      B: 因為 3 是題目給的數字，習慣上都要分開
+      C: 因為絕對值一定要寫成兩個式子相加
+      D: 因為 x < 3 時絕對值沒有定義
+    answer: A
+    distractors:
+      B: {why: "沒有理解分界點的意義"}
+      C: {why: "把分段當成相加"}
+      D: {why: "以為絕對值對負數沒有定義"}
+    explain: "|A| 在 A ≥ 0 時是 A、A < 0 時是 −A；分界點就是裡面等於 0 的地方。"
+
+  - id: WHY-P02a
+    node: P02a
+    kind: 概念
+    format: 單選
+    statement: 為什麼 (a + b)² 不等於 a² + b²？
+    choices:
+      A: (a + b)² = (a + b)(a + b)，乘開還有 ab + ba 兩項
+      B: 因為平方只能作用在單一數字上
+      C: 其實相等，只在 a、b 是負數時不同
+      D: 因為要先算 a + b 才能平方，所以結果不同但差一個常數
+    answer: A
+    distractors:
+      B: {why: "不知道可以用分配律展開"}
+      C: {why: "以為 (a + b)² = a² + b² 大部分時候成立"}
+      D: {why: "說不出差的是 2ab"}
+    explain: 用分配律展開 (a + b)(a + b) = a² + ab + ba + b²，中間的 2ab 不會消失。
+
+  - id: WHY-P02b
+    node: P02b
+    kind: 概念
+    format: 單選
+    statement: 求極限時，為什麼常常要先把分子分母因式分解？
+    choices:
+      A: 為了找出分子分母共同的因式，約掉造成 0/0 的那一項
+      B: 因為因式分解後數字比較小，比較好算
+      C: 因為極限只能對乘積計算
+      D: 因為因式分解會改變函數的值，讓 0/0 消失
+    answer: A
+    distractors:
+      B: {why: "沒有看出因式分解的目的"}
+      C: {why: "誤解極限運算律"}
+      D: {why: "以為因式分解會改變函數值，其實只是換個寫法"}
+    explain: 因式分解不改變式子的值，只是把它寫成乘積，才看得出能約掉的共同因式。
+
+  - id: WHY-P02c
+    node: P02c
+    kind: 概念
+    format: 單選
+    statement: (x² − 4)/(x − 2) 約分成 x + 2 之後，為什麼還要寫 x ≠ 2？
+    choices:
+      A: 原式在 x = 2 時分母是 0、沒有定義，約分不能讓它變成有定義
+      B: 因為 x + 2 在 x = 2 時也沒有定義
+      C: 只是習慣，不寫也完全一樣
+      D: 因為 x = 2 時 x + 2 等於 0
+    answer: A
+    distractors:
+      B: {why: "x + 2 在 x = 2 時是 4，有定義"}
+      C: {why: "不知道約分前後兩個函數的定義域不同"}
+      D: {why: "算錯 x + 2 在 x = 2 的值"}
+    explain: 約分後的式子是「在 x ≠ 2 時和原式相等」，所以要保留原式的限制。
+
+  - id: WHY-P02d
+    node: P02d
+    kind: 概念
+    format: 單選
+    statement: 計算 (x³ + 1) ÷ (x − 1) 時，為什麼要把被除式寫成 x³ + 0x² + 0x + 1？
+    choices:
+      A: 補上缺的次方，長除法或綜合除法每一欄才會對齊正確的次方
+      B: 因為加 0 會讓餘式變成 0
+      C: 只是格式要求，不補也會算出一樣的結果
+      D: 因為除式是一次式，被除式也要變成一次式
+    answer: A
+    distractors:
+      B: {why: "以為補 0 會改變結果"}
+      C: {why: "不補 0 常常讓係數錯位"}
+      D: {why: "誤解長除法的步驟"}
+    explain: 長除法是逐次方相減，缺的次方不補 0，下一次相減就會對到錯的次方。
+
+  - id: WHY-P03a
+    node: P03a
+    kind: 概念
+    format: 單選
+    statement: 為什麼 \sqrt{x^2 \cdot A} 在 x > 0 時可以寫成 x\sqrt{A}？
+    choices:
+      A: 因為 √(MN) = √M·√N，而 x > 0 時 √(x²) = x
+      B: 因為根號可以拆成兩項相加
+      C: 因為根號和平方永遠可以抵消，不需要條件
+      D: 因為 x² 開根號是 x²
+    answer: A
+    distractors:
+      B: {why: "把乘積的性質誤用在加法"}
+      C: {why: "忽略了 x < 0 時 √(x²) = −x"}
+      D: {why: "不知道 √(x²) 的意思"}
+    explain: 根號對乘積可以拆開；√(x²) = |x|，x > 0 時才等於 x。
+
+  - id: WHY-P03b
+    node: P03b
+    kind: 概念
+    format: 單選
+    statement: 為什麼 √(x²) = |x|，而不是 x？
+    choices:
+      A: 根號的值一定 ≥ 0，x 是負數時 √(x²) 必須是 −x 才會是正的
+      B: 因為平方會讓 x 變大
+      C: 因為根號有正負兩個值，取絕對值是把兩個合起來
+      D: 其實等於 x，絕對值只是寫法不同
+    answer: A
+    distractors:
+      B: {why: "沒有抓到正負號的問題"}
+      C: {why: "√ 代表「非負的平方根」，只有一個值"}
+      D: {why: "例如 x = −3，√9 = 3 ≠ −3"}
+    explain: 例：x = −3，√((−3)²) = √9 = 3 = |−3|。
+
+  - id: WHY-P03c
+    node: P03c
+    kind: 概念
+    format: 單選
+    statement: 化簡 (√(x+1) − 1)/x 時，為什麼要分子分母同乘 √(x+1) + 1？
+    choices:
+      A: 利用 (a − b)(a + b) = a² − b² 消去根號，分子變成 x，才能和分母約分
+      B: 因為乘了之後分母會變成 0
+      C: 因為同乘任何式子都會讓答案變簡單
+      D: 為了讓分子變成 1
+    answer: A
+    distractors:
+      B: {why: "分母不會變成 0，目的是消根號"}
+      C: {why: "只有乘共軛式才會消掉根號差"}
+      D: {why: "分子變成 x，不是 1"}
+    explain: 分子分母同乘同一個式子不改變值；選共軛式是為了用平方差消掉根號。
+
+  - id: WHY-P04b
+    node: P04b
+    kind: 概念
+    format: 單選
+    statement: 解不等式時，兩邊同乘或同除以負數，為什麼不等號要反向？
+    choices:
+      A: 乘以負數會把數線左右翻轉，原本比較大的數會變成比較小
+      B: 因為負數不能出現在不等式裡
+      C: 只是規定，沒有理由
+      D: 因為負數乘負數是正數
+    answer: A
+    distractors:
+      B: {why: "不等式當然可以有負數"}
+      C: {why: "有理由：例如 2 < 3，乘 −1 變成 −2 > −3"}
+      D: {why: "和這題無關"}
+    explain: 例：2 < 3，兩邊乘 −1 得 −2 和 −3，而 −2 > −3。
+
+  - id: WHY-P05a
+    node: P05a
+    kind: 概念
+    format: 單選
+    statement: f(x) = x² 時，為什麼 f(x + h) 是 (x + h)²，而不是 x² + h？
+    choices:
+      A: 函數是把「整個輸入」做同樣的事，輸入是 x + h，就要整個平方
+      B: 因為 h 是很小的數，可以忽略
+      C: 兩個都對，只是寫法不同
+      D: 因為 f 只作用在 h 上
+    answer: A
+    distractors:
+      B: {why: "代入時不能忽略任何一項"}
+      C: {why: "(x + h)² = x² + 2xh + h²，和 x² + h 不同"}
+      D: {why: "輸入是整個 x + h"}
+    explain: f(□) = □²，□ 裡放什麼就整個平方。
+
+  - id: WHY-P05b
+    node: P05b
+    kind: 概念
+    format: 單選
+    statement: 求定義域時，為什麼分母的根號 1/√(x − 2) 要求 x > 2，而不是 x ≥ 2？
+    choices:
+      A: x = 2 時根號是 0，在分母會變成除以 0
+      B: 因為根號裡面不能等於 0
+      C: 因為 x ≥ 2 和 x > 2 意思一樣
+      D: 因為分子是 1
+    answer: A
+    distractors:
+      B: {why: "√0 = 0 沒問題，問題是它在分母"}
+      C: {why: "兩者差在 x = 2 這一點"}
+      D: {why: "和分子無關"}
+    explain: 根號內要 ≥ 0，分母要 ≠ 0，兩個條件合起來是 x − 2 > 0。
+
+  - id: WHY-P05c
+    node: P05c
+    kind: 概念
+    format: 單選
+    statement: 分段函數 f 在 x < 1 和 x ≥ 1 用不同公式，為什麼 f(1) 只能用第二段算？
+    choices:
+      A: 每個 x 只屬於一段；x = 1 符合 x ≥ 1，不符合 x < 1
+      B: 因為第二段的公式比較簡單
+      C: 兩段都可以，答案一定一樣
+      D: 因為接點的函數值要取兩段的平均
+    answer: A
+    distractors:
+      B: {why: "選哪一段只看 x 的範圍"}
+      C: {why: "兩段在接點的值常常不同"}
+      D: {why: "沒有取平均這回事"}
+    explain: 先看 x 落在哪個範圍，就只用那一段的公式。
+
+  - id: WHY-P05d
+    node: P05d
+    kind: 概念
+    format: 單選
+    statement: 為什麼 y = f(x − 3) 的圖形是 y = f(x) 向右移 3，而不是向左？
+    choices:
+      A: 新圖形在 x = a + 3 時的值等於原圖形在 x = a 的值，所以每一點都往右 3
+      B: 因為減號代表往左
+      C: 只是規定，記起來就好
+      D: 因為 x − 3 比 x 小
+    answer: A
+    distractors:
+      B: {why: "方向正好相反"}
+      C: {why: "可以用代入一個點驗證"}
+      D: {why: "這個理由會推出錯的方向"}
+    explain: 原本在 x = 0 的頂點，現在要 x − 3 = 0，也就是 x = 3 才會出現。
+
+  - id: WHY-P06a
+    node: P06a
+    kind: 概念
+    format: 單選
+    statement: 求 lim_{x→0} sin(4x)/(4x) 時，為什麼可以令 u = 4x，改算 lim_{u→0} sin u / u？
+    choices:
+      A: x → 0 時 u = 4x 也 → 0，而式子只透過 u 依賴 x
+      B: 因為 4 是常數，可以直接刪掉
+      C: 因為 u 和 x 是同一個數
+      D: 因為代換後極限一定是 1
+    answer: A
+    distractors:
+      B: {why: "4 沒有被刪掉，是被包進 u"}
+      C: {why: "u = 4x，不等於 x"}
+      D: {why: "代換後的極限要另外算"}
+    explain: 代換時要同時換掉式子和極限的位置：x → 0 對應 u → 0。
+
+  - id: WHY-P06b
+    node: P06b
+    kind: 概念
+    format: 單選
+    statement: 化簡差商 [f(x + h) − f(x)]/h 時，為什麼要先展開、相減，再約掉 h？
+    choices:
+      A: 不化簡的話分母有 h，h → 0 時沒辦法直接代入；約掉 h 之後才可以
+      B: 因為 h 一定是 0
+      C: 因為展開後數字會變小
+      D: 只是為了讓答案好看
+    answer: A
+    distractors:
+      B: {why: "差商要求 h ≠ 0"}
+      C: {why: "和數字大小無關"}
+      D: {why: "約掉 h 是之後求極限的關鍵"}
+    explain: 化簡差商的目的，是讓之後 h → 0 時可以直接代入。
+
+  - id: WHY-P07a
+    node: P07a
+    kind: 概念
+    format: 單選
+    statement: 為什麼 ln(e³) = 3？
+    choices:
+      A: ln 是以 e 為底的對數，問的是「e 的幾次方等於 e³」
+      B: 因為 ln 和 e 都是常數，相消後剩 3
+      C: 因為 ln 會把次方變成乘法，e 等於 1
+      D: 因為 ln(e³) = 3 ln 1
+    answer: A
+    distractors:
+      B: {why: "說不出 ln 的定義"}
+      C: {why: "e ≈ 2.718，不是 1"}
+      D: {why: "弄錯 ln e = 1"}
+    explain: ln y = k 的意思是 e^k = y；所以 ln(e³) 就是 3。
+
+  - id: WHY-P07b
+    node: P07b
+    kind: 概念
+    format: 單選
+    statement: 為什麼 x → −∞ 時 eˣ → 0，但不會變成負數？
+    choices:
+      A: eˣ = 1/e^{−x}，−x → ∞ 時分母越來越大，值越來越接近 0 但永遠是正的
+      B: 因為 e 是正數，所以 eˣ 最後會等於 0
+      C: 因為 x 是負的，eˣ 也是負的
+      D: 因為 eˣ 是遞減函數
+    answer: A
+    distractors:
+      B: {why: "eˣ 永遠不會等於 0"}
+      C: {why: "eˣ > 0 對所有 x 成立"}
+      D: {why: "eˣ 是遞增函數"}
+    explain: eˣ 的圖形在左邊貼近 x 軸（水平漸近線 y = 0），但永遠在 x 軸上方。
+
+  - id: WHY-P08a
+    node: P08a
+    kind: 概念
+    format: 單選
+    statement: 微積分裡為什麼角度要用弧度，而不是度？
+    choices:
+      A: 用弧度時 sin θ / θ → 1、(sin x)′ = cos x 才成立；用度會多出 π/180 的倍數
+      B: 因為弧度的數字比較小
+      C: 兩種都可以，結果完全一樣
+      D: 因為計算機只能用弧度
+    answer: A
+    distractors:
+      B: {why: "不是數字大小的問題"}
+      C: {why: "用度時 sin θ / θ → π/180"}
+      D: {why: "計算機兩種都可以設定"}
+    explain: 弧度是「弧長 ÷ 半徑」，正是讓 sin θ ≈ θ 成立的單位。
+
+  - id: WHY-P08b
+    node: P08b
+    kind: 概念
+    format: 單選
+    statement: 求 lim_{x→0} (1 − cos x)/x² 時，為什麼要用恆等式改寫 1 − cos x？
+    choices:
+      A: 改寫成含 sin 的形式，才能湊出已知的 sin x / x → 1
+      B: 因為 1 − cos x 在 x = 0 沒有定義
+      C: 因為恆等式會讓極限變成 0
+      D: 不用改寫，直接代入就好
+    answer: A
+    distractors:
+      B: {why: "1 − cos 0 = 0，有定義"}
+      C: {why: "恆等式不改變值，極限是 1/2"}
+      D: {why: "直接代入得 0/0"}
+    explain: 例：1 − cos x = sin²x/(1 + cos x)，就能寫成 (sin x / x)² · 1/(1 + cos x)。
+
+  - id: WHY-P08c
+    node: P08c
+    kind: 概念
+    format: 單選
+    statement: 為什麼可以寫出 −x² ≤ x² sin(1/x) ≤ x²？
+    choices:
+      A: −1 ≤ sin(1/x) ≤ 1 對所有 x ≠ 0 成立，兩邊同乘 x² ≥ 0 不等號不變
+      B: 因為 sin(1/x) 在 x → 0 時趨近 0
+      C: 因為 x² 一定比 sin 大
+      D: 因為 sin(1/x) 只能是 1 或 −1
+    answer: A
+    distractors:
+      B: {why: "sin(1/x) 在 x → 0 時一直震盪，沒有極限"}
+      C: {why: "理由不是比大小"}
+      D: {why: "sin 的值在 −1 到 1 之間都有可能"}
+    explain: 不管裡面是什麼，sin 的值都在 [−1, 1]；乘上非負的 x² 方向不變。
+
+  - id: WHY-P08d
+    node: P08d
+    kind: 概念
+    format: 單選
+    statement: 為什麼 x → ∞ 時 tan⁻¹x → π/2，而不是 ∞？
+    choices:
+      A: tan⁻¹ 的值域是 (−π/2, π/2)；tan θ 在 θ → π/2⁻ 時才 → ∞，反過來 x → ∞ 時角度 → π/2
+      B: 因為 tan⁻¹ 是有界的週期函數
+      C: 因為 π/2 就是 ∞ 的意思
+      D: 因為 tan⁻¹x = 1/tan x
+    answer: A
+    distractors:
+      B: {why: "tan⁻¹ 不是週期函數"}
+      C: {why: "π/2 ≈ 1.57 是有限的數"}
+      D: {why: "tan⁻¹ 是反函數，不是倒數"}
+    explain: tan⁻¹x 問的是「哪個角度的 tan 是 x」，角度被限制在 (−π/2, π/2) 內。
+
+  - id: WHY-P09a
+    node: P09a
+    kind: 概念
+    format: 單選
+    statement: 點斜式 y − y₀ = m(x − x₀) 為什麼代表過 (x₀, y₀)、斜率 m 的直線？
+    choices:
+      A: 對直線上任一點 (x, y)，它和 (x₀, y₀) 的斜率 (y − y₀)/(x − x₀) 都等於 m
+      B: 因為 x₀ 和 y₀ 是截距
+      C: 因為代入 x = 0 就得到 y₀
+      D: 因為 m 是 y 軸截距
+    answer: A
+    distractors:
+      B: {why: "(x₀, y₀) 是直線上的點，不一定是截距"}
+      C: {why: "x = 0 時 y = y₀ − m·x₀"}
+      D: {why: "m 是斜率"}
+    explain: 斜率的定義移項就是點斜式；代入 x = x₀ 也確實得到 y = y₀。
+
+  # ═════════════ 極限 ═════════════
+
+  - id: WHY-L01
+    node: L01
+    kind: 概念
+    format: 單選
+    statement: f(2) = 5，但 lim_{x→2} f(x) 可能不是 5。為什麼？
+    choices:
+      A: 極限只看 x 靠近 2（但不等於 2）時 f 的值，和 f(2) 本身無關
+      B: 因為極限一定和函數值不同
+      C: 不可能，極限一定等於函數值
+      D: 因為 f(2) = 5 是寫錯的
+    answer: A
+    distractors:
+      B: {why: "連續時兩者相等"}
+      C: {why: "只有連續時才相等"}
+      D: {why: "函數值可以任意規定"}
+    explain: 極限描述「靠近」的趨勢；f(2) 是「到達」時的值，兩者只有在連續時才相等。
+
+  - id: WHY-L02
+    node: L02
+    kind: 概念
+    format: 單選
+    statement: 為什麼 lim_{x→2} (x² + 1) 可以直接把 x = 2 代入？
+    choices:
+      A: 多項式處處連續，連續函數的極限就等於函數值
+      B: 因為所有極限都可以直接代入
+      C: 因為 2 是整數
+      D: 因為代入後不是 0
+    answer: A
+    distractors:
+      B: {why: "代入得 0/0 或在不連續點時不行"}
+      C: {why: "和數字種類無關"}
+      D: {why: "結果不是 0 不是理由，理由是連續"}
+    explain: 直接代入的前提是函數在那一點連續；多項式、分母不為 0 的有理函數都符合。
+
+  - id: WHY-L03
+    node: L03
+    kind: 概念
+    format: 單選
+    statement: lim_{x→1} (x² − 1)/(x − 1) 約掉 (x − 1) 之後，為什麼可以代入 x = 1？
+    choices:
+      A: 極限只看 x ≠ 1 的值，在那裡兩個式子相等；約分後的 x + 1 在 x = 1 連續
+      B: 因為約分讓 x = 1 變得有定義，所以原式在 x = 1 也有定義了
+      C: 因為 0/0 = 1
+      D: 不行代入，所以極限不存在
+    answer: A
+    distractors:
+      B: {why: "原式在 x = 1 仍然沒有定義，只是極限存在"}
+      C: {why: "0/0 是不定型，不是 1"}
+      D: {why: "約分後可以代入，極限是 2"}
+    explain: 兩個函數只在 x = 1 不同，而極限不看 x = 1，所以極限相同。
+
+  - id: WHY-L04
+    node: L04
+    kind: 概念
+    format: 單選
+    statement: 求 lim_{x→0} (√(x+4) − 2)/x，為什麼不能直接代入，要先有理化？
+    choices:
+      A: 代入得 0/0；有理化後分子的 x 能和分母約掉，剩下的式子在 x = 0 連續
+      B: 因為 √4 沒有定義
+      C: 因為有根號的極限一定不存在
+      D: 因為有理化會改變極限值
+    answer: A
+    distractors:
+      B: {why: "√4 = 2"}
+      C: {why: "有理化後極限是 1/4"}
+      D: {why: "分子分母同乘同一式子，值不變"}
+    explain: 0/0 代表要先化簡：有理化把「造成 0 的根號差」變成可以約掉的 x。
+
+  - id: WHY-L05
+    node: L05
+    kind: 概念
+    format: 單選
+    statement: 夾擠定理為什麼要求上下界函數的極限「相同」？
+    choices:
+      A: 只有上下界都趨近同一個數，夾在中間的函數才會被逼到那個數
+      B: 因為上下界一定要是同一個函數
+      C: 不需要相同，只要都存在就好
+      D: 因為上下界的極限一定是 0
+    answer: A
+    distractors:
+      B: {why: "上下界通常是不同的函數"}
+      C: {why: "若一個 → 1、一個 → −1，中間的函數可以在兩者之間震盪"}
+      D: {why: "共同的極限可以是任何數"}
+    explain: 上界 → L、下界 → L，中間的函數沒有空間跑到別的地方。
+
+  - id: WHY-L06
+    node: L06
+    kind: 概念
+    format: 單選
+    statement: 求 lim_{x→0} |x|/x 時，為什麼要分別算左極限和右極限？
+    choices:
+      A: "|x| 在 x > 0 和 x < 0 的寫法不同，兩邊趨近的值可能不同"
+      B: 因為絕對值的極限一定不存在
+      C: 因為左右極限加起來才是極限
+      D: 不用分開，直接約分得 1
+    answer: A
+    distractors:
+      B: {why: "例如 lim_{x→0} |x| = 0 存在"}
+      C: {why: "極限存在要求左右極限相等，不是相加"}
+      D: {why: "x < 0 時 |x|/x = −1"}
+    explain: 右邊 |x|/x = 1、左邊 = −1，不相等，所以極限不存在。
+
+  - id: WHY-L07
+    node: L07
+    kind: 概念
+    format: 單選
+    statement: 求 lim_{x→0} sin 3x / x 時，為什麼要湊成 3 · (sin 3x)/(3x)？
+    choices:
+      A: 特殊極限是 sin θ / θ → 1，分母必須和 sin 裡面的 θ 完全一樣
+      B: 因為 sin 3x = 3 sin x
+      C: 因為 x 不能單獨出現在分母
+      D: 為了讓極限變成 3x
+    answer: A
+    distractors:
+      B: {why: "sin 3x ≠ 3 sin x"}
+      C: {why: "不是規定，而是為了配合特殊極限"}
+      D: {why: "極限是數字 3，不是 3x"}
+    explain: θ = 3x 時 x → 0 也有 θ → 0，所以 (sin 3x)/(3x) → 1，再乘上 3。
+
+  - id: WHY-L08
+    node: L08
+    kind: 概念
+    format: 單選
+    statement: 證明 lim_{x→2} (4x − 3) = 5 時，為什麼取 δ = ε/4？
+    choices:
+      A: "|(4x − 3) − 5| = 4|x − 2|，只要 |x − 2| < ε/4，就有 4|x − 2| < ε"
+      B: 因為 ε 和 δ 一定差 4 倍
+      C: 因為 δ 要比 ε 大
+      D: 因為 4 是 x 的係數，所以 δ = 4ε
+    answer: A
+    distractors:
+      B: {why: "倍數來自這題的斜率，不是固定的"}
+      C: {why: "這題的 δ 比 ε 小"}
+      D: {why: "倍數方向反了"}
+    explain: 從 |f(x) − L| < ε 倒推出 |x − c| 要多小，那個大小就是 δ。
+
+  - id: WHY-L09
+    node: L09
+    kind: 概念
+    format: 單選
+    statement: 函數 f 在 x = a 連續，為什麼需要「f(a) 有定義、極限存在、兩者相等」三個條件都成立？
+    choices:
+      A: 少了任一個，圖形在 x = a 都會有洞、跳躍或斷點
+      B: 只要極限存在就夠了，其他是多餘的
+      C: 只要 f(a) 有定義就夠了
+      D: 三個條件其實是同一件事
+    answer: A
+    distractors:
+      B: {why: "極限存在但 f(a) 不同時，圖形有一個洞加一個點"}
+      C: {why: "有定義但左右極限不同時，圖形會跳"}
+      D: {why: "三個條件可以分別不成立"}
+    explain: 連續＝「靠近的趨勢」和「到達的值」一致，三個條件缺一不可。
+
+  - id: WHY-L10
+    node: L10
+    kind: 概念
+    format: 單選
+    statement: 中間值定理為什麼要求 f 在 [a, b] 上連續？
+    choices:
+      A: 不連續的函數可以從負值直接跳到正值，中間不經過 0
+      B: 因為不連續的函數沒有函數值
+      C: 不需要連續，只要兩端異號就有根
+      D: 因為連續函數一定有恰好一個根
+    answer: A
+    distractors:
+      B: {why: "不連續的函數也有函數值"}
+      C: {why: "例如 1/x 在 [−1, 1] 兩端異號卻沒有根"}
+      D: {why: "中間值定理只保證至少一個根"}
+    explain: 連續＝圖形不斷開，從 x 軸下方到上方一定要穿過 x 軸。
+
+  - id: WHY-L11
+    node: L11
+    kind: 概念
+    format: 單選
+    statement: 求 lim_{x→∞} (3x² + x)/(2x² − 5) 時，為什麼要分子分母同除以 x²？
+    choices:
+      A: 同除以最高次後，其他項都變成 c/xⁿ → 0，只剩最高次係數
+      B: 因為 x² 在 x → ∞ 時等於 0
+      C: 因為同除以 x² 會讓分母變成 1
+      D: 只是習慣，除以 x 也一樣
+    answer: A
+    distractors:
+      B: {why: "x² → ∞，是 1/x² → 0"}
+      C: {why: "分母變成 2 − 5/x²"}
+      D: {why: "除以 x 會留下 ∞/∞，還是看不出答案"}
+    explain: x 很大時，最高次項主導整個式子；除以最高次把這件事算出來。
+
+  - id: WHY-L12
+    node: L12
+    kind: 概念
+    format: 單選
+    statement: 求 x → −∞ 的極限時，為什麼 √(x²) 要寫成 −x？
+    choices:
+      A: √(x²) = |x|，而 x → −∞ 時 x 是負的，|x| = −x
+      B: 因為 x → −∞ 時根號會變成負的
+      C: 因為 −∞ 的平方是負的
+      D: 只是為了讓答案變號
+    answer: A
+    distractors:
+      B: {why: "根號永遠 ≥ 0"}
+      C: {why: "負數的平方是正的"}
+      D: {why: "有數學理由，不是湊答案"}
+    explain: 例：x = −100，√(x²) = 100 = −x。
+
+  - id: WHY-L13
+    node: L13
+    kind: 概念
+    format: 單選
+    statement: 含 eˣ 的式子，為什麼 x → ∞ 和 x → −∞ 要分開算？
+    choices:
+      A: eˣ 在 x → ∞ 時 → ∞，在 x → −∞ 時 → 0，主導的項不同
+      B: 因為 eˣ 在 x < 0 沒有定義
+      C: 不用分開，兩邊的極限一定一樣
+      D: 因為 x → −∞ 時 eˣ → −∞
+    answer: A
+    distractors:
+      B: {why: "eˣ 對所有實數都有定義"}
+      C: {why: "例如 (2eˣ + 1)/(eˣ − 3) 兩邊分別是 2 和 −1/3"}
+      D: {why: "eˣ 永遠是正的"}
+    explain: x → ∞ 時同除以 eˣ；x → −∞ 時 eˣ → 0，直接當 0 處理。
+
+  - id: WHY-L14
+    node: L14
+    kind: 概念
+    format: 單選
+    statement: f(x) = (x − 1)/(x² − 1) 的分母在 x = 1 和 x = −1 都是 0，為什麼只有 x = −1 是垂直漸近線？
+    choices:
+      A: 約分後 f(x) = 1/(x + 1)：x → 1 時極限是 1/2（只是洞），x → −1 時才 → ±∞
+      B: 因為 1 是正數
+      C: 兩條都是垂直漸近線
+      D: 因為分子在 x = −1 是 0
+    answer: A
+    distractors:
+      B: {why: "和正負無關"}
+      C: {why: "分母為 0 但極限存在的點是洞，不是漸近線"}
+      D: {why: "分子在 x = 1 才是 0"}
+    explain: 垂直漸近線要求單邊極限是 ±∞；分子分母同時為 0 的點要先約分再判斷。
+
+  - id: WHY-L15
+    node: L15
+    kind: 概念
+    format: 單選
+    statement: 為什麼 3x/√(x² + 1) 有兩條水平漸近線，而有理函數最多只有一條？
+    choices:
+      A: 含 √(x²) 的式子在 x → ∞ 和 x → −∞ 時 |x| 的寫法不同，兩邊極限可以不同
+      B: 因為根號函數有兩個值
+      C: 因為分子是 3x
+      D: 有理函數也可能有兩條
+    answer: A
+    distractors:
+      B: {why: "根號只有一個值"}
+      C: {why: "關鍵是分母的 √(x²)"}
+      D: {why: "有理函數在兩個方向的極限相同"}
+    explain: x → ∞ 時極限 3，x → −∞ 時 √(x²) = −x，極限 −3。
+
+  - id: WHY-L16
+    node: L16
+    kind: 概念
+    format: 單選
+    statement: 為什麼 (x² + 2x + 3)/(x + 1) 的斜漸近線是長除法的商式 x + 1？
+    choices:
+      A: f(x) = x + 1 + 2/(x + 1)，x → ±∞ 時 2/(x + 1) → 0，f(x) 越來越貼近 x + 1
+      B: 因為分子分母的最高次係數比是 1
+      C: 因為餘式就是斜漸近線
+      D: 因為斜漸近線一定是 y = x + 1
+    answer: A
+    distractors:
+      B: {why: "那是同次時的水平漸近線"}
+      C: {why: "餘式除以除式那項會 → 0，商式才是漸近線"}
+      D: {why: "要看題目的函數"}
+    explain: 斜漸近線 y = mx + b 滿足 f(x) − (mx + b) → 0，商式正好符合。
+
+  # ═════════════ 導數 ═════════════
+
+  - id: WHY-D01
+    node: D01
+    kind: 概念
+    format: 單選
+    statement: 為什麼切線斜率可以用割線斜率在 h → 0 時的極限來算？
+    choices:
+      A: 割線的兩個點越靠越近，割線就越來越接近切線，斜率也就趨近切線斜率
+      B: 因為 h = 0 時割線就是切線，直接代入 h = 0 就好
+      C: 因為割線和切線的斜率永遠相等
+      D: 因為切線一定是水平的
+    answer: A
+    distractors:
+      B: {why: "h = 0 時割線斜率是 0/0，沒有定義，所以要用極限"}
+      C: {why: "只有在極限中才相等"}
+      D: {why: "切線可以是任何斜率"}
+    explain: 切線斜率 = lim_{h→0} [f(a + h) − f(a)]/h：兩點靠近的極限。
+
+  - id: WHY-D02
+    node: D02
+    kind: 概念
+    format: 單選
+    statement: 用定義求 f′(a) 時，為什麼要先化簡 [f(a + h) − f(a)]/h 再讓 h → 0？
+    choices:
+      A: 直接代入 h = 0 會得到 0/0；化簡約掉 h 後才能代入
+      B: 因為 f(a) 一定是 0
+      C: 因為化簡後 h 就不見了，不需要極限
+      D: 不需要化簡，直接代入 h = 0 就是導數
+    answer: A
+    distractors:
+      B: {why: "f(a) 可以是任何數"}
+      C: {why: "化簡後還是要取 h → 0"}
+      D: {why: "直接代入得 0/0"}
+    explain: 導數的定義本身就是 0/0 型的極限，要先化簡。
+
+  - id: WHY-D03
+    node: D03
+    kind: 概念
+    format: 單選
+    statement: 判斷分段函數在接點可不可微，為什麼要用定義分別算左右導數，而不能只對兩段公式分別微分？
+    choices:
+      A: 可微要求接點的差商極限存在；函數不連續時兩段公式的導數可能相同，但其實不可微
+      B: 因為分段函數不能微分
+      C: 兩種方法永遠得到同樣的結論
+      D: 因為左右導數一定不同
+    answer: A
+    distractors:
+      B: {why: "分段函數在接點也可能可微"}
+      C: {why: "例如兩段斜率相同但有跳躍時，分別微分會誤判"}
+      D: {why: "左右導數可以相同"}
+    explain: 先確認連續，再用定義算左右導數，兩者相等才可微。
+
+  - id: WHY-D04
+    node: D04
+    kind: 概念
+    format: 單選
+    statement: 為什麼 f′(x) > 0 的區間，f 是遞增的？
+    choices:
+      A: f′(x) 是切線斜率，斜率為正代表圖形往右上走
+      B: 因為 f′ 是正的，所以 f 也是正的
+      C: 因為 f′ 和 f 的圖形一樣
+      D: 因為 f′ > 0 時 f 有最大值
+    answer: A
+    distractors:
+      B: {why: "f′ 正負和 f 的正負無關"}
+      C: {why: "兩者的圖形不同"}
+      D: {why: "f′ = 0 才可能是極值"}
+    explain: f′ 告訴我們 f 的「變化方向」：正 → 上升、負 → 下降。
+
+  - id: WHY-D05
+    node: D05
+    kind: 概念
+    format: 單選
+    statement: 為什麼 |x| 在 x = 0 連續，卻不可微？
+    choices:
+      A: 圖形沒有斷開所以連續；但左邊斜率 −1、右邊斜率 1，尖點沒有唯一的切線
+      B: 因為 |0| = 0，0 不能微分
+      C: 因為絕對值函數處處不可微
+      D: 因為不連續所以不可微
+    answer: A
+    distractors:
+      B: {why: "函數值是 0 不影響可不可微"}
+      C: {why: "|x| 在 x ≠ 0 都可微"}
+      D: {why: "|x| 在 0 是連續的"}
+    explain: 可微 ⇒ 連續，但連續不一定可微：尖點就是反例。
+
+  - id: WHY-D06
+    node: D06
+    kind: 概念
+    format: 單選
+    statement: 求 y = f(x) 在 x = a 的切線時，為什麼要同時用到 f′(a) 和 f(a)？
+    choices:
+      A: f′(a) 給切線的斜率，(a, f(a)) 給切線經過的點，兩者合起來才能用點斜式
+      B: 因為 f(a) 是切線的斜率
+      C: 只要 f′(a) 就夠了
+      D: 因為 f′(a) 是 y 截距
+    answer: A
+    distractors:
+      B: {why: "斜率是 f′(a)"}
+      C: {why: "斜率相同的直線有無限多條，要再知道一個點"}
+      D: {why: "f′(a) 是斜率，不是截距"}
+    explain: 切線 = 過 (a, f(a))、斜率 f′(a) 的直線：y − f(a) = f′(a)(x − a)。

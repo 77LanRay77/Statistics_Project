@@ -1,0 +1,74 @@
+import pytest
+
+from engine import explain_result, load_bank, session_for
+from engine.diagnosis import MAX_QUESTIONS
+from engine.simulate import SimulatedStudent, run
+
+
+@pytest.fixture(scope="module")
+def bank():
+    return load_bank()
+
+
+def diagnose(bank, target_id, gaps, step=None, wrong=None):
+    session = session_for(bank, bank.targets[target_id], step, wrong)
+    return run(bank, session, SimulatedStudent(bank, gaps))
+
+
+def test_traces_sqrt_x_squared_back_to_absolute_value(bank):
+    # √(3x²+1)/(3x−5) asymptotes; stuck at the x → −∞ step (skills L12, P03b).
+    result = diagnose(bank, "NYCU-103-2.6-S1", {"P01b": "C"}, step=2)
+    assert [g.node for g in result.gaps] == ["P01b"]  # L12 and P03b failures are explained by it
+    assert result.gaps[0].kind == "C"
+    assert result.gaps[0].path[0] in ("L12", "P03b")
+    assert len(result.records) <= MAX_QUESTIONS
+
+
+def test_wrong_choice_starts_from_its_likely_gap(bank):
+    # Picking B (2 asymptotes) points at P03b; a student who lacks P03b itself.
+    result = diagnose(bank, "NYCU-103-2.6-S1", {"P03b": "C"}, wrong=0)
+    assert result.records[0].node == "P03b"
+    assert [g.node for g in result.gaps] == ["P03b"]
+
+
+def test_type_b_gap_when_concept_is_known(bank):
+    result = diagnose(bank, "NTU-108-1A-1a", {"L07": "B"}, step=1)
+    assert result.gaps[0].node == "L07"
+    assert result.gaps[0].kind == "B"
+
+
+def test_student_without_gaps_gets_no_diagnosis(bank):
+    result = diagnose(bank, "NYCU-114-S1", {}, step=3)
+    assert result.gaps == []
+    headline, _ = explain_result(bank, result)
+    assert "沒問題" in headline
+
+
+def test_explanation_names_root_and_path(bank):
+    result = diagnose(bank, "NYCU-103-2.6-S1", {"P01b": "C"}, step=2)
+    headline, lines = explain_result(bank, result)
+    assert "絕對值" in headline
+    assert any("追查路徑" in line for line in lines)
+
+
+def test_every_target_and_step_runs_within_budget(bank):
+    student_gaps = [{}, {"P01b": "C"}, {"L02": "C"}, {"P08b": "B"}]
+    for target in bank.targets.values():
+        for step in range(len(target["steps"])):
+            for gaps in student_gaps:
+                result = diagnose(bank, target["id"], gaps, step=step)
+                assert len(result.records) <= MAX_QUESTIONS
+                if not gaps:
+                    assert result.gaps == []
+
+
+def test_nodes_mastered_earlier_are_not_checked_again(bank):
+    target = bank.targets["NYCU-103-2.6-S1"]
+    first = session_for(bank, target, max_questions=10)
+    run(bank, first, SimulatedStudent(bank, {"P01b": "C"}))
+    asked = {r.node for r in first.records}
+    assert "P01b" in asked
+    again = session_for(bank, target, max_questions=10, known={"P01b"})
+    run(bank, again, SimulatedStudent(bank, {}))
+    assert "P01b" not in {r.node for r in again.records}
+    assert "P01b" in again.implied_ok

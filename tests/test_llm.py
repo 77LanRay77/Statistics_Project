@@ -1,0 +1,165 @@
+"""The AI splitter without the network: prompt, validation, SymPy safety, and the app flow
+with a fake model."""
+import json
+import re
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+
+from engine import llm, load_bank
+from engine.learning_map import required_nodes
+from engine.sympy_check import check_untrusted, is_safe
+
+B = load_bank()
+
+GOOD = {
+    "in_scope": True, "scope_note": "",
+    "statement": r"\lim_{x\to 2} \frac{x^2-4}{x-2}", "format": "計算", "choices": [],
+    "steps": [{"do": "直接代入得 0/0 不定型", "skills": ["L02"]},
+              {"do": "因式分解 $x^2-4$ 後約分", "skills": ["P02b", "L03", "L03"]},
+              {"do": "代入 x = 2 得 4", "skills": ["L02"]}],
+    "answer": "4", "check_expr": "limit((x**2-4)/(x-2), x, 2)", "check_expect": "4",
+}
+
+
+class FakeModels:
+    def __init__(self, reply):
+        self.reply, self.calls = reply, []
+
+    def generate_content(self, model, contents, config):
+        self.calls.append(SimpleNamespace(model=model, contents=contents, config=config))
+        return SimpleNamespace(text=json.dumps(self.reply, ensure_ascii=False),
+                               usage_metadata=SimpleNamespace(prompt_token_count=10, candidates_token_count=5,
+                                                              thoughts_token_count=2))
+
+
+def fake_client(reply=GOOD):
+    return SimpleNamespace(models=FakeModels(reply))
+
+
+def test_prompt_lists_every_node_and_leaves_out_the_evaluated_problem():
+    prompt = llm.build_prompt(B)
+    assert all(f"- {n}｜" in prompt for n in B.nodes)
+    first = llm.EXAMPLE_IDS[0]
+    assert B.targets[first]["statement"].strip() in prompt
+    prompt = llm.build_prompt(B, exclude=first)
+    assert B.targets[first]["statement"].strip() not in prompt
+    assert prompt.count("\n範例 ") == len(llm.EXAMPLE_IDS)
+
+
+def test_examples_are_valid_outputs():
+    for target in llm.pick_examples(B):
+        out = llm.as_output(target)
+        assert llm.parse_response(json.dumps(out, ensure_ascii=False), B)["steps"]
+
+
+def test_split_problem_sends_schema_and_returns_a_runnable_target():
+    client = fake_client()
+    data, usage = llm.split_problem("lim (x²−4)/(x−2), x→2", B, client)
+    call = client.models.calls[0]
+    assert call.config.response_mime_type == "application/json"
+    skill_enum = call.config.response_json_schema["properties"]["steps"]["items"]["properties"]["skills"]
+    assert set(skill_enum["items"]["enum"]) == set(B.nodes)
+    assert usage == {"input": 10, "output": 7}
+    assert "$" not in data["steps"][1]["do"]
+    target = llm.to_target(data, "verified", "4")
+    assert target["steps"][1]["skills"] == ["P02b", "L03"]  # duplicates dropped
+    nodes, skills = required_nodes(B, target)
+    assert skills == {"L02", "P02b", "L03"} and "P02a" in nodes  # prerequisites added
+
+
+@pytest.mark.parametrize("bad, message", [
+    ("not json", "JSON"),
+    ({**GOOD, "steps": []}, "步驟"),
+    ({**GOOD, "steps": [{"do": "?", "skills": ["X99"]}]}, "X99"),
+    ({**GOOD, "steps": [{"do": "?", "skills": []}]}, "沒有標節點"),
+])
+def test_unusable_answers_raise(bad, message):
+    text = bad if isinstance(bad, str) else json.dumps(bad)
+    with pytest.raises(llm.SplitError, match=message):
+        llm.parse_response(text, B)
+
+
+def test_out_of_scope_needs_no_steps():
+    data = llm.parse_response(json.dumps({**GOOD, "in_scope": False, "scope_note": "積分", "steps": []}), B)
+    assert data["in_scope"] is False
+
+
+@pytest.mark.parametrize("text", ["limit(sin(3*x)/x, x, 0)", "Tuple(pi/2, -pi/2)", "limit(1/x, x, 0, '+')",
+                                  "sqrt(3)/3", "diff(Abs(x), x)"])
+def test_safe_expressions(text):
+    assert is_safe(text)
+
+
+@pytest.mark.parametrize("text", ["__import__('os').system('ls')", "x.func", "(x).args", "sympify('1')",
+                                  "open('f')", "lambda: 1", "x; 1", "[x]", "a" * 301])
+def test_unsafe_expressions_are_never_evaluated(text):
+    assert not is_safe(text)
+    assert check_untrusted(text, "1") == ("unsafe", "")
+
+
+def test_untrusted_check_results():
+    assert check_untrusted("limit(sin(3*x)/x, x, 0)", "3") == ("verified", "3")
+    assert check_untrusted("limit(sin(3*x)/x, x, 0)", "1")[0] == "mismatch"
+    assert check_untrusted("limit(1/x, x, 0)", "oo")[0] == "error"  # one-sided limits differ
+    assert llm.verify({**GOOD, "check_expr": ""}) == ("none", "")
+
+
+# ── App flow with a fake model ────────────────────────────────────────────────
+
+AppTest = pytest.importorskip("streamlit.testing.v1").AppTest
+APP = str(Path(__file__).resolve().parent.parent / "app.py")
+
+
+def run_app(monkeypatch, reply):
+    import streamlit as st
+    st.cache_resource.clear()  # the app caches the client and the AI results
+    st.cache_data.clear()
+    monkeypatch.setattr(llm, "make_client", lambda: fake_client(reply))
+    at = AppTest.from_file(APP, default_timeout=60).run()
+    assert not at.exception
+    return at
+
+
+def click(at, label):
+    next(b for b in at.button if b.label == label).click().run()
+    assert not at.exception
+    for m in at.markdown:
+        assert "\\" not in re.sub(r"\$[^$]*\$", "", m.value), m.value
+
+
+def test_pasted_problem_goes_through_map_check_and_solution(monkeypatch):
+    at = run_app(monkeypatch, GOOD)
+    at.text_area[0].input("求 x→2 時 (x²−4)/(x−2) 的極限（測試 1）").run()
+    click(at, "請 AI 拆解這題")
+    assert at.session_state.stage == "map"
+    assert at.session_state.custom_target["ai"]["check"] == "verified"
+    assert any("SymPy 驗算" in s.value for s in at.success)
+
+    click(at, "開始檢查")
+    for _ in range(30):
+        if at.session_state.stage != "check":
+            break
+        at.radio[0].set_value("A").run()
+        click(at, "送出")
+    assert at.session_state.stage == "plan"
+    click(at, "開始學習" if any(b.label == "開始學習" for b in at.button) else "直接看這題的解法")
+    for _ in range(40):
+        if at.session_state.stage != "learn":
+            break
+        at.radio[0].set_value("A").run()
+        click(at, "送出")
+    assert at.session_state.stage == "solve"
+    for _ in GOOD["steps"]:
+        click(at, "看下一步")
+    assert any("答案" in m.value for m in at.markdown)
+
+
+def test_out_of_scope_problem_stays_on_the_pick_page(monkeypatch):
+    reply = {**GOOD, "in_scope": False, "scope_note": "這是積分題", "steps": []}
+    at = run_app(monkeypatch, reply)
+    at.text_area[0].input("求 ∫x dx（測試 2）").run()
+    click(at, "請 AI 拆解這題")
+    assert at.session_state.stage == "pick"
+    assert any("超出目前的範圍" in w.value for w in at.warning)

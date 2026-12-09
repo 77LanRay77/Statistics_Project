@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>學習地圖使用說明</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: calm, friendly, every step concrete
+   IDEA a printed trail guide: one route of six stops, each stop with a photo and what to do there
+   PICTURE the route strip at the top in the app's own node colours, then a large screenshot per stop
+   COLOUR white ground, deep green-black ink, the app's node colours (green known, red gap, blue learned, yellow target), button red
+   TYPE Noto Sans TC 900 titles + Noto Sans TC text
+   LAYOUT laptop: route across the top, then stops as text beside screenshot; phone: title, screenshot, text */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#111613);--ink:light-dark(#18211c,#e7ede9);--soft:light-dark(#4b5a51,#a9b6ae);
+  --line:light-dark(#dfe6e1,#2a332d);--panel:light-dark(#f4f7f5,#182019);
+  --ok:#c8e6c9;--implied:#e8f5e9;--gap:#ef9a9a;--affected:#ffe0b2;--learned:#bbdefb;--none:#eeeeee;--target:#fff9c4;
+  --red:light-dark(#e0393e,#ff6b6f);--green:light-dark(#2e7d32,#81c784)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+img{max-width:100%;display:block}
+a{color:inherit}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(34px,5vw,50px);line-height:1.1;letter-spacing:-.02em;margin:0 0 12px;font-weight:900;text-wrap:balance}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.2;margin:0 0 12px;font-weight:900;text-wrap:balance}
+h3{font-size:18px;margin:22px 0 6px}
+p{margin:0 0 12px}
+.lead{font-size:19px;color:var(--soft);max-width:44em}
+.meta{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:16px;color:var(--soft);font-size:15px}
+.meta b{color:var(--ink)}
+/* route strip */
+.route{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;position:relative}
+.route::before{content:"";position:absolute;left:8%;right:8%;top:34px;border-top:3px dashed color-mix(in srgb,var(--ink) 35%,transparent)}
+.route li{position:relative;text-align:center;padding:0 6px}
+.route a{text-decoration:none;display:block;border-radius:12px;padding:4px 2px 8px}
+.route a:hover .stop,.route a:focus-visible .stop{transform:translateY(-3px)}
+.route a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.stop{width:68px;height:68px;margin:0 auto 10px;border-radius:18px;border:2px solid #263028;display:grid;place-items:center;font-weight:900;font-size:22px;color:#18211c;transition:transform .2s;box-shadow:0 3px 0 #263028}
+.route .name{font-weight:700;font-size:16px;line-height:1.3;display:block}
+.route .what{font-size:14px;color:var(--soft);line-height:1.4;display:block;margin-top:2px}
+/* stops */
+.stopband{border-top:1px solid var(--line)}
+.stopband:nth-of-type(even){background:var(--panel)}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,3.5vw,48px);align-items:start}
+.tag{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:15px;color:var(--soft);margin-bottom:6px}
+.tag i{width:14px;height:14px;border-radius:4px;border:1.5px solid #263028;display:inline-block}
+figure{margin:0}
+.shot{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;box-shadow:0 10px 30px -18px rgba(0,0,0,.45)}
+figcaption{font-size:14px;color:var(--soft);margin-top:8px}
+.shots2{display:grid;gap:18px}
+ol.do,ul.do{margin:0 0 12px;padding-left:1.3em}
+ol.do li,ul.do li{margin-bottom:6px}
+.btn{display:inline-block;background:#ff4b4b;color:#fff;font-weight:700;font-size:14px;border-radius:7px;padding:1px 9px;white-space:nowrap}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.note{border-left:4px solid var(--green);background:color-mix(in srgb,var(--green) 9%,transparent);padding:10px 14px;border-radius:0 8px 8px 0;margin:14px 0;font-size:16px}
+.note.warn{border-color:#e0a100;background:color-mix(in srgb,#e0a100 10%,transparent)}
+/* legend table */
+.legend{width:100%;border-collapse:collapse;margin:8px 0 4px;font-size:16px}
+.legend td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.legend td:first-child{width:9.5em;white-space:nowrap}
+.sw{display:inline-block;padding:1px 10px;border-radius:6px;color:#18211c;font-weight:700;border:1px solid rgba(0,0,0,.15)}
+.checks{display:grid;gap:8px;margin:8px 0 12px}
+.checks div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;font-size:16px}
+.pill{font-size:13px;font-weight:700;border-radius:6px;padding:2px 8px;white-space:nowrap;color:#18211c}
+dl.faq{margin:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px 40px}
+dl.faq dt{font-weight:700;margin-bottom:4px}
+dl.faq dd{margin:0;color:var(--soft)}
+details{border:1px solid var(--line);border-radius:12px;padding:14px 18px;background:var(--bg)}
+summary{cursor:pointer;font-weight:700;font-size:18px}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-size:14px;line-height:1.5;overflow-x:auto}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9em;overflow-wrap:anywhere}
+.foot{color:var(--soft);font-size:14px}
+@media(max-width:900px){
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .grid figure,.grid .shots2{order:-1}
+  dl.faq{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:700px){
+  .route{grid-template-columns:minmax(0,1fr);gap:4px}
+  .route::before{left:33px;right:auto;top:20px;bottom:20px;border-top:0;border-left:3px dashed color-mix(in srgb,var(--ink) 35%,transparent)}
+  .route li{text-align:left;padding:0}
+  .route a{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 14px;align-items:center;padding:4px 0}
+  .stop{width:52px;height:52px;margin:0 8px;font-size:18px;grid-row:span 2}
+}
+@media(prefers-reduced-motion:reduce){.stop{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="band">
+  <div class="wrap">
+    <h1>微積分學習地圖：使用說明</h1>
+    <p class="lead">帶著一題不會的微積分題目進來。系統會畫出這題需要的能力、用幾題小題目找出你真正卡住的基礎，只教你缺的那一塊，最後陪你把原題做完。</p>
+    <div class="meta"><span><b>範圍</b>　極限與導數的定義（Stewart 第 2 章）及它的先備</span><span><b>一題大約</b>　10–20 分鐘</span><span><b>需要</b>　瀏覽器，不用登入</span></div>
+    <ol class="route" aria-label="操作流程">
+      <li><a href="#pick"><span class="stop" style="background:var(--target)">1</span><span class="name">給題目</span><span class="what">題庫選或自己貼</span></a></li>
+      <li><a href="#map"><span class="stop" style="background:var(--none)">2</span><span class="name">能力地圖</span><span class="what">這題要會什麼</span></a></li>
+      <li><a href="#check"><span class="stop" style="background:var(--ok)">3</span><span class="name">檢查</span><span class="what">最多 10 題小題目</span></a></li>
+      <li><a href="#plan"><span class="stop" style="background:var(--gap)">4</span><span class="name">學習路徑</span><span class="what">找到卡住的根源</span></a></li>
+      <li><a href="#learn"><span class="stop" style="background:var(--learned)">5</span><span class="name">逐課學習</span><span class="what">只學缺的部分，練到學會</span></a></li>
+      <li><a href="#solve"><span class="stop" style="background:var(--target)">6</span><span class="name">回到原題</span><span class="what">一步一步看解法</span></a></li>
+    </ol>
+  </div>
+</header>
+
+<section class="band stopband" id="pick">
+  <div class="wrap grid">
+    <div>
+      <div class="tag"><i style="background:var(--target)"></i>第 1 站</div>
+      <h2>選一題你不會的題目</h2>
+      <p>畫面上方有兩個分頁，選一種方式就好。</p>
+      <h3>從題庫選題</h3>
+      <ol class="do">
+        <li>在下拉選單選一題台大或陽明交大的考古題。</li>
+        <li>確認下面顯示的題目是你要的。</li>
+        <li>按 <span class="btn">看看這題需要哪些能力</span>。</li>
+      </ol>
+      <h3>貼上自己的題目</h3>
+      <ol class="do">
+        <li>把題目貼進文字框。數學式可以用一般文字（例如 <code>sin(3x)/x</code>）或 LaTeX（例如 <code>\lim_{x\to 0}</code>）。</li>
+        <li>選擇題請把選項一起貼上。</li>
+        <li>按 <span class="btn">請 AI 拆解這題</span>，等大約 10 秒。</li>
+      </ol>
+      <div class="note warn">AI 只處理第 2 章的範圍。如果整題都不在範圍內（例如積分題），會顯示「這題超出目前的範圍」，請換一題。</div>
+    </div>
+    <div class="shots2">
+      <figure><div class="shot"><img src="img/01-bank.png" alt="從題庫選題的畫面：下拉選單、題目與選項、看看這題需要哪些能力按鈕" loading="lazy"></div><figcaption>從題庫選題：題目會附上學校、考試與題號。</figcaption></figure>
+      <figure><div class="shot"><img src="img/02-paste.png" alt="貼上自己的題目的畫面：文字框中貼了一題極限，下方是請 AI 拆解這題按鈕" loading="lazy"></div><figcaption>貼上自己的題目：這裡用 LaTeX 寫了一題極限。</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="band stopband" id="map">
+  <div class="wrap grid">
+    <div>
+      <div class="tag"><i style="background:var(--none)"></i>第 2 站</div>
+      <h2>看懂能力地圖</h2>
+      <p>地圖把這題需要的能力畫成一棵樹：<b>最上面的黃色是這一題</b>，往下是它用到的能力，越下面越基礎。箭頭從基礎指向用到它的能力。</p>
+      <p>右邊列出解題的每一步需要哪些能力。這時候還沒檢查，所以每一格都是灰色。</p>
+      <p>自己貼的題目，地圖上方會多一個框，告訴你 AI 的答案可信到什麼程度：</p>
+      <div class="checks">
+        <div><span class="pill" style="background:#d7f0d9">綠色</span><span>答案已用 SymPy（數學軟體）重新算過，和 AI 的答案一致。</span></div>
+        <div><span class="pill" style="background:#ffe9b0">黃色</span><span>SymPy 算出來的和 AI 不同，解法可能有錯，請特別小心。</span></div>
+        <div><span class="pill" style="background:#dbe9fb">藍色</span><span>證明或觀念題，沒辦法自動驗算。</span></div>
+      </div>
+      <p>看完按 <span class="btn">開始檢查</span>。</p>
+    </div>
+    <figure><div class="shot"><img src="img/03-map.png" alt="能力地圖：上方是這一題，下方是 14 項能力組成的樹，右邊列出解題步驟與開始檢查按鈕" loading="lazy"></div><figcaption>這題用到 5 項直接能力，往下追溯共 14 項。</figcaption></figure>
+  </div>
+</section>
+
+<section class="band stopband" id="check">
+  <div class="wrap grid">
+    <div>
+      <div class="tag"><i style="background:var(--ok)"></i>第 3 站</div>
+      <h2>回答檢查小題目</h2>
+      <ol class="do">
+        <li>每題是一個單選題。上方灰字告訴你這題在檢查哪一項能力。</li>
+        <li>點選答案 A／B／C／D，按 <span class="btn">送出</span>。</li>
+        <li>會立刻顯示對錯，地圖上那一格也會變色。</li>
+      </ol>
+      <p>最多 10 題。答對一項能力，它底下更基礎的能力就不用再問；答錯就往下追，直到找出根源。</p>
+      <div class="note"><b>不會就照實選，不要用猜的。</b>猜對會讓系統以為你會，反而找不到真正卡住的地方。</div>
+      <h3>地圖顏色的意思</h3>
+      <table class="legend">
+        <tbody>
+          <tr><td><span class="sw" style="background:var(--ok)">會</span></td><td>你答對了這項能力的題目。</td></tr>
+          <tr><td><span class="sw" style="background:var(--implied)">推定會</span></td><td>沒有直接問，但用到它的能力你答對了，所以應該也會。</td></tr>
+          <tr><td><span class="sw" style="background:var(--gap)">根源：要學</span></td><td>卡住的真正原因，粗框標示，接下來要學的就是它。</td></tr>
+          <tr><td><span class="sw" style="background:var(--affected)">受影響</span></td><td>答錯了，但可能是被下面的根源拖累，學完根源再確認一次。</td></tr>
+          <tr><td><span class="sw" style="background:var(--learned)">剛學會</span></td><td>這次學習中學會的能力。</td></tr>
+          <tr><td><span class="sw" style="background:var(--none)">未檢查</span></td><td>還沒問到，或不需要問。</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <figure><div class="shot"><img src="img/05-check-progress.png" alt="檢查中的畫面：第 3 題、答對了的提示、一題關於平方差的單選題，右邊的地圖已有部分變綠" loading="lazy"></div><figcaption>檢查第 3 題：上一題答對，地圖上的「極限運算律」變成綠色。</figcaption></figure>
+  </div>
+</section>
+
+<section class="band stopband" id="plan">
+  <div class="wrap grid">
+    <div>
+      <div class="tag"><i style="background:var(--gap)"></i>第 4 站</div>
+      <h2>看你卡在哪裡</h2>
+      <p>檢查結束後，右邊會用一句話告訴你：<b>「這題卡住，根源在 ⋯⋯」</b>，下面是學習路徑，從最基礎的開始排。</p>
+      <ul class="do">
+        <li>標「要學」的是根源，會完整教一次。</li>
+        <li>標「學完上面後再確認」的是受影響的能力，學完根源後只用一題確認；如果已經會了就跳過。</li>
+      </ul>
+      <p>按 <span class="btn">開始學習</span> 進入第一課。如果檢查的能力你全都會，會改成顯示 <span class="btn">直接看這題的解法</span>。</p>
+    </div>
+    <figure><div class="shot"><img src="img/06-plan.png" alt="學習路徑：地圖上只有有理化是紅色粗框，其餘多為綠色；右邊寫著這題卡住，根源在有理化" loading="lazy"></div><figcaption>示範學生只有「有理化」沒學好，其他能力都會，所以只要學這一項。</figcaption></figure>
+  </div>
+</section>
+
+<section class="band stopband" id="learn">
+  <div class="wrap grid">
+    <div>
+      <div class="tag"><i style="background:var(--learned)"></i>第 5 站</div>
+      <h2>一課一課學缺的能力，練到學會</h2>
+      <p>每一課先教，再分三層練習：</p>
+      <ol class="do">
+        <li><b>概念＋例子</b>：這項能力是什麼、怎麼做，以及一題完整算一遍的例題。點開「常見錯誤」可以看到大家最常錯在哪。</li>
+        <li><b>第一層：模仿</b>：和例題同樣的做法、換了數字，例題就在上面可以對照。</li>
+        <li><b>第二層：換情境</b>：同一個能力，換一種題目的樣子。</li>
+        <li><b>第三層：獨立</b>：沒有提示。<b>最近 5 題答對 4 題</b>就過關，進度條會顯示目前答對幾題。</li>
+        <li><b>為什麼這樣做</b>：一題觀念選擇題，確認你知道背後的理由，不只是會算。</li>
+      </ol>
+      <p>第三層過關、觀念題也答對，就算<b>學會</b>，地圖上這一格變成藍色。沒過關時系統會依情況安排下一步：</p>
+      <ul>
+        <li><b>觀念題答對、但第三層沒過</b>（懂觀念、還不會應用）：再多做幾題第二、三層的應用題。</li>
+        <li><b>觀念題答錯</b>（觀念還沒建立）：<b>換一種講法</b>再教一次，從第一層重新練。</li>
+      </ul>
+      <p>練習題每次都是新的數字，不會做到重複的題目。</p>
+      <div class="note warn">同一個能力練了兩輪還沒學會，系統會先讓你往下走，並在最後提醒你「這些還需要多練習」。不想繼續練，也可以按 <span class="btn ghost">先跳過這個能力（之後再練）</span>。</div>
+      <div class="note">左側的<b>「這次的學習紀錄」</b>會列出已學會和還要多練習的能力。換一題時，已學會的能力不會再檢查一次。</div>
+    </div>
+    <figure><div class="shot"><img src="img/07-lesson.png" alt="教學頁：有理化的概念說明、常見錯誤摺疊區、例題與換你試試的練習題，右邊是地圖" loading="lazy"></div><figcaption>「有理化」這一課：概念、例子，最下面是第一層的練習題（截圖為舊版，當時標題寫「換你試試」）。</figcaption></figure>
+    <figure><div class="shot"><img src="img/08-practice.png" alt="第三層獨立練習：沒有提示的單選題，上方進度條寫著已作答 2 題、最近 2 題答對 2 題，右邊是地圖" loading="lazy"></div><figcaption>第三層：沒有提示，進度條顯示最近 5 題答對幾題。</figcaption></figure>
+  </div>
+</section>
+
+<section class="band stopband" id="solve">
+  <div class="wrap grid">
+    <div>
+      <div class="tag"><i style="background:var(--target)"></i>第 6 站</div>
+      <h2>回到原題</h2>
+      <p>學完之後回到一開始那一題。先自己想想看，再按 <span class="btn">看下一步</span>，一次揭開一步解法。</p>
+      <p>每一步下面會寫「用到：⋯⋯」，對照地圖就知道剛學的能力用在哪一步。全部揭開後會顯示答案。</p>
+      <p>想做下一題，按 <span class="btn ghost">換一題</span> 回到第 1 站。</p>
+    </div>
+    <figure><div class="shot"><img src="img/10-answer.png" alt="回到原題：四個解題步驟，每步下方註明用到的能力，最後是答案 1/4，右邊地圖中有理化變成藍色" loading="lazy"></div><figcaption>四個步驟全部揭開；「有理化」在地圖上變成藍色（剛學會）。</figcaption></figure>
+  </div>
+</section>
+
+<section class="band stopband" id="faq">
+  <div class="wrap">
+    <h2>常見問題</h2>
+    <dl class="faq">
+      <div><dt>AI 拆的題目可靠嗎？</dt><dd>大部分可靠，但不保證。看第 2 站地圖上方的框：綠色代表答案驗算過；黃色或藍色時，請把解法當參考，有疑問可以問老師或助教。</dd></div>
+      <div><dt>題目只有一部分超出範圍怎麼辦？</dt><dd>系統還是會拆，地圖上方會說明哪一部分超出範圍（例如需要羅必達法則）。地圖只涵蓋範圍內的能力。</dd></div>
+      <div><dt>中途重新整理頁面會怎樣？</dt><dd>進度不會保存，會回到第 1 站，學習紀錄也會清空。按「換一題」會清掉這一題的進度，但會保留「這次的學習紀錄」。</dd></div>
+      <div><dt>出現「連不上 AI 服務」？</dt><dd>代表電腦連不到 AI。可以先改用「從題庫選題」，或請負責架設的同學檢查網路與登入（見下方）。</dd></div>
+      <div><dt>檢查題目我都會，為什麼還要做？</dt><dd>系統要確認哪些能力你已經會，才能跳過它們。答對的能力底下的基礎都不會再問，平均大約 8 題就結束。</dd></div>
+      <div><dt>我的作答會被記錄嗎？</dt><dd>只有在首頁勾選「我同意匿名記錄這次的使用」時才會記錄，而且不存姓名、學號或任何個人資料，用來統計哪些能力最多人卡住。沒勾選就不會存檔。自己貼的題目會送到 Google 的 Gemini 拆解。</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="band stopband">
+  <div class="wrap">
+    <details>
+      <summary>給架設的人：怎麼開啟 App</summary>
+      <p style="margin-top:12px">在專案資料夾執行：</p>
+      <pre><code>.venv/bin/streamlit run app.py</code></pre>
+      <p>瀏覽器開 <code>http://localhost:8501</code>。同一個網路的同學可以用終端機顯示的 Network URL 連進來。</p>
+      <p>「貼上自己的題目」要先登入 Google Cloud（只需做一次）：</p>
+      <pre><code>gcloud auth application-default login</code></pre>
+      <p>預設模型是 <code>gemini-3.8-flash</code>，可用環境變數 <code>GEMINI_MODEL</code>、<code>GOOGLE_CLOUD_PROJECT</code>、<code>GOOGLE_CLOUD_LOCATION</code> 更改。沒有登入時，「從題庫選題」仍然可以正常使用。</p>
+    </details>
+    <p class="foot" style="margin-top:20px">截圖中「求 lim (√(x+4) − 2)/x」與作答過程是示範用；題庫題目取自台大、陽明交大歷屆考題，僅供課堂使用。</p>
+  </div>
+</section>
+
+</body>
+</html>

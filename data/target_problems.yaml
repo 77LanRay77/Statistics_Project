@@ -1,0 +1,1260 @@
+# 目標題 v0.2（2026-10-30，依審查報告修正；v0.1 為 2026-10-28）
+# 學生會帶來問的歷屆考題。每題拆成解題步驟，每一步標上用到的知識圖譜節點。
+#
+# 欄位說明
+#   id            學校-學年-考試-題號（台大：NTU-學年-學期與班別-題號，例如 NTU-102-1A1-1a）
+#   source        出處（學校、考試、題號、本機檔案）；exam 照原卷標題寫（台大模組班原卷寫「期考」）
+#   section       對應 Stewart 小節
+#   format        單選 / 多選 / 填充 / 計算 / 證明
+#   statement     題目（LaTeX）
+#   choices       選項（單選、多選必填）
+#   answer        正確答案（顯示用文字，可用 Unicode 符號；程式比對一律用 check）
+#   check         SymPy 驗算：expr 是要算的式子，expect 是我們宣稱的答案
+#                 （由 scripts/verify_answers.py 執行；有限點的 limit 若沒寫方向，會自動驗左右兩邊）
+#   steps         解題步驟；skills 是這一步用到的節點 id
+#   wrong_answers 錯誤答案 → 可能的缺口。每一條只能有 pick 或 pattern 其中一個：
+#                   pick     具體的錯誤答案（選項字母、數值、「極限不存在」等）
+#                   pattern  錯誤的做法（例如「把 √(x²) 當成 x」「漏選 D」）
+#                 evidence：評分標準（官方改題說明）/ 先備PDF（PDF 的常見錯誤）/
+#                           題目設計（題目本身就在考這個錯誤）/ 推測（尚待學生資料驗證）
+#                 evidence_note：證據的補充說明（扣分方式、原文引述等），可省略
+#   notes         範圍說明、官方詳解的問題等
+
+problems:
+
+  - id: NYCU-100-2.3-S1
+    source:
+      school: 陽明交大
+      exam: 微積分甲(一)會考 分章節 2.3（100 學年）
+      number: 單選 1
+      file: doc/raw/nycu/sections/2.3.pdf
+    section: "2.3"
+    format: 單選
+    statement: |
+      \lim_{x\to 0} x^2 \cos\left(\frac{3}{x^4}\right)
+    choices: {A: "0", B: "1", C: "3", D: "\\infty"}
+    answer: A
+    check:
+      expr: "limit(x**2*cos(3/x**4), x, 0)"
+      expect: "0"
+    steps:
+      - do: 看出 cos(3/x⁴) 在 x→0 時震盪、沒有極限，不能把乘積拆開各自取極限
+        skills: [L02]
+      - do: 用 −1 ≤ cos(3/x⁴) ≤ 1
+        skills: [P08c]
+      - do: 兩邊同乘 x² ≥ 0，不等號不變向：−x² ≤ x² cos(3/x⁴) ≤ x²
+        skills: [P04b]
+      - do: 上下界的極限都是 0，由夾擠定理得極限為 0
+        skills: [L05]
+    wrong_answers:
+      - pick: D
+        likely_gap: L05
+        reason: 因為 3/x⁴ → ∞，就以為整個式子趨近 ∞
+        evidence: 推測
+      - pick: B
+        likely_gap: L07
+        reason: 看到三角函數就套特殊極限，得到 1
+        evidence: 推測
+      - pick: C
+        likely_gap: L07
+        reason: 把題目誤當成 sin(3x)/x 這類特殊極限，答案取係數 3
+        evidence: 推測
+
+  - id: NYCU-103-2.6-S1
+    source:
+      school: 陽明交大
+      exam: 微積分甲(一)會考 分章節 2.6（103 學年）
+      number: 單選 1
+      file: doc/raw/nycu/sections/2.6.pdf
+    section: "2.6"
+    format: 單選
+    statement: |
+      函數 f(x) = \frac{\sqrt{3x^2+1}}{3x-5} 共有幾條水平、垂直與斜漸近線？
+    choices: {A: "1", B: "2", C: "3", D: "4"}
+    answer: C
+    check:
+      expr: "(limit(sqrt(3*x**2+1)/(3*x-5), x, oo), limit(sqrt(3*x**2+1)/(3*x-5), x, -oo), limit(sqrt(3*x**2+1)/(3*x-5), x, Rational(5,3), '+'))"
+      expect: "(sqrt(3)/3, -sqrt(3)/3, oo)"
+    steps:
+      - do: 分母在 x = 5/3 為 0，分子不為 0，所以 x = 5/3 是垂直漸近線
+        skills: [L14]
+      - do: x→∞ 時提出 |x|：√(3x²+1) = |x|·√(3 + 1/x²) = x·√(3 + 1/x²)，極限為 √3/3
+        skills: [L11, P03a]
+      - do: x→−∞ 時 |x| = −x，極限變成 −√3/3，是另一條水平漸近線
+        skills: [L12, P03b]
+      - do: 兩條水平漸近線加一條垂直漸近線，共 3 條
+        skills: [L15]
+    wrong_answers:
+      - pick: B
+        likely_gap: P03b
+        reason: 把 √(x²) 當成 x，x→−∞ 時算出同一條水平漸近線，少算一條
+        evidence: 先備PDF
+      - pick: A
+        likely_gap: L15
+        reason: 只找分母為零的垂直漸近線，沒有計算無窮遠的極限
+        evidence: 推測
+      - pick: D
+        likely_gap: L16
+        reason: 以為分子分母次數接近就一定有斜漸近線
+        evidence: 推測
+
+  - id: NYCU-101-2.6-M1
+    source:
+      school: 陽明交大
+      exam: 微積分甲(一)會考 分章節 2.6（101 學年）
+      number: 多選 1
+      file: doc/raw/nycu/sections/2.6.pdf
+    section: "2.6"
+    format: 多選
+    statement: |
+      求曲線 y = \frac{x}{x-1}\sin\left(\frac{1}{x}\right) 的垂直與水平漸近線。
+    choices: {A: "x = 0", B: "x = 1", C: "y = 0", D: "y = 1"}
+    answer: BC
+    check:
+      expr: "(limit(x/(x-1)*sin(1/x), x, 1, '+'), limit(x/(x-1)*sin(1/x), x, 0), limit(x/(x-1)*sin(1/x), x, oo), limit(x/(x-1)*sin(1/x), x, -oo))"
+      expect: "(oo, 0, 0, 0)"
+    steps:
+      - do: x→1 時 x/(x−1) → ±∞，而 sin(1) ≠ 0，所以 x = 1 是垂直漸近線
+        skills: [L14]
+      - do: x→0 時 x/(x−1) → 0，sin(1/x) 有界，乘積 → 0，所以 x = 0 不是垂直漸近線
+        skills: [L05, P08c]
+      - do: x→±∞ 時 x/(x−1) → 1、sin(1/x) → 0，所以 y = 0 是水平漸近線
+        skills: [L11, L15]
+    wrong_answers:
+      - pick: A
+        likely_gap: L14
+        reason: 看到 1/x 在 x = 0 沒有定義，就認定是垂直漸近線，沒有實際算極限
+        evidence: 推測
+      - pick: D
+        likely_gap: L07
+        reason: 套用 x·sin(1/x) → 1，卻忘了還要除以 (x − 1)
+        evidence: 推測
+
+  - id: NYCU-104-2.6-M2
+    source:
+      school: 陽明交大
+      exam: 微積分甲(一)會考 分章節 2.6（104 學年）
+      number: 多選 2
+      file: doc/raw/nycu/sections/2.6.pdf
+    section: "2.6"
+    format: 多選
+    statement: |
+      下列哪些直線是 y = \frac{\sqrt{e^{2x}+x^2}}{e^x-1} 的（水平、垂直或斜）漸近線？
+    choices: {A: "x = 0", B: "y = 1", C: "y = -1", D: "y = x"}
+    answer: ABD
+    check:
+      expr: "(limit(sqrt(exp(2*x)+x**2)/(exp(x)-1), x, 0, '+'), limit(sqrt(exp(2*x)+x**2)/(exp(x)-1), x, oo), limit(sqrt(exp(2*x)+x**2)/(exp(x)-1)/x, x, -oo), limit(sqrt(exp(2*x)+x**2)/(exp(x)-1) - x, x, -oo))"
+      expect: "(oo, 1, 1, 0)"
+    steps:
+      - do: x→0 時分子 → 1、分母 → 0，所以 x = 0 是垂直漸近線
+        skills: [L14]
+      - do: x→∞ 時分子分母同除以 eˣ，得 √(1 + x²e^(−2x)) / (1 − e^(−x)) → 1，所以 y = 1
+        skills: [L13, P03a]
+      - do: x→−∞ 時 eˣ → 0，分子 ≈ √(x²) = |x| = −x，分母 → −1，所以 y ≈ x
+        skills: [L13, L12, P03b, P07b]
+      - do: 驗證 y − x → 0，確認 y = x 是斜漸近線
+        skills: [L16]
+    wrong_answers:
+      - pattern: 漏選 D
+        likely_gap: L13
+        reason: 只算 x→∞，沒有另外處理 x→−∞
+        evidence: 推測
+      - pick: C
+        likely_gap: P03b
+        reason: x→−∞ 時正負號處理錯誤（√(x²) 的正負）
+        evidence: 推測
+        evidence_note: 待確認
+    notes: 斜漸近線是 x→−∞ 的單邊漸近線，學生常以為斜漸近線只在 x→∞ 出現。
+
+  - id: NYCU-102-2.6-F1
+    source:
+      school: 陽明交大
+      exam: 微積分甲(一)會考 分章節 2.6（102 學年）
+      number: 填充 1
+      file: doc/raw/nycu/sections/2.6.pdf
+    section: "2.6"
+    format: 填充
+    statement: |
+      f(x) = \frac{9x^4+x^3+6x^2+5}{x^3+2x^2+x+5} 的斜漸近線為 ______。
+    answer: "y = 9x - 17"
+    check:
+      expr: "(quo(9*x**4+x**3+6*x**2+5, x**3+2*x**2+x+5, x), limit((9*x**4+x**3+6*x**2+5)/(x**3+2*x**2+x+5) - (9*x-17), x, oo))"
+      expect: "(9*x - 17, 0)"
+    steps:
+      - do: 分子次數比分母多 1，所以有斜漸近線
+        skills: [L16]
+      - do: 長除法（分子缺 x 項要補 0x）得商式 9x − 17
+        skills: [P02d]
+      - do: 餘式除以除式在 x→±∞ 時 → 0，所以斜漸近線是 y = 9x − 17
+        skills: [L11]
+    wrong_answers:
+      - pick: y = 9x
+        likely_gap: L16
+        reason: 只算出斜率，漏了截距
+        evidence: 推測
+      - pattern: 截距算錯
+        likely_gap: P02d
+        reason: 長除法缺項沒有補 0，對位錯誤
+        evidence: 推測
+    notes: 先備 PDF 沒有長除法，這題是 P02d 需要補充的證據。
+
+  - id: NYCU-114-S1
+    source:
+      school: 陽明交大
+      exam: 114 學年微積分甲(一)會考（A 卷）
+      number: 單選 1
+      file: doc/raw/nycu/114_exam.pdf
+    section: "2.7"
+    format: 單選
+    statement: |
+      設 k 為實數，f(x) = \begin{cases} \frac{1-\cos(kx)}{x}, & x \ne 0 \\ 0, & x = 0 \end{cases}，求 f'(0)。
+    choices: {A: "0", B: "\\frac{k}{2}", C: "\\frac{k^2}{2}", D: "不存在"}
+    answer: C
+    check:
+      expr: "limit((1 - cos(k*h))/h**2, h, 0)"
+      expect: "k**2/2"
+    steps:
+      - do: 分段函數在接點要用導數定義：f'(0) = lim [f(h) − f(0)]/h = lim (1 − cos kh)/h²
+        skills: [D03, D02, P05c]
+      - do: 代入得 0/0，是不定型
+        skills: [L02]
+      - do: 分子分母同乘 (1 + cos kh)，用 1 − cos² = sin²
+        skills: [P02a, P08b]
+      - do: 湊成 [sin(kh)/(kh)]² · k²/(1 + cos kh)，用特殊極限
+        skills: [L07, P06a]
+      - do: 得 k²/2
+        skills: [L02]
+    wrong_answers:
+      - pick: A
+        likely_gap: L02
+        reason: 看到 1 − cos(kh) → 0 就認為極限是 0（把 0/0 當成 0）
+        evidence: 推測
+      - pick: B
+        likely_gap: L07
+        reason: 湊特殊極限時少乘一個 k
+        evidence: 推測
+      - pick: D
+        likely_gap: D03
+        reason: 以為分段函數在接點一定不可微
+        evidence: 推測
+
+  - id: NTU-110-M1-0105-1a
+    source:
+      school: 台大
+      exam: 110 學年微積分1（01–05 班）期考
+      number: 1(a)
+      file: doc/raw/ntu/110__1101M1(01-05)_mid(solution).pdf
+    section: "2.3"
+    format: 計算
+    statement: |
+      求極限，或說明極限不存在：\lim_{x\to 1} \frac{2^x-2}{|x^2-x|}
+    answer: 極限不存在（右極限 2ln2，左極限 −2ln2）
+    check:
+      expr: "(limit((2**x - 2)/Abs(x**2 - x), x, 1, '+'), limit((2**x - 2)/Abs(x**2 - x), x, 1, '-'))"
+      expect: "(2*log(2), -2*log(2))"
+    steps:
+      - do: x→1⁺ 時 x² − x = x(x − 1) > 0，x→1⁻ 時 < 0，絕對值要分左右處理
+        skills: [P01b, P04b, L06]
+      - do: 把 (2ˣ − 2)/(x − 1) 看成 2ˣ 在 x = 1 的導數定義，得 2 ln 2
+        skills: [D02, P07a]
+      - do: 右極限 2 ln 2、左極限 −2 ln 2，不相等，所以極限不存在
+        skills: [L01, L06]
+    wrong_answers:
+      - pick: 2 ln 2
+        likely_gap: L06
+        reason: 直接把絕對值拿掉，只算了右極限
+        evidence: 推測
+    notes: 第二步用到 2ˣ 的導數（Stewart 3.1），略超出第 2 章；也可用羅必達（4.4）。保留，作為「需要第 3 章」的邊界案例。
+
+  - id: NTU-110-M1-0105-1b
+    source:
+      school: 台大
+      exam: 110 學年微積分1（01–05 班）期考
+      number: 1(b)
+      file: doc/raw/ntu/110__1101M1(01-05)_mid(solution).pdf
+    section: "2.3"
+    format: 計算
+    statement: |
+      求極限，或說明極限不存在：\lim_{x\to 0} |\sin x| \cdot \sin\left(\frac{1}{x}\right)
+    answer: "0"
+    check:
+      expr: "limit(Abs(sin(x))*sin(1/x), x, 0)"
+      expect: "0"
+    steps:
+      - do: sin(1/x) 在 x→0 時震盪沒有極限，不能用乘法律拆開
+        skills: [L02]
+      - do: −1 ≤ sin(1/x) ≤ 1，同乘 |sin x| ≥ 0：−|sin x| ≤ |sin x| sin(1/x) ≤ |sin x|
+        skills: [P08c, P04b, P01b]
+      - do: "|sin x| → 0，由夾擠定理得極限為 0"
+        skills: [L05]
+    wrong_answers:
+      - pattern: 套用 lim sin(1/x)/(1/x) = 1
+        likely_gap: L07
+        reason: 特殊極限只在角度 → 0 時成立，這裡 1/x → ∞
+        evidence: 評分標準
+        evidence_note: 最多得 1 分
+      - pattern: 用「震盪」或乘法律說明
+        likely_gap: L05
+        reason: 沒有使用夾擠定理，論證不成立
+        evidence: 評分標準
+        evidence_note: 最多得 1 分
+      - pattern: 寫 lim sin(1/x)/(1/x) = 0
+        likely_gap: L05
+        reason: 結論碰巧對，但沒有用夾擠定理
+        evidence: 評分標準
+        evidence_note: 扣 2–4 分
+
+  # ───────────── 第二批（2026-10-30）─────────────
+
+  - id: NTU-114-M1-0104-1a
+    source:
+      school: 台大
+      exam: 114 學年微積分1（M01–04 班）
+      number: 1(a)
+      file: doc/raw/ntu/114__114M1(01-04)_solution.pdf
+    section: "2.6"
+    format: 計算
+    statement: |
+      求極限，或證明極限不存在：\lim_{x\to\infty} \frac{x+\cos x}{x\tan^{-1}x}
+    answer: "2/π"
+    check:
+      expr: "(limit((x-1)/(x*atan(x)), x, oo), limit((x+1)/(x*atan(x)), x, oo))"
+      expect: "(2/pi, 2/pi)"
+    steps:
+      - do: 分子分母同除以 x，得 (1 + cos x / x) / tan⁻¹x
+        skills: [L11]
+      - do: 用 −1/x ≤ cos x / x ≤ 1/x 和夾擠定理，得 cos x / x → 0
+        skills: [P08c, P04b, L05]
+      - do: x→∞ 時 tan⁻¹x → π/2，所以極限為 1/(π/2) = 2/π
+        skills: [P08d]
+    wrong_answers:
+      - pick: 極限不存在
+        likely_gap: L05
+        reason: 因為 cos x 在 x→∞ 時震盪，就認為整個式子沒有極限
+        evidence: 推測
+      - pick: "0"
+        likely_gap: P08d
+        reason: 以為 tan⁻¹x → ∞
+        evidence: 推測
+    notes: check 驗算的是夾擠的上下界（x∓1）/(x tan⁻¹x)，兩者極限相同即為答案。
+
+  - id: NTU-114-M1-0104-1b
+    source:
+      school: 台大
+      exam: 114 學年微積分1（M01–04 班）
+      number: 1(b)
+      file: doc/raw/ntu/114__114M1(01-04)_solution.pdf
+    section: "2.3"
+    format: 計算
+    statement: |
+      求極限，或證明極限不存在：\lim_{x\to 0}\left(\frac{1}{x\sqrt{1+|x|}}-\frac{1}{x}\right)
+    answer: 極限不存在（右極限 −1/2，左極限 1/2）
+    check:
+      expr: "(limit(1/(x*sqrt(1+Abs(x))) - 1/x, x, 0, '+'), limit(1/(x*sqrt(1+Abs(x))) - 1/x, x, 0, '-'))"
+      expect: "(-1/2, 1/2)"
+    steps:
+      - do: 因為有 |x|，分 x→0⁺（|x| = x）與 x→0⁻（|x| = −x）兩邊處理
+        skills: [P01b, L06]
+      - do: 通分成單一分式 (1 − √(1+x)) / (x√(1+x))
+        skills: [P01a]
+      - do: 分子有理化，消去 x 後代入，右極限 −1/2
+        skills: [P03c, L04]
+      - do: 左邊同理得 1/2；左右極限不相等，所以極限不存在
+        skills: [L01, L06]
+    wrong_answers:
+      - pick: −1/2
+        likely_gap: L06
+        reason: 直接把 |x| 當成 x，只算到右極限
+        evidence: 推測
+      - pattern: 通分錯誤
+        likely_gap: P01a
+        reason: 兩個分式相減時沒有正確通分
+        evidence: 推測
+
+  - id: NTU-114-M1-0104-3a
+    source:
+      school: 台大
+      exam: 114 學年微積分1（M01–04 班）
+      number: 3(a)
+      file: doc/raw/ntu/114__114M1(01-04)_solution.pdf
+    section: "2.4"
+    format: 證明
+    statement: |
+      設 a < b。若存在 0 < K < 1，使得對所有 x_1, x_2 \in [a,b] 都有 |f(x_1)-f(x_2)| \le K|x_1-x_2|，
+      稱 f 為 [a,b] 上的壓縮映射。用 ε-δ 定義證明：壓縮映射在 [a,b] 上連續。
+    answer: 對任意 c 與 ε > 0，取 δ = ε/K，則 |x − c| < δ 時 |f(x) − f(c)| ≤ K|x − c| < ε
+    steps:
+      - do: 寫出「f 在 c 連續」的 ε-δ 敘述
+        skills: [L08, L09]
+      - do: 由條件 |f(x) − f(c)| ≤ K|x − c|，反推要取 δ = ε/K
+        skills: [L08, P04b]
+      - do: c 是任意點，所以 f 在整個 [a, b] 上連續
+        skills: [L09]
+    wrong_answers:
+      - pattern: δ 取成與 x 有關的值
+        likely_gap: L08
+        reason: 不了解 δ 只能依賴 ε 與 c
+        evidence: 推測
+    notes: 證明題，無法用 SymPy 驗算，需人工審核。
+
+  - id: NTU-113-M1-0104-1a
+    source:
+      school: 台大
+      exam: 113 學年微積分1（M01–04 班）
+      number: 1(a)
+      file: doc/raw/ntu/113__113M1(01-04)_solution.pdf
+    section: "2.6"
+    format: 計算
+    statement: |
+      求極限，或說明極限不存在：\lim_{x\to\infty}\frac{x+\sin x}{x+\cos x}
+    answer: "1"
+    check:
+      expr: "(limit(sin(x)/x, x, oo), limit(cos(x)/x, x, oo))"
+      expect: "(0, 0)"
+    steps:
+      - do: 分子分母同除以 x，得 (1 + sin x / x)/(1 + cos x / x)
+        skills: [L11]
+      - do: 用夾擠定理得 sin x / x → 0、cos x / x → 0
+        skills: [P08c, L05]
+      - do: 極限為 1
+        skills: [L02]
+    wrong_answers:
+      - pick: 極限不存在
+        likely_gap: L05
+        reason: 看到 sin x、cos x 震盪就認定極限不存在
+        evidence: 推測
+      - pattern: 用羅必達得 (1 + cos x)/(1 − sin x)，因為它沒有極限，就下結論說原極限不存在
+        likely_gap: L11
+        reason: 羅必達只保證「f′/g′ 有極限時，f/g 有相同極限」；f′/g′ 沒有極限，不能推出原極限不存在
+        evidence: 評分標準
+        evidence_note: 使用錯誤的極限規則直接 0 分（評分標準的通則，非針對羅必達）
+    notes: 評分標準：使用錯誤的極限規則直接 0 分，猜對答案不給分。check 驗算的是兩個關鍵子極限。
+
+  - id: NTU-113-M1-0104-2ab
+    source:
+      school: 台大
+      exam: 113 學年微積分1（M01–04 班）
+      number: 2(a)(b)
+      file: doc/raw/ntu/113__113M1(01-04)_solution.pdf
+    section: "2.8"
+    format: 計算
+    statement: |
+      f(x) = \begin{cases} x^{-x^2}, & x > 0 \\ 1, & x = 0 \\ \frac{\sin x}{x}, & x < 0 \end{cases}
+      (a) f 在 x = 0 是否連續？
+      (b) 求 \lim_{x\to0^+}\frac{f(x)-f(0)}{x-0} 與 \lim_{x\to0^-}\frac{f(x)-f(0)}{x-0}，f 在 x = 0 是否可微？
+    answer: (a) 連續；(b) 左右都是 0，可微且 f′(0) = 0
+    check:
+      expr: "(limit(sin(x)/x, x, 0, '-'), limit(x**(-x**2), x, 0, '+'), limit((sin(x)/x - 1)/x, x, 0, '-'), limit((x**(-x**2) - 1)/x, x, 0, '+'))"
+      expect: "(1, 1, 0, 0)"
+    steps:
+      - do: 分段函數在接點要分別算左右極限
+        skills: [P05c, L06]
+      - do: 左極限 sin x / x → 1
+        skills: [L07]
+      - do: 右極限 x^(−x²) = e^(−x² ln x) → e⁰ = 1；左右極限都等於 f(0) = 1，所以連續
+        skills: [P07a, L09]
+      - do: 用導數定義分別算左右的差商極限，都是 0，所以可微
+        skills: [D03, D02]
+    wrong_answers:
+      - pick: 不連續
+        likely_gap: L09
+        reason: 以為分段函數在接點一定不連續，沒有實際計算
+        evidence: 推測
+      - pick: 不可微
+        likely_gap: D03
+        reason: 以為分段函數在接點一定不可微
+        evidence: 推測
+    notes: 右邊的 x^(−x²) = e^(−x² ln x)：連續性需要 x² ln x → 0，可微性需要 (e^(−x² ln x) − 1)/x ≈ −x ln x → 0，兩者都要羅必達（Stewart 4.4），超出第 2 章；這兩步標為超出範圍。
+
+  - id: NTU-112-M1-0104-1a
+    source:
+      school: 台大
+      exam: 112 學年微積分1（01–04 班）
+      number: 1(a)
+      file: doc/raw/ntu/112__112M1(01-04)_solution.pdf
+    section: "2.3"
+    format: 計算
+    statement: |
+      \lim_{x\to 0}\frac{1-\cos(2x)}{\sqrt{3x^2+4}-\sqrt{x^2+4}}
+    answer: "4"
+    check:
+      expr: "limit((1 - cos(2*x))/(sqrt(3*x**2 + 4) - sqrt(x**2 + 4)), x, 0)"
+      expect: "4"
+    steps:
+      - do: 代入得 0/0
+        skills: [L02]
+      - do: 分母有理化：乘上 √(3x²+4) + √(x²+4)，分母變成 2x²
+        skills: [P03c, L04]
+      - do: 1 − cos 2x = 2 sin²x
+        skills: [P08b]
+      - do: 用 (sin x / x)² → 1，得 2 · 4 / 2 = 4
+        skills: [L07]
+    wrong_answers:
+      - pattern: 有理化後分母算錯
+        likely_gap: P03c
+        reason: 乘共軛後 (√a − √b)(√a + √b) = a − b 展開錯誤
+        evidence: 推測
+      - pattern: 1 − cos 2x 改寫錯誤
+        likely_gap: P08b
+        reason: 倍角公式記錯
+        evidence: 推測
+
+  - id: NTU-114-M1-0509-A3
+    source:
+      school: 台大
+      exam: 114 學年微積分1（M05–09 班）
+      number: A3
+      file: doc/raw/ntu/114__114M1(05-09)_solution.pdf
+    section: "2.8"
+    format: 計算
+    statement: |
+      f(x) = \begin{cases} 1-\cos x, & x < 0 \\ x^2, & 0 \le x \le 1 \\ 2x, & x > 1 \end{cases}
+      (a) 有人說：「因為 2x 的導數是 2，x² 的導數是 2x，所以 f 在 x = 1 可微且 f′(1) = 2。」說明這個說法錯在哪裡。
+      (b) 證明 f 在 x = 0 可微。
+    answer: (a) f 在 x = 1 不連續（左極限 1，右極限 2），所以不可微；(b) 左右導數都是 0
+    check:
+      expr: "(limit(x**2, x, 1, '-'), limit(2*x, x, 1, '+'), limit((1 - cos(h))/h, h, 0, '-'), limit(h**2/h, h, 0, '+'))"
+      expect: "(1, 2, 0, 0)"
+    steps:
+      - do: 先檢查 x = 1 是否連續：左極限 1、右極限 2，不連續
+        skills: [L06, L09]
+      - do: 不連續就不可微，所以兩段公式各自微分再比較的做法不成立
+        skills: [D05, D03]
+      - do: x = 0 用導數定義算左右導數：左邊 (1 − cos h)/h → 0，右邊 h²/h → 0，可微
+        skills: [D03, D02, L07]
+    wrong_answers:
+      - pattern: 同意題目中的說法
+        likely_gap: D03
+        reason: 以為分段函數只要比較兩段公式的導數就能判斷可不可微
+        evidence: 題目設計
+      - pattern: 沒檢查連續
+        likely_gap: D05
+        reason: 不知道可微必須先連續
+        evidence: 推測
+
+  - id: NTU-108-1A-1a
+    source:
+      school: 台大
+      exam: 108 學年上學期微甲期中考
+      number: 1(a)
+      file: doc/raw/ntu/108__1081A_mid(solution).pdf
+    section: "2.3"
+    format: 計算
+    statement: |
+      \lim_{x\to 0}\frac{\sin(x^2)}{1-\cos x}
+    answer: "2"
+    check:
+      expr: "limit(sin(x**2)/(1 - cos(x)), x, 0)"
+      expect: "2"
+    steps:
+      - do: 代入得 0/0
+        skills: [L02]
+      - do: 分子湊成 sin(x²)/x²，用特殊極限（代換 u = x²）
+        skills: [L07, P06a]
+      - do: 分母乘以 (1 + cos x)，改寫成 sin²x / (1 + cos x)，再湊 (x / sin x)²
+        skills: [P02a, P08b, L07]
+      - do: 得 1 · 1 · 2 = 2
+        skills: [L02]
+    wrong_answers:
+      - pick: "1"
+        likely_gap: P08b
+        reason: 處理 1 − cos x 時漏了 1 + cos x 這個因式
+        evidence: 推測
+
+  - id: NTU-108-1A-1b
+    source:
+      school: 台大
+      exam: 108 學年上學期微甲期中考
+      number: 1(b)
+      file: doc/raw/ntu/108__1081A_mid(solution).pdf
+    section: "2.3"
+    format: 計算
+    statement: |
+      \lim_{x\to 0}\frac{|\tan x|}{1-\sqrt{1+2x}}
+    answer: 極限不存在（右極限 −1，左極限 1）
+    check:
+      expr: "(limit(Abs(tan(x))/(1 - sqrt(1 + 2*x)), x, 0, '+'), limit(Abs(tan(x))/(1 - sqrt(1 + 2*x)), x, 0, '-'))"
+      expect: "(-1, 1)"
+    steps:
+      - do: 因為有絕對值，分左右兩邊處理
+        skills: [P01b, L06]
+      - do: 分母有理化：1 − √(1+2x) = −2x / (1 + √(1+2x))
+        skills: [P03c, L04]
+      - do: 用 tan x / x → 1，右極限 −1、左極限 1
+        skills: [L07]
+      - do: 左右極限不相等，極限不存在
+        skills: [L01]
+    wrong_answers:
+      - pick: −1
+        likely_gap: P01b
+        reason: 把 |tan x| 直接當成 tan x，只算了右邊
+        evidence: 推測
+
+  - id: NYCU-103-2.8-S1
+    source:
+      school: 陽明交大
+      exam: 微積分甲(一)會考 分章節 2.8（103 學年）
+      number: 單選 1
+      file: doc/raw/nycu/sections/2.8.pdf
+    section: "2.8"
+    format: 單選
+    statement: |
+      f(x) = \begin{cases} x|x|, & -1 \le x \le 1 \\ x^2, & x > 1 \\ x^3, & x < -1 \end{cases}，f 在 x = ? 不可微
+    choices: {A: "-1", B: "0", C: "1", D: "2"}
+    answer: A
+    check:
+      expr: "(limit((x**3 + 1)/(x + 1), x, -1, '-'), limit((x*Abs(x) + 1)/(x + 1), x, -1, '+'), limit(h*Abs(h)/h, h, 0, '-'), limit(h*Abs(h)/h, h, 0, '+'), limit((x*Abs(x) - 1)/(x - 1), x, 1, '-'), limit((x**2 - 1)/(x - 1), x, 1, '+'))"
+      expect: "(3, 2, 0, 0, 2, 2)"
+    steps:
+      - do: 把 x|x| 依正負改寫成分段：x ≥ 0 時 x²，x < 0 時 −x²
+        skills: [P01b, P05c]
+      - do: 在每個接點用定義算左右導數
+        skills: [D03, D02]
+      - do: x = −1 左導數 3、右導數 2，不可微；x = 0 和 x = 1 左右導數相等
+        skills: [L06, D03]
+    wrong_answers:
+      - pick: B
+        likely_gap: D03
+        reason: 看到絕對值就以為有尖點，沒有用定義算左右導數（|x| 在 0 不可微，但 x|x| 可微）
+        evidence: 推測
+      - pick: C
+        likely_gap: D03
+        reason: 接點一定不可微的直覺
+        evidence: 推測
+
+  - id: NYCU-102-2.8-M2
+    source:
+      school: 陽明交大
+      exam: 微積分甲(一)會考 分章節 2.8（102 學年）
+      number: 多選 2
+      file: doc/raw/nycu/sections/2.8.pdf
+    section: "2.8"
+    format: 多選
+    statement: |
+      下列哪些敘述正確？
+      (A) 若 f 在 a 連續，則 |f| 在 a 也連續
+      (B) 若 x = a 是 y = f(x) 的垂直漸近線，則 f 在 a 可能有定義也可能沒有
+      (C) 若 f 在 a 可微，則 f 在 a 連續
+      (D) 若 f 定義在 [0, ∞) 且沒有水平漸近線，則 lim_{x→∞} f(x) = ∞ 或 −∞
+    choices: {A: "f 在 a 連續 ⇒ |f| 在 a 連續", B: "x = a 是垂直漸近線 ⇒ f(a) 可能有定義也可能沒有", C: "f 在 a 可微 ⇒ f 在 a 連續", D: "f 在 [0,∞) 沒有水平漸近線 ⇒ lim f = ±∞"}
+    answer: ABC
+    steps:
+      - do: (A) |f| 是 f 與連續函數 |x| 的合成，連續
+        skills: [L09, P01b, P06a]
+      - do: (B) 垂直漸近線只看單邊極限，與 f(a) 有無定義無關
+        skills: [L14]
+      - do: (C) 可微必連續
+        skills: [D05]
+      - do: (D) 錯，反例 f(x) = sin x：沒有水平漸近線，也不趨近 ±∞
+        skills: [L15, P08c]
+    wrong_answers:
+      - pick: D
+        likely_gap: L15
+        reason: 以為「沒有水平漸近線」就一定是發散到 ±∞，忘了震盪
+        evidence: 推測
+      - pattern: 漏選 B
+        likely_gap: L14
+        reason: 以為有垂直漸近線的點一定沒有定義
+        evidence: 推測
+    notes: 觀念題，無法用 SymPy 驗算，需人工審核。
+
+  - id: NYCU-99-2.8-M1
+    source:
+      school: 陽明交大
+      exam: 微積分甲(一)會考 分章節 2.8（99 學年）
+      number: 多選 1
+      file: doc/raw/nycu/sections/2.8.pdf
+    section: "2.8"
+    format: 多選
+    statement: |
+      f(x) = \begin{cases} x^2\sin\frac{1}{x^3}, & x > 0 \\ 0, & x \le 0 \end{cases}，下列哪些正確？
+      (A) f 在 ℝ 上連續　(B) f 在 ℝ 上可微　(C) f′(0) = 0　(D) f′ 在 ℝ 上連續
+    choices: {A: "f 在 ℝ 上連續", B: "f 在 ℝ 上可微", C: "f'(0) = 0", D: "f' 在 ℝ 上連續"}
+    answer: ABC
+    check:
+      expr: "(limit(x**2*sin(1/x**3), x, 0, '+'), limit(x*sin(1/x**3), x, 0, '+'))"
+      expect: "(0, 0)"
+    steps:
+      - do: x→0⁺ 時用夾擠定理：−x² ≤ x² sin(1/x³) ≤ x²，極限 0 = f(0)，連續
+        skills: [L05, P08c, L09]
+      - do: 用定義算右導數 h sin(1/h³) → 0（夾擠），左導數 0，所以 f′(0) = 0
+        skills: [D03, L05]
+      - do: x > 0 時 f′(x) = 2x sin(1/x³) − (3/x²) cos(1/x³)，在 0 附近無界，所以 f′ 不連續
+        skills: [D05]
+    wrong_answers:
+      - pick: D
+        likely_gap: D05
+        reason: 以為可微的函數，導函數一定連續
+        evidence: 推測
+      - pattern: 漏選 B、C
+        likely_gap: D03
+        reason: 對 x > 0 的公式微分後代 x = 0 發現無定義，就認為不可微
+        evidence: 推測
+    notes: (D) 需要連鎖律（Stewart 3.4），check 只驗算 (A)(C) 的關鍵極限。
+
+  # ───────────── 第三批（2026-10-30）─────────────
+
+  - id: NTU-109-M1-0612-1a
+    source: {school: 台大, exam: 109 學年微積分1（06–12 班）, number: 1(a), file: "doc/raw/ntu/109__1091M1(06-12)_mid(solution).pdf"}
+    section: "2.6"
+    format: 計算
+    statement: |
+      \lim_{x\to-\infty}\left(\sqrt{x^2+x+1}+x\right)
+    answer: −1/2
+    check: {expr: "limit(sqrt(x**2 + x + 1) + x, x, -oo)", expect: "-1/2"}
+    steps:
+      - do: x→−∞ 時是 ∞ − ∞ 型，先有理化成 (x + 1)/(√(x²+x+1) − x)
+        skills: [L11, P03c]
+      - do: 分子分母同除以 x；x < 0 時 √(x²+x+1)/x = −√(1 + 1/x + 1/x²)
+        skills: [L12, P03b]
+      - do: 得 1/(−1 − 1) = −1/2
+        skills: [L02]
+    wrong_answers:
+      - pick: "1/2"
+        likely_gap: P03b
+        reason: 把根號提出 x 時忘了 x < 0，正負號錯
+        evidence: 推測
+      - pick: "0"
+        likely_gap: L11
+        reason: 把 ∞ − ∞ 當成 0
+        evidence: 推測
+      - pattern: 有理化後改用羅必達
+        likely_gap: L11
+        reason: 評分標準註明有理化後用羅必達，後 2 分只有最後答案正確才給
+        evidence: 評分標準
+
+  - id: NTU-109-M1-0612-1b
+    source: {school: 台大, exam: 109 學年微積分1（06–12 班）, number: 1(b), file: "doc/raw/ntu/109__1091M1(06-12)_mid(solution).pdf"}
+    section: "2.3"
+    format: 計算
+    statement: |
+      \lim_{x\to0}(1-\cos x)\cdot\left[\!\left[\frac{1}{x^2}\right]\!\right]，其中 [[x]] 為高斯函數，滿足 x-1 < [[x]] \le x
+    answer: "1/2"
+    check: {expr: "(limit((1 - cos(x))/x**2 - (1 - cos(x)), x, 0), limit((1 - cos(x))/x**2, x, 0))", expect: "(1/2, 1/2)"}
+    steps:
+      - do: 用高斯函數的不等式 1/x² − 1 < [[1/x²]] ≤ 1/x²
+        skills: [P04b]
+      - do: 同乘 1 − cos x ≥ 0，得上下界
+        skills: [P04b, P08c]
+      - do: 用 (1 − cos x)/x² → 1/2 算出上下界的極限
+        skills: [L07, P08b]
+      - do: 由夾擠定理得 1/2
+        skills: [L05]
+    wrong_answers:
+      - pick: "0"
+        likely_gap: L05
+        reason: 以為 1 − cos x → 0 乘上任何東西都是 0（忽略 [[1/x²]] → ∞）
+        evidence: 推測
+    notes: 評分標準：高斯函數的上下界 2 分、(1 − cos x)/x² 的極限 1 分、使用夾擠定理 1 分。check 驗算上下界的極限。
+
+  - id: NTU-109-M1-0612-1c
+    source: {school: 台大, exam: 109 學年微積分1（06–12 班）, number: 1(c), file: "doc/raw/ntu/109__1091M1(06-12)_mid(solution).pdf"}
+    section: "2.3"
+    format: 計算
+    statement: |
+      \lim_{x\to0}\frac{\sin x}{\sqrt{1-\cos(2x)}}
+    answer: 極限不存在（右極限 1/√2，左極限 −1/√2）
+    check: {expr: "(limit(sin(x)/sqrt(1 - cos(2*x)), x, 0, '+'), limit(sin(x)/sqrt(1 - cos(2*x)), x, 0, '-'))", expect: "(sqrt(2)/2, -sqrt(2)/2)"}
+    steps:
+      - do: 倍角公式 1 − cos 2x = 2 sin²x
+        skills: [P08b]
+      - do: "√(2 sin²x) = √2 |sin x|，不是 √2 sin x"
+        skills: [P03b, P01b]
+      - do: 分左右：右極限 1/√2，左極限 −1/√2，極限不存在
+        skills: [L06, L01]
+    wrong_answers:
+      - pick: 1/√2
+        likely_gap: P03b
+        reason: 把 √(sin²x) 當成 sin x，沒考慮左邊 sin x < 0
+        evidence: 評分標準
+        evidence_note: 1 分給「分左右極限」
+
+  - id: NTU-104-1A1-1c
+    source: {school: 台大, exam: 104 學年上學期微甲（01–04 班）期中考, number: 1(c), file: "doc/raw/ntu/104__1041A1_mid(solution).pdf"}
+    section: "2.6"
+    format: 計算
+    statement: |
+      \lim_{x\to\infty}\frac{\sin\left(\frac{1}{\sqrt{x^2+1}}\right)}{\sqrt{x^2+2}-\sqrt{x^2-1}}
+    answer: "2/3"
+    check: {expr: "limit(sin(1/sqrt(x**2 + 1))/(sqrt(x**2 + 2) - sqrt(x**2 - 1)), x, oo)", expect: "2/3"}
+    steps:
+      - do: 分母有理化：√(x²+2) − √(x²−1) = 3/(√(x²+2) + √(x²−1))
+        skills: [P03c]
+      - do: 令 u = 1/√(x²+1)，x→∞ 時 u → 0，湊出 sin u / u → 1
+        skills: [L07, P06a]
+      - do: 剩下 (√(x²+2) + √(x²−1))/(3√(x²+1)) → 2/3
+        skills: [L11]
+    wrong_answers:
+      - pick: "0"
+        likely_gap: L07
+        reason: 以為 sin(很小的數) → 0 就整個是 0，沒注意分母也 → 0
+        evidence: 推測
+    notes: 官方詳解中間幾行把 x→∞ 寫成 x→0（錯字），答案 2/3 正確。
+
+  - id: NTU-102-1A1-1a
+    source: {school: 台大, exam: 102 學年上學期微甲（01–04 班）期中考, number: 1(a), file: "doc/raw/ntu/1021__A1_midsol.pdf"}
+    section: "2.6"
+    format: 計算
+    statement: |
+      \lim_{x\to\infty}x^{3/2}\left(\sqrt{x+2}-2\sqrt{x+1}+\sqrt{x}\right)
+    answer: −1/4
+    check: {expr: "limit(x**Rational(3,2)*(sqrt(x + 2) - 2*sqrt(x + 1) + sqrt(x)), x, oo)", expect: "-1/4"}
+    steps:
+      - do: 把中間的 2√(x+1) 拆成兩個，寫成 (√(x+2) − √(x+1)) − (√(x+1) − √x)
+        skills: [P03c]
+      - do: 兩組分別有理化，再通分，第二次有理化
+        skills: [P03c, P01a]
+      - do: 分子分母同除以 x^(3/2)，得 −2 · 1/2 · 1/2 · 1/2 = −1/4
+        skills: [L11, P03a]
+    wrong_answers:
+      - pattern: 把 x^(3/2) 移到分母後用羅必達
+        likely_gap: L02
+        reason: 要知道分子 √(x+2) − 2√(x+1) + √x → 0，本身就得先有理化；沒有先說明分子的極限就宣稱是 0/0 型，論證沒有根據，而且微分後的式子更複雜
+        evidence: 評分標準
+        evidence_note: 解答原文「許多人直接把 x^(3/2) 放到分母，說是不定型而使用羅必達，這是不對的！理由是分子並不是 0，而是一個無法計算的量」。分子其實 → 0（SymPy 已驗），原文理由不精確，這裡改寫為「未先論證分子極限」
+
+  - id: NTU-102-1A1-1b
+    source: {school: 台大, exam: 102 學年上學期微甲（01–04 班）期中考, number: 1(b), file: "doc/raw/ntu/1021__A1_midsol.pdf"}
+    section: "2.6"
+    format: 計算
+    statement: |
+      \lim_{x\to\infty}\left[x+x^2\ln\left(1-\frac{2}{x}\right)\right]
+    answer: −∞
+    check: {expr: "limit(x + x**2*log(1 - 2/x), x, oo)", expect: "-oo"}
+    steps:
+      - do: 令 y = 1/x，改寫成 [y + ln(1 − 2y)]/y²，是 0/0 型
+        skills: [P06a, L02]
+      - do: 用羅必達，分子 → −1、分母 → 0⁺，得 −∞
+        skills: [L14]
+    wrong_answers:
+      - pattern: 寫成 lim x · lim[1 + x ln(1 − 2/x)]
+        likely_gap: L02
+        reason: 個別極限不存在時拆開用乘法律
+        evidence: 評分標準
+        evidence_note: 解答註明「許多同學喜歡用 product rule，這也是不對的」
+    notes: 計算需要羅必達（Stewart 4.4），超出第 2 章；收錄是因為它有乘法律誤用的評分標準證據。
+
+  - id: NTU-112-M1-1114-1c
+    source: {school: 台大, exam: 112 學年微積分1（11–14 班）, number: 1(c), file: "doc/raw/ntu/112__112M1(11-14)_solution.pdf"}
+    section: "2.6"
+    format: 計算
+    statement: |
+      \lim_{x\to\infty}\frac{x^2+2e^{-x}}{e^{-x}+3e^x}，\quad \lim_{x\to-\infty}\frac{x^2+2e^{-x}}{e^{-x}+3e^x}
+    answer: x→∞ 時 0；x→−∞ 時 2
+    check: {expr: "(limit((x**2 + 2*exp(-x))/(exp(-x) + 3*exp(x)), x, oo), limit((x**2 + 2*exp(-x))/(exp(-x) + 3*exp(x)), x, -oo))", expect: "(0, 2)"}
+    steps:
+      - do: x→∞ 時主導項是 eˣ，分子分母同除以 eˣ
+        skills: [L13, P07b]
+      - do: 用 x²/eˣ → 0、e^(−2x) → 0，得 0
+        skills: [L13]
+      - do: x→−∞ 時主導項換成 e^(−x)，同乘 eˣ 後得 (x²eˣ + 2)/(1 + 3e^(2x)) → 2
+        skills: [L13, P07b]
+    wrong_answers:
+      - pick: 兩邊答案相同
+        likely_gap: L13
+        reason: 沒有分開判斷 x→∞ 與 x→−∞ 的主導項
+        evidence: 推測
+    notes: x²/eˣ → 0 需要羅必達或增長比較，屬於邊界內容。
+
+  - id: NTU-107-1A-1a
+    source: {school: 台大, exam: 107 學年上學期微甲期中考, number: 1(a), file: "doc/raw/ntu/107__1071A_mid(solution).pdf"}
+    section: "2.3"
+    format: 計算
+    statement: |
+      \lim_{x\to0}\sqrt[3]{x}\,\sin\left(\sin\left(\frac{1}{|x|}\right)\right)
+    answer: "0"
+    check: {expr: "limit(sign(x)*Abs(x)**Rational(1,3)*sin(sin(1/Abs(x))), x, 0)", expect: "0"}
+    steps:
+      - do: −1 ≤ sin(sin(1/|x|)) ≤ 1
+        skills: [P08c]
+      - do: 同乘 |∛x| 得 −|∛x| ≤ ∛x sin(sin(1/|x|)) ≤ |∛x|
+        skills: [P04b, P01b]
+      - do: 兩邊 → 0，夾擠定理得 0
+        skills: [L05]
+    wrong_answers:
+      - pick: 極限不存在
+        likely_gap: L05
+        reason: 看到 sin(1/|x|) 震盪就下結論
+        evidence: 推測
+    notes: check 用 sign(x)·|x|^(1/3) 表示實數立方根，左右極限一起驗。
+
+  - id: NTU-107-1A-1b
+    source: {school: 台大, exam: 107 學年上學期微甲期中考, number: 1(b), file: "doc/raw/ntu/107__1071A_mid(solution).pdf"}
+    section: "2.6"
+    format: 計算
+    statement: |
+      \lim_{x\to\infty}\sqrt[3]{x}\,\sin\left(\sin\left(\frac{1}{|x|}\right)\right)
+    answer: "0"
+    check: {expr: "limit(x**Rational(1,3)*sin(sin(1/x)), x, oo)", expect: "0"}
+    steps:
+      - do: x→∞ 時 x > 0，可以去掉絕對值；這是 ∞ · 0 型
+        skills: [P01b, L11]
+      - do: 拆成 (∛x/x) · [sin(sin(1/x))/sin(1/x)] · [sin(1/x)/(1/x)]，後兩項用特殊極限 → 1
+        skills: [L07, P06a]
+      - do: ∛x/x → 0，所以極限為 0
+        skills: [P03a, L11]
+    wrong_answers:
+      - pattern: 用夾擠 −∛x ≤ … ≤ ∛x
+        likely_gap: L05
+        reason: 上下界都 → ∞，夾擠不出結果；要用特殊極限
+        evidence: 推測
+      - pick: "1"
+        likely_gap: L07
+        reason: 套了特殊極限卻漏掉 ∛x/x 這個因子
+        evidence: 推測
+    notes: 和 (a) 是同一個函數，只差 x→0 與 x→∞，適合當「同式子不同方法」的對照題。
+
+  - id: NTU-109-M1-1317-1a
+    source: {school: 台大, exam: 109 學年微積分1（13–17 班）, number: 1(a), file: "doc/raw/ntu/109__1091M1(13-17)_mid(solution).pdf"}
+    section: "2.6"
+    format: 計算
+    statement: |
+      \lim_{x\to-\infty}\frac{2e^x+5}{3-e^x}
+    answer: "5/3"
+    check: {expr: "limit((2*exp(x) + 5)/(3 - exp(x)), x, -oo)", expect: "5/3"}
+    steps:
+      - do: x→−∞ 時 eˣ → 0
+        skills: [P07b]
+      - do: 分子 → 5、分母 → 3 ≠ 0，直接用商的極限律
+        skills: [L02, L13]
+    wrong_answers:
+      - pick: −2
+        likely_gap: P07b
+        reason: 把 x→−∞ 當成 x→∞，以 eˣ 為主導項
+        evidence: 推測
+      - pattern: 用羅必達
+        likely_gap: L02
+        reason: 不是不定型卻用羅必達
+        evidence: 評分標準
+        evidence_note: 用羅必達扣 5 分
+
+  - id: NTU-109-M1-1317-1b
+    source: {school: 台大, exam: 109 學年微積分1（13–17 班）, number: 1(b), file: "doc/raw/ntu/109__1091M1(13-17)_mid(solution).pdf"}
+    section: "2.6"
+    format: 計算
+    statement: |
+      \lim_{x\to0^+}\tan^{-1}(1+\ln x)
+    answer: −π/2
+    check: {expr: "limit(atan(1 + log(x)), x, 0, '+')", expect: "-pi/2"}
+    steps:
+      - do: x→0⁺ 時 ln x → −∞，所以 1 + ln x → −∞
+        skills: [P07b]
+      - do: 令 y = 1 + ln x，y → −∞ 時 tan⁻¹y → −π/2
+        skills: [P06a, P08d]
+    wrong_answers:
+      - pick: −∞
+        likely_gap: P08d
+        reason: 以為 tan⁻¹ 的值也會跟著 → −∞
+        evidence: 推測
+      - pattern: 用羅必達
+        likely_gap: L02
+        reason: 不是不定型
+        evidence: 評分標準
+        evidence_note: 用羅必達扣 5 分
+
+  - id: NTU-109-M1-1317-1c
+    source: {school: 台大, exam: 109 學年微積分1（13–17 班）, number: 1(c), file: "doc/raw/ntu/109__1091M1(13-17)_mid(solution).pdf"}
+    section: "2.6"
+    format: 計算
+    statement: |
+      \lim_{x\to\infty}\left(\frac{1}{e}+\frac{e}{x}\right)^x
+    answer: "0"
+    check: {expr: "limit((exp(-1) + E/x)**x, x, oo)", expect: "0"}
+    steps:
+      - do: 改寫成 e^(x ln(1/e + e/x))
+        skills: [P07a]
+      - do: 底數 → 1/e，ln(1/e) = −1，指數 → −∞
+        skills: [P07b, L02]
+      - do: e^(−∞) = 0
+        skills: [P07b]
+    wrong_answers:
+      - pattern: 當成 1^∞ 型處理
+        likely_gap: P07b
+        reason: 底數趨近 1/e 而不是 1，不是不定型
+        evidence: 推測
+
+  - id: NTU-113-M1-1013-2a
+    source: {school: 台大, exam: 113 學年微積分1（10–13 班）, number: 2(a), file: "doc/raw/ntu/113__113M1(10-13)_solution.pdf"}
+    section: "2.6"
+    format: 計算
+    statement: |
+      \lim_{x\to\infty}e^{\sqrt{x}-\sqrt{x-1}}
+    answer: "1"
+    check: {expr: "limit(exp(sqrt(x) - sqrt(x - 1)), x, oo)", expect: "1"}
+    steps:
+      - do: eˣ 連續，可以先算指數的極限
+        skills: [L09, P06a]
+      - do: 有理化：√x − √(x−1) = 1/(√x + √(x−1)) → 0
+        skills: [P03c, L11]
+      - do: e⁰ = 1
+        skills: [P07a]
+    wrong_answers:
+      - pick: 極限不存在
+        likely_gap: L11
+        reason: 把 ∞ − ∞ 當成 ∞ 或無法判斷
+        evidence: 推測
+
+  - id: NTU-110-M1-1316-1a
+    source: {school: 台大, exam: 110 學年微積分1（13–16 班）, number: 1(a), file: "doc/raw/ntu/110__1101M1(13-16)_mid(solution).pdf"}
+    section: "2.6"
+    format: 計算
+    statement: |
+      \lim_{x\to\infty}\frac{-x^{3/2}+2x}{3x^{3/2}+3x-5}
+    answer: −1/3
+    check: {expr: "limit((-x**Rational(3,2) + 2*x)/(3*x**Rational(3,2) + 3*x - 5), x, oo)", expect: "-1/3"}
+    steps:
+      - do: 分子分母同除以最高次 x^(3/2)
+        skills: [L11, P03a]
+      - do: 其餘項 → 0，得 −1/3
+        skills: [L02]
+    wrong_answers:
+      - pick: −1
+        likely_gap: L11
+        reason: 把 ∞/∞ 當成 1，只看正負號
+        evidence: 推測
+      - pick: "2/3"
+        likely_gap: P03a
+        reason: 誤認 2x 和 3x 是最高次項
+        evidence: 推測
+
+  - id: NTU-110-M1-1316-1b
+    source: {school: 台大, exam: 110 學年微積分1（13–16 班）, number: 1(b), file: "doc/raw/ntu/110__1101M1(13-16)_mid(solution).pdf"}
+    section: "2.3"
+    format: 計算
+    statement: |
+      \lim_{x\to0^+}\left(\frac{\tan 2x}{x}+\frac{1}{\ln x}\right)
+    answer: "2"
+    check: {expr: "limit(tan(2*x)/x + 1/log(x), x, 0, '+')", expect: "2"}
+    steps:
+      - do: x→0⁺ 時 ln x → −∞，所以 1/ln x → 0
+        skills: [P07b]
+      - do: tan 2x / x = (sin 2x / 2x) · 2 / cos 2x → 2
+        skills: [L07, P06a]
+      - do: 兩項極限都存在，可以相加，得 2
+        skills: [L02]
+    wrong_answers:
+      - pick: "1"
+        likely_gap: L07
+        reason: 把 tan 2x / x 直接當成 1，漏了係數 2
+        evidence: 推測
+
+  - id: NTU-106-1A-1b
+    source: {school: 台大, exam: 106 學年上學期微甲（03–04、06–10 班）期中考, number: 1(b), file: "doc/raw/ntu/106__1061A_mid(solution).pdf"}
+    section: "2.3"
+    format: 計算
+    statement: |
+      \lim_{x\to0}\frac{\tan x}{\sqrt{1-\cos 3x}}
+    answer: 極限不存在（右極限 √2/3，左極限 −√2/3）
+    check: {expr: "(limit(tan(x)/sqrt(1 - cos(3*x)), x, 0, '+'), limit(tan(x)/sqrt(1 - cos(3*x)), x, 0, '-'))", expect: "(sqrt(2)/3, -sqrt(2)/3)"}
+    steps:
+      - do: 拆成 (1/cos x)(sin x / x)(x/√(1 − cos 3x))
+        skills: [L07, P08b]
+      - do: "x/√(1 − cos 3x) = (x/(3|x|)) · √((3x)²/(1 − cos 3x))，注意 √(x²) = |x|"
+        skills: [P03b, P01b]
+      - do: (1 − cos u)/u² → 1/2，所以右極限 √2/3、左極限 −√2/3，極限不存在
+        skills: [L07, L06]
+    wrong_answers:
+      - pick: √2/3
+        likely_gap: P03b
+        reason: 把 √(x²) 當成 x，只算到右極限
+        evidence: 評分標準
+        evidence_note: 左右極限各 1 分
+
+  - id: NTU-106-1A-1d
+    source: {school: 台大, exam: 106 學年上學期微甲（03–04、06–10 班）期中考, number: 1(d), file: "doc/raw/ntu/106__1061A_mid(solution).pdf"}
+    section: "2.6"
+    format: 計算
+    statement: |
+      \lim_{x\to+\infty}\left(\sqrt{x+\sqrt{x}}-\sqrt{x-\sqrt{x}}\right)
+    answer: "1"
+    check: {expr: "limit(sqrt(x + sqrt(x)) - sqrt(x - sqrt(x)), x, oo)", expect: "1"}
+    steps:
+      - do: ∞ − ∞ 型，乘共軛式有理化，分子變成 2√x
+        skills: [L11, P03c]
+      - do: 分子分母同除以 √x，得 2/(1 + 1) = 1
+        skills: [P03a, L11]
+    wrong_answers:
+      - pick: "0"
+        likely_gap: L11
+        reason: 把 ∞ − ∞ 當成 0
+        evidence: 推測
+
+  - id: NTU-111-M1-0105-1a
+    source: {school: 台大, exam: 111 學年微積分1（01–05 班）, number: 1(a), file: "doc/raw/ntu/111__1111M1(01-05)_solution.pdf"}
+    section: "2.6"
+    format: 計算
+    statement: |
+      \lim_{x\to-\infty}x\cdot\sin\frac{1}{\sqrt{4x^2+1}}
+    answer: −1/2
+    check: {expr: "limit(x*sin(1/sqrt(4*x**2 + 1)), x, -oo)", expect: "-1/2"}
+    steps:
+      - do: 0 · ∞ 型，拆成 [x/√(4x²+1)] · [sin u / u]，其中 u = 1/√(4x²+1) → 0
+        skills: [L07, P06a]
+      - do: "x→−∞ 時 √(4x²+1) = |x|√(4 + 1/x²) = −x√(4 + 1/x²)，所以 x/√(4x²+1) → −1/2"
+        skills: [L12, P03b]
+    wrong_answers:
+      - pick: "1/2"
+        likely_gap: P03b
+        reason: x→−∞ 時把 √(x²) 當成 x
+        evidence: 推測
+
+  - id: NTU-114-M1-1013-1a
+    source: {school: 台大, exam: 114 學年微積分1（M10–13 班）, number: 1(a), file: "doc/raw/ntu/114__114M1(10-13)_solution.pdf"}
+    section: "2.6"
+    format: 計算
+    statement: |
+      不使用羅必達法則，求 \lim_{x\to-\infty}\frac{10000x+1}{x^2-\cos x}
+    answer: "0"
+    check: {expr: "(limit((10000*x + 1)/(x**2 - 1), x, -oo), limit((10000*x + 1)/(x**2 + 1), x, -oo))", expect: "(0, 0)"}
+    steps:
+      - do: 分子分母同除以 x²
+        skills: [L11]
+      - do: 用 −1 ≤ cos x ≤ 1 得到上下界
+        skills: [P08c, P04b]
+      - do: 上下界極限都是 0，夾擠定理得 0
+        skills: [L05]
+    wrong_answers:
+      - pattern: 用羅必達
+        likely_gap: L05
+        reason: 題目明文禁止使用羅必達（羅必達本身可用：∞/∞ 型，f′/g′ = 10000/(2x + sin x) → 0）
+        evidence: 評分標準
+        evidence_note: 用羅必達 0 分
+      - pick: −∞
+        likely_gap: L11
+        reason: 係數大小不影響，比較的是次數
+        evidence: 推測
+
+  - id: NTU-114-M1-1013-1b
+    source: {school: 台大, exam: 114 學年微積分1（M10–13 班）, number: 1(b), file: "doc/raw/ntu/114__114M1(10-13)_solution.pdf"}
+    section: "2.6"
+    format: 計算
+    statement: |
+      不使用羅必達法則，求 \lim_{x\to\infty}\left(\sqrt{x^4+6x^2+1}-x^2\right)
+    answer: "3"
+    check: {expr: "limit(sqrt(x**4 + 6*x**2 + 1) - x**2, x, oo)", expect: "3"}
+    steps:
+      - do: ∞ − ∞ 型，乘共軛式有理化，分子變成 6x² + 1
+        skills: [L11, P03c]
+      - do: 分子分母同除以 x²，得 6/(1 + 1) = 3
+        skills: [P03a, L11]
+    wrong_answers:
+      - pick: "0"
+        likely_gap: L11
+        reason: 以為 √(x⁴ + …) ≈ x²，相減就是 0
+        evidence: 推測
+      - pick: "6"
+        likely_gap: P03c
+        reason: 有理化後分母只取一個 x²
+        evidence: 推測
+
+  - id: NYCU-110-S1
+    source: {school: 陽明交大, exam: 110 學年微積分甲(一)會考（A 卷）, number: 單選 1, file: doc/raw/nycu/110_exam.pdf}
+    section: "2.3"
+    format: 單選
+    statement: |
+      若 \lim_{x\to2}\frac{x-2}{\sqrt{ax+b}-3}=9，則 a-b=?
+    choices: {A: "-7", B: "0", C: "5", D: "7"}
+    answer: A
+    check: {expr: "(limit((x - 2)/(sqrt(Rational(2,3)*x + Rational(23,3)) - 3), x, 2), Rational(2,3) - Rational(23,3))", expect: "(9, -7)"}
+    steps:
+      - do: 分母有理化，得 (x − 2)(√(ax+b) + 3)/(ax + b − 9)
+        skills: [P03c, L04]
+      - do: 極限存在且不為 0，分母必須含因式 (x − 2)，所以 2a + b = 9
+        skills: [L03, P02b]
+      - do: 約分後代入：6/a = 9，得 a = 2/3、b = 23/3，a − b = −7
+        skills: [P02c, L02]
+    wrong_answers:
+      - pattern: 無從下手
+        likely_gap: L03
+        reason: 不知道「0/0 才可能有有限非零極限」可以反推出條件
+        evidence: 推測
+
+  - id: NYCU-110-M12
+    source: {school: 陽明交大, exam: 110 學年微積分甲(一)會考（A 卷）, number: 多選 12, file: doc/raw/nycu/110_exam.pdf}
+    section: "2.5"
+    format: 多選
+    statement: |
+      下列哪些敘述永遠正確？
+      (A) f 定義在 ℝ 上，若 f(1) > 0 且 f(4) < 0，則存在 1 與 4 之間的 c 使 f(c) = 0
+      (B) 若 f 在 ℝ 上連續，則 |f| 也連續
+      (C) 若 f′(c) 存在，則 f 在 x = c 連續
+      (D) 若 lim_{x→a} |f(x)| = ∞，則 x = a 是 f 的垂直漸近線
+    choices: {A: "f(1) > 0、f(4) < 0 ⇒ 1 與 4 之間有根", B: "f 連續 ⇒ |f| 連續", C: "f′(c) 存在 ⇒ f 在 c 連續", D: "lim |f| = ∞ ⇒ x = a 是垂直漸近線"}
+    answer: BC
+    steps:
+      - do: (A) 錯：中間值定理需要「連續」，反例是 x ≤ 1 時為 1、x > 1 時為 −1 的函數
+        skills: [L10, L09]
+      - do: (B) 對：|f| 是 |x| 與 f 的合成，連續
+        skills: [L09, P06a]
+      - do: (C) 對：可微必連續
+        skills: [D05]
+      - do: (D) 錯：|f| → ∞ 不代表 f 的單邊極限是 ±∞（可能在兩者之間跳動）
+        skills: [L14]
+    wrong_answers:
+      - pick: A
+        likely_gap: L10
+        reason: 套用中間值定理卻忘了檢查連續
+        evidence: 推測
+      - pick: D
+        likely_gap: L14
+        reason: 以為絕對值趨近無窮就等於函數趨近 ±∞
+        evidence: 推測
+    notes: 觀念題，需人工審核。官方詳解對 (D) 的反例較複雜，詳解自己也註明「可以想想有沒有更簡單的」。
+
+  - id: NYCU-107-M11
+    source: {school: 陽明交大, exam: 107 學年微積分甲(一)會考, number: 多選 11, file: doc/raw/nycu/107_exam.pdf}
+    section: "2.5"
+    format: 多選
+    statement: |
+      下列哪些敘述正確？
+      (A) 若 lim_{x→0} f(x) = ∞ 且 lim_{x→0} g(x) = ∞，則 lim_{x→0} (f(x) − g(x)) = 0
+      (B) 方程式 x^{10} − 10x^2 + 8 = 0 在 (0, 10) 有根
+      (C) 若 |f| 在 [0, 1] 可積，則 f 也可積
+      (D) 定義在 ℝ 上的連續函數最多有兩條水平漸近線
+    choices: {A: "lim f = lim g = ∞ ⇒ lim (f − g) = 0", B: "x^{10} − 10x^2 + 8 = 0 在 (0, 10) 有根", C: "|f| 可積 ⇒ f 可積", D: "連續函數最多兩條水平漸近線"}
+    answer: BD
+    check: {expr: "((x**10 - 10*x**2 + 8).subs(x, 0), (x**10 - 10*x**2 + 8).subs(x, 1))", expect: "(8, -1)"}
+    steps:
+      - do: (A) 錯：∞ − ∞ 是不定型，反例 g = f − c 時差為 c
+        skills: [L11]
+      - do: (B) 對：f(0) = 8 > 0、f(1) = −1 < 0，多項式連續，由中間值定理有根
+        skills: [L10]
+      - do: (D) 對：水平漸近線只來自 x→∞ 和 x→−∞ 兩個方向
+        skills: [L15]
+    wrong_answers:
+      - pick: A
+        likely_gap: L11
+        reason: 把 ∞ − ∞ 當成 0
+        evidence: 推測
+      - pattern: 漏選 D
+        likely_gap: L15
+        reason: 不知道水平漸近線最多兩條（分別來自 ±∞）
+        evidence: 推測
+    notes: (C) 涉及可積性（第 5 章），不在範圍內。check 驗算 (B) 的兩個端點值。
+
+  - id: NYCU-107-M12
+    source: {school: 陽明交大, exam: 107 學年微積分甲(一)會考, number: 多選 12, file: doc/raw/nycu/107_exam.pdf}
+    section: "2.8"
+    format: 多選
+    statement: |
+      圖中畫出 f、f′、f″ 三條曲線（曲線 A 遞增、曲線 B 在 x = 5 有最大值、曲線 C 在 x = 4 與 x = 6 有極值）。下列哪些正確？
+      (A) 曲線 B 是 f 的圖形　(B) f 在 x = 5 有局部極大　(C) f 在 (0, 5) 凹口向上　(D) f 在 [0, 10] 上斜率最大的位置在 x = 5
+    choices: {A: "曲線 B 是 f", B: "f 在 x = 5 有局部極大", C: "f 在 (0, 5) 凹口向上", D: "f 在 [0, 10] 斜率最大處在 x = 5"}
+    answer: CD
+    steps:
+      - do: 曲線 C 在 x = 4、6 有極值，但沒有任何曲線在 x = 4、6 等於 0，所以 C 不是 f 也不是 f′；曲線 B 有兩個反曲點，但沒有曲線有兩個零點，所以 B 不是 f。因此 f、f′、f″ 依序是 A、B、C
+        skills: [D04]
+      - do: f′（曲線 B）恆正，f 遞增、沒有局部極值，(B) 錯
+        skills: [D04]
+      - do: f″（曲線 C）在 (0, 5) 為正，凹口向上；f′ 在 x = 5 最大，斜率最大
+        skills: [D04]
+    wrong_answers:
+      - pick: A
+        likely_gap: D04
+        reason: 以「形狀最像函數」判斷，沒有用「導數為 0 ↔ 原函數水平切線」配對
+        evidence: 推測
+      - pick: B
+        likely_gap: D04
+        reason: 把 f′ 的最大值當成 f 的極大值
+        evidence: 推測
+    notes: 題目附圖，App 需另外放圖片。(C) 的凹凸性屬第 4 章；配對 f 與 f′ 的部分是 D04 的好題目。需人工審核。
