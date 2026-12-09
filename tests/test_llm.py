@@ -171,17 +171,19 @@ def test_pasted_problem_goes_through_map_check_and_solution(monkeypatch):
     assert any("SymPy 驗算" in s.value for s in at.success)
 
     click(at, "開始檢查")
-    for _ in range(30):
+    for i in range(30):    # miss the first question, then answer right (options are shuffled)
         if at.session_state.stage != "check":
             break
-        at.radio[0].set_value("A").run()
+        item = at.session_state.check.next_question()
+        wrong = next(k for k in item["choices"] if k != item["answer"])
+        at.radio[0].set_value(item["answer"] if i else wrong).run()
         click(at, "送出")
     assert at.session_state.stage == "plan"
-    click(at, "開始學習" if any(b.label == "開始學習" for b in at.button) else "直接看這題的解法")
+    click(at, "開始學習")
     for _ in range(40):
         if at.session_state.stage != "learn":
             break
-        at.radio[0].set_value("A").run()
+        at.radio[0].set_value(at.session_state.learning.question()["answer"]).run()
         click(at, "送出")
     assert at.session_state.stage == "solve"
     for _ in GOOD["steps"]:

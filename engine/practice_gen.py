@@ -1911,8 +1911,8 @@ def R03_product(r):
     # the factors are written by hand: SymPy would reorder them and the explanation's u, v with them
     return Q(f"f(x) = \\left({L(u)}\\right)\\left({L(v)}\\right)，求 f'({x0})", right,
              [W(sp.Integer(du * dv), "乘積的導數寫成導數的乘積"),
-              W(sp.Integer(du * v0), "只算了 f'g，漏掉 fg'"),
-              W(sp.Integer(u0 * dv), "只算了 fg'，漏掉 f'g")],
+              W(sp.Integer(du * v0), "只算了 u′v，漏掉 uv′"),
+              W(sp.Integer(u0 * dv), "只算了 uv′，漏掉 u′v")],
              f"令 u = {L(u)}、v = {L(v)}：u'({x0}) = {du}、v({x0}) = {v0}、u({x0}) = {u0}、v'({x0}) = {dv}，"
              f"(uv)′ = u′v + uv′ = ({du})({v0}) + ({u0})({dv}) = {right}。",
              check(f"diff(({u})*({v}), x).subs(x, {x0})", right))

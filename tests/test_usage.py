@@ -222,23 +222,26 @@ def click(at, label):
     assert not at.exception
 
 
+def pick(item, right=True):
+    """The letter on screen: options are shuffled, so never assume the answer is A."""
+    return item["answer"] if right else next(k for k in item["choices"] if k != item["answer"])
+
+
 def walk_to_solution(at):
+    """Miss the first check question (so there is something to learn), then answer right."""
     click(at, "看看這題需要哪些能力")
     click(at, "開始檢查")
-    for _ in range(40):
+    for i in range(40):
         if at.session_state.stage != "check":
             break
-        at.radio[0].set_value("A").run()
+        at.radio[0].set_value(pick(at.session_state.check.next_question(), right=i > 0)).run()
         click(at, "送出")
-    if any(b.label == "開始學習" for b in at.button):
-        click(at, "開始學習")
-        for _ in range(40):
-            if at.session_state.stage != "learn":
-                break
-            at.radio[0].set_value("A").run()
-            click(at, "送出")
-    else:
-        click(at, "直接看這題的解法")
+    click(at, "開始學習")
+    for _ in range(40):
+        if at.session_state.stage != "learn":
+            break
+        at.radio[0].set_value(pick(at.session_state.learning.question())).run()
+        click(at, "送出")
     assert at.session_state.stage == "solve"
 
 
