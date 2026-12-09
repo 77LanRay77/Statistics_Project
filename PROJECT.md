@@ -191,6 +191,7 @@ records/              使用紀錄 SQLite（usage.sqlite3 真實、simulated.sql
   - **2026-12-09** 使用說明（`doc/使用說明/`）發布為 GitHub Pages，當作專案主頁：https://77lanray77.github.io/Statistics_Project/ 。由 `.github/workflows/pages.yml` 部署，`main` 上這個資料夾一有改動就自動重新部署；repo 的 Website 欄位也設成這個網址。使用說明刪掉「給架設的人：怎麼開啟 App」（本機 streamlit／gcloud 登入教學），改在頁首放「開啟學習地圖」按鈕連到 Cloud Run；FAQ「連不上 AI 服務」改成稍後再試或告訴負責的同學。
   - 匿名使用紀錄的分組改為**必填的學校、科系下拉選單**（取代可留空的自由填寫班級代碼）：清單在 `data/schools.yaml`（56 所學校＋其他學校；科系各校共用 29 個＋其他科系，可直接增修），先選學校才能選科系；勾選同意但沒選完時，開始按鈕停用並提示。紀錄存成「學校 科系」（`engine/usage_log.py` 的 `load_schools()`、`group_code()`）。使用統計頁、`usage_report.py` 的「班級」改稱「科系」；模擬資料的示範組別改為「示範大學 甲系～丁系」。更新 `doc/功能總覽.md` 與使用說明 FAQ。pytest 124 項全過。
   - 「貼上自己的題目」可以**上傳題目的照片或截圖**（PNG、JPG、WebP、HEIC，10 MB 以內）：圖片與文字一起送 Gemini（`llm.split_problem(image=…, mime_type=…)`，提示詞加「圖片」一節：照原樣讀題、多題時拆指定的那題、看不清楚就回 in_scope=false 並說明）。拆完先顯示讀到的題目與原圖讓學生確認，讀錯可把文字放回文字框修改後重拆；圖片不存檔，使用紀錄只存讀出的文字。實測（合成的極限選擇題圖片）：題目與選項讀對、SymPy 驗算通過，約 8 秒、輸入 5.9k token。還沒用手機拍的真實考卷照片評估準確率。pytest 129 項全過。
+  - 貼題改成**跟 AI 聊天一樣的輸入框**（`st.chat_input(accept_file=True)`）：可以直接貼上截圖（⌘V／Ctrl+V）、拖曳或按迴紋針選照片，Enter 送出；取代原本的文字框＋上傳區＋按鈕（`st.file_uploader` 不支援從剪貼簿貼上）。「讀錯了」改為把讀到的題目預填回輸入框。剪貼簿貼圖由 Streamlit 前端處理，AppTest 測不到，要在瀏覽器實際試。pytest 130 項全過。
 
 ## 未來展望
 

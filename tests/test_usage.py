@@ -252,7 +252,7 @@ def test_app_requires_school_and_department_once_consent_is_given(usage_db):
     assert not start_button(at).disabled                      # no consent: nothing required
     assert at.selectbox(key="_school").disabled
     at.checkbox[0].check().run()
-    assert start_button(at).disabled and at.warning
+    assert start_button(at).disabled and at.warning and at.chat_input[0].disabled
     assert at.selectbox(key="_department").disabled            # pick the school first
     at.selectbox(key="_school").set_value("國立臺北科技大學").run()
     assert start_button(at).disabled

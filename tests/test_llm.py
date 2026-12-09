@@ -129,10 +129,14 @@ def click(at, label):
         assert "\\" not in re.sub(r"\$[^$]*\$", "", m.value), m.value
 
 
+def send_text(at, text):
+    at.chat_input[0].set_value(text).run()
+    assert not at.exception
+
+
 def test_pasted_problem_goes_through_map_check_and_solution(monkeypatch):
     at = run_app(monkeypatch, GOOD)
-    at.text_area[0].input("求 x→2 時 (x²−4)/(x−2) 的極限（測試 1）").run()
-    click(at, "請 AI 拆解這題")
+    send_text(at, "求 x→2 時 (x²−4)/(x−2) 的極限（測試 1）")
     assert at.session_state.stage == "map"
     assert at.session_state.custom_target["ai"]["check"] == "verified"
     assert any("SymPy 驗算" in s.value for s in at.success)
@@ -159,8 +163,7 @@ def test_pasted_problem_goes_through_map_check_and_solution(monkeypatch):
 def test_out_of_scope_problem_stays_on_the_pick_page(monkeypatch):
     reply = {**GOOD, "in_scope": False, "scope_note": "這是積分題", "steps": []}
     at = run_app(monkeypatch, reply)
-    at.text_area[0].input("求 ∫x dx（測試 2）").run()
-    click(at, "請 AI 拆解這題")
+    send_text(at, "求 ∫x dx（測試 2）")
     assert at.session_state.stage == "pick"
     assert any("超出目前的範圍" in w.value for w in at.warning)
 
@@ -193,16 +196,32 @@ def test_image_mime_falls_back_to_the_extension():
     assert llm.image_mime("a.gif", "image/gif") is None
 
 
-def upload(at, data=None, name="題目.png", mime="image/png"):
-    at.file_uploader[0].set_value((name, data or png_bytes(), mime)).run()
-    assert not at.exception
+@pytest.fixture
+def paste_image(monkeypatch):
+    """AppTest can only type into st.chat_input, not attach files: this wraps it so the next run
+    gets one image (with optional text) as if it had been pasted and sent."""
+    import streamlit as st
+    real, pending = st.chat_input, []
+
+    def chat_input(*args, **kwargs):
+        value = real(*args, **kwargs)
+        return pending.pop() if pending else value
+
+    monkeypatch.setattr(st, "chat_input", chat_input)
+
+    def send(at, text="", data=None, name="截圖.png", mime="image/png"):
+        data = data or png_bytes()
+        pending.append(SimpleNamespace(text=text, files=[
+            SimpleNamespace(name=name, type=mime, getvalue=lambda: data)]))
+        at.run()
+        assert not at.exception
+    return send
 
 
-def test_image_problem_is_confirmed_before_the_map(monkeypatch):
+def test_image_problem_is_confirmed_before_the_map(monkeypatch, paste_image):
     at = run_app(monkeypatch, GOOD)
-    assert next(b for b in at.button if b.label == "請 AI 拆解這題").disabled
-    upload(at)
-    click(at, "請 AI 拆解這題")
+    assert at.chat_input[0].proto.accept_file
+    paste_image(at)
     assert at.session_state.stage == "pick" and at.session_state.pending_target
     assert any(s.value == "AI 從圖片讀到的題目" for s in at.subheader)
     click(at, "題目正確，繼續")
@@ -211,22 +230,25 @@ def test_image_problem_is_confirmed_before_the_map(monkeypatch):
     assert "pending_target" not in at.session_state
 
 
-def test_misread_image_puts_the_text_back_for_editing(monkeypatch):
+def test_misread_image_puts_the_text_back_for_editing(monkeypatch, paste_image):
     at = run_app(monkeypatch, GOOD)
-    upload(at)
-    click(at, "請 AI 拆解這題")
+    paste_image(at)
     click(at, "讀錯了，我來修改")
     assert at.session_state.stage == "pick" and "pending_target" not in at.session_state
-    assert at.text_area[0].value == GOOD["statement"]
-    assert at.file_uploader[0].value is None              # the image is dropped
-    click(at, "請 AI 拆解這題")                             # re-split as text: straight to the map
+    assert at.chat_input[0].proto.value == GOOD["statement"]   # pre-filled for the student to fix
+    send_text(at, GOOD["statement"])                           # re-split as text: straight to the map
     assert at.session_state.stage == "map"
 
 
-def test_unreadable_image_says_why(monkeypatch):
+def test_unsupported_image_type_is_refused(monkeypatch, paste_image):
+    at = run_app(monkeypatch, GOOD)
+    paste_image(at, name="動畫.gif", mime="image/gif")
+    assert at.session_state.stage == "pick" and any("不支援" in e.value for e in at.error)
+
+
+def test_unreadable_image_says_why(monkeypatch, paste_image):
     reply = {**GOOD, "in_scope": False, "scope_note": "圖片看不清楚，請重拍或改用文字貼上", "steps": []}
     at = run_app(monkeypatch, reply)
-    upload(at)
-    click(at, "請 AI 拆解這題")
+    paste_image(at)
     assert at.session_state.stage == "pick"
     assert any("沒辦法拆解這題：圖片看不清楚" in w.value for w in at.warning)

@@ -177,10 +177,10 @@ def show_image(data, mime_type):
 
 
 def edit_read_problem():
-    """讀錯了: put what the AI read into the text box for the student to fix, and drop the image
-    (a new uploader key clears it)."""
-    state.paste_text = llm.problem_text(state.pending_target)
-    state.upload_n = state.get("upload_n", 0) + 1
+    """讀錯了: put what the AI read into the input box for the student to fix (the image is
+    not kept: the box clears its files once sent)."""
+    state.paste_input = llm.problem_text(state.pending_target)
+    state.reedit = True
     for key in ("pending_target", "pending_image"):
         state.pop(key, None)
 
@@ -190,7 +190,7 @@ def confirm_read_problem():
     a misread formula would send the whole diagnosis the wrong way."""
     target = state.pending_target
     st.subheader("AI 從圖片讀到的題目")
-    st.caption("請對照圖片確認題目和選項都正確；讀錯的話按「讀錯了，我來修改」，改好文字再拆解一次。")
+    st.caption("請對照圖片確認題目和選項都正確；讀錯的話按「讀錯了，我來修改」，改好文字再送出一次。")
     left, right = st.columns([2, 3])
     with left:
         show_image(*state.pending_image)
@@ -207,28 +207,33 @@ def confirm_read_problem():
 
 
 def paste_tab():
-    st.caption("目前範圍：極限與導數的定義（Stewart 第 2 章）。可以用文字或 LaTeX 寫數學式，"
-               "也可以上傳題目的照片或截圖。")
-    text = st.text_area("貼上題目", height=140, key="paste_text",
-                        placeholder="例如：求 x 趨近 0 時 sin(3x)/x 的極限\n選擇題請把選項一起貼上\n"
-                                    "上傳圖片時可留空；圖中有多題的話，在這裡寫要拆第幾題")
-    image = st.file_uploader(f"上傳題目的照片或截圖（PNG、JPG、WebP、HEIC，{MAX_IMAGE_MB} MB 以內）",
-                             type=list(llm.IMAGE_TYPES), key=f"paste_image_{state.get('upload_n', 0)}",
-                             max_upload_size=MAX_IMAGE_MB)
+    st.caption("目前範圍：極限與導數的定義（Stewart 第 2 章）。可以打字或貼上 LaTeX，也可以像跟 AI 聊天一樣"
+               "直接貼上（⌘V／Ctrl+V）或拖曳題目的截圖、照片；按 Enter 送出，Shift+Enter 換行。"
+               "圖中有好幾題的話，一起打上要拆第幾題。")
+    sent = st.chat_input("貼上題目或截圖，按 Enter 送出", key="paste_input", accept_file=True,
+                         file_type=list(llm.IMAGE_TYPES), max_upload_size=MAX_IMAGE_MB,
+                         disabled=consent_incomplete())
+    if sent:
+        split_pasted(sent.text or "", sent.files[0] if sent.files else None)
+
+
+def split_pasted(text, image):
+    """Send what was pasted (text, an image, or both) to the AI; an image goes to the confirm
+    step first, text straight to the map."""
+    text = text.strip()
     mime = llm.image_mime(image.name, image.type) if image else None
-    if image:
-        show_image(image.getvalue(), mime)
-    if not st.button("請 AI 拆解這題", type="primary",
-                     disabled=not (text.strip() or image) or consent_incomplete()):
-        return
     if image and not mime:
         st.error("不支援這種圖片格式，請改用 PNG 或 JPG。")
         return
+    if image:
+        show_image(image.getvalue(), mime)
+    if text:
+        st.text(text)  # the box empties on send; show what is being split (plain: raw LaTeX)
     with st.spinner("AI 正在拆解題目，大約 10 秒…"):
         try:
-            target, note = analyze(text.strip(), image.getvalue() if image else None, mime)
+            target, note = analyze(text, image.getvalue() if image else None, mime)
         except llm.SplitError as e:
-            st.error(f"AI 的回答格式有問題，請再按一次。（{e}）")
+            st.error(f"AI 的回答格式有問題，請再送出一次。（{e}）")
             return
         except Exception as e:  # noqa: BLE001 - network, credentials, quota
             st.error("連不上 AI 服務。請確認網路正常，並已執行 gcloud auth application-default login。")
@@ -238,7 +243,7 @@ def paste_tab():
         state.pending_target, state.pending_image = target, (image.getvalue(), mime)
         st.rerun()
     elif target:
-        start_pasted(target, text.strip())
+        start_pasted(target, text)
         st.rerun()
     elif image:
         st.warning(f"沒辦法拆解這題：{note}")
@@ -306,9 +311,9 @@ if state.stage == "pick" and state.get("pending_target"):
     confirm_read_problem()
 elif state.stage == "pick":
     consent_box()
-    # back from 讀錯了 (upload_n set): open on the paste tab, where the text is waiting to be fixed
+    # back from 讀錯了: open on the paste tab, where the text is waiting to be fixed
     tab_bank, tab_own = st.tabs(["從題庫選題", "貼上自己的題目"],
-                                default="貼上自己的題目" if state.get("upload_n") else None)
+                                default="貼上自己的題目" if state.get("reedit") else None)
     with tab_bank:
         target_id = st.selectbox(
             "選一題你不會的題目", list(B.targets), key="target_pick",
