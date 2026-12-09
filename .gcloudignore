@@ -1,0 +1,8 @@
+# 上傳到 Cloud Build 的原始碼要排除的檔案（gcloud run deploy --source）
+#!include:.gitignore
+.git/
+.gitignore
+doc/
+tests/
+scripts/
+records/
