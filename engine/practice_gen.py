@@ -2116,6 +2116,173 @@ def R07_logdiff(r):
              check(f"diff(log({f}), x)", right))
 
 
+# y and n for implicit differentiation and n-th derivatives (same names and assumptions as
+# sympy_check.ns, so the checks re-parse to the same symbols)
+Y, N = sp.Symbol("y", real=True), sp.Symbol("n", real=True)
+
+
+def _implicit(a, m, b, c):
+    """F = a xᵐ + b xy + c y²: the terms of dF/dx, so y′ = −(Fx)/(Fy)."""
+    return a * m * x ** (m - 1) + b * Y, b * x + 2 * c * Y
+
+
+def R06_dydx(r):
+    a, m, b, c, k = ri(r, 1, 3), r.choice([2, 3]), ri(r, -3, 3), ri(r, 1, 3), ri(r, 2, 9)
+    F = a * x ** m + b * x * Y + c * Y ** 2
+    fx, fy = _implicit(a, m, b, c)
+    xpart = a * m * x ** (m - 1)
+    right = -fx / fy
+    return Q(f"曲線 {L(F)} = {k}，求 \\frac{{dy}}{{dx}}", right,
+             [W(-xpart / fy, "xy 項的導數只寫了 x·y′，漏掉 y（乘法律少一項）", "R03"),
+              W(-(fx + 2 * c * Y) / (b * x), f"對 {L(c * Y ** 2)} 微分時漏乘 dy/dx"),
+              W((k - fx) / fy, f"常數項 {k} 微分後沒有變成 0"),
+              W(fx / fy, "移項時正負號弄錯")],
+             f"兩邊對 x 微分：{L(xpart)}{_signed(b, '(y + xy′)')} + {L(2 * c * Y)}y′ = 0，"
+             f"所以 ({L(fy)})y' = −({L(fx)})。",
+             check(f"idiff({F - k}, y, x)", right))
+
+
+def R06_slope(r):
+    a, m, b, c = ri(r, 1, 3), r.choice([2, 3]), ri(r, -3, 3), ri(r, 1, 3)
+    x0, y0 = ri(r, -2, 2), ri(r, -2, 2)
+    F = a * x ** m + b * x * Y + c * Y ** 2
+    k = F.subs({x: x0, Y: y0})
+    fx, fy = (e.subs({x: x0, Y: y0}) for e in _implicit(a, m, b, c))
+    if fy == 0 or fx == 0:                    # vertical or horizontal tangent
+        raise Retry
+    slope = sp.Rational(-fx, fy)
+    xpart = a * m * x0 ** (m - 1)
+    normal = r.random() < 0.5
+    right = -1 / slope if normal else slope
+    wrongs = [W(sp.Rational(-xpart, fy), "xy 項只寫了 x·y′，漏掉 y", "R03"),
+              W(sp.Rational(-(fx + 2 * c * y0), b * x0), "對 y² 微分時漏乘 dy/dx")]
+    if normal:
+        wrongs += [W(slope, "把切線斜率當成法線斜率"), W(1 / slope, "法線斜率取倒數時漏了負號")]
+    else:
+        wrongs.append(W(-slope, "移項時正負號弄錯"))
+    if len({right, *(w[0] for w in wrongs)}) < len(wrongs) + 1:
+        raise Retry
+    word = "法線" if normal else "切線"
+    return Q(f"曲線 {L(F)} = {k} 在點 ({x0}, {y0}) 的{word}斜率是多少？", right, wrongs,
+             f"隱函數微分得 y' = −({L(fx)})/({L(fy)}) = {L(slope)}"
+             + (f"；法線斜率是切線斜率的負倒數 {L(right)}。" if normal else "。"),
+             check(f"{'-1/' if normal else ''}(idiff({F - k}, y, x).subs({{x: {x0}, y: {y0}}}))", right))
+
+
+def R06_second(r):
+    a, c = ri(r, 1, 3), ri(r, 1, 3)
+    x0, y0 = ri(r, -3, 3), ri(r, -3, 3)
+    k = a * x0 ** 2 + c * y0 ** 2
+    p = sp.Rational(-a * x0, c * y0)                       # y′ at the point
+    right = sp.Rational(-a, c) * (y0 - x0 * p) / y0 ** 2
+    wrongs = [W(sp.Rational(-a, c * y0), "對 y′ 的式子再微分時把 y 當成常數"),
+              W(-right, "除法律分子的兩項順序相反", "R03"),
+              W(sp.Rational(-a, c) * (y0 + x0 * p) / y0 ** 2, "y′ 的正負號弄錯再代入")]
+    if len({right, *(w[0] for w in wrongs)}) < 4:
+        raise Retry
+    F = a * x ** 2 + c * Y ** 2
+    return Q(f"曲線 {L(F)} = {k} 在點 ({x0}, {y0}) 的 y'' 等於多少？", right, wrongs,
+             f"y' = {L(-a * x / (c * Y))}，在該點是 {L(p)}。再用除法律微分（y 也要乘 y′）："
+             f"y'' = {L(sp.Rational(-a, c))} · (y − xy')/y²，代入得 {L(right)}。",
+             check(f"idiff({F - k}, y, x, 2).subs({{x: {x0}, y: {y0}}})", right))
+
+
+def R08_asin(r):
+    a, m = ri(r, 1, 4), r.choice([1, 2])
+    if a == 1 and m == 1:
+        raise Retry
+    g = a * x ** m
+    dg = sp.diff(g, x)
+    right = dg / sp.sqrt(1 - g ** 2)
+    return Q(f"求 y = {L(sp.asin(g))} 的導數", right,
+             [W(1 / sp.sqrt(1 - g ** 2), f"外層求導後漏乘內層的導數 {L(dg)}", "R05"),
+              W(dg / sp.sqrt(1 + g ** 2), "根號裡的正負號記錯"),
+              W(-dg * sp.cos(g) / sp.sin(g) ** 2, "把 sin⁻¹ 當成 1/sin 求導", "P08d"),
+              W(dg / sp.sqrt(1 - g), "外層代回內層時沒有平方")],
+             f"(sin⁻¹u)′ = 1/√(1 − u²)，u = {L(g)} 代回，再乘內層的導數 {L(dg)}。",
+             check(f"diff(asin({g}), x)", right))
+
+
+def R08_atan(r):
+    a, m, b = ri(r, 1, 3), r.choice([1, 2]), ri(r, -3, 3, exclude=())
+    g = a * x ** m + b
+    if a == 1 and m == 1:          # inner derivative 1: nothing to show about the chain rule
+        raise Retry
+    dg = sp.diff(g, x)
+    right = dg / (1 + g ** 2)
+    return Q(f"求 y = {L(sp.atan(g))} 的導數", right,
+             [W(1 / (1 + g ** 2), f"外層求導後漏乘內層的導數 {L(dg)}", "R05"),
+              W(dg / (1 - g ** 2), "分母的正負號記錯"),
+              W(dg / (1 + g), "外層代回內層時沒有平方"),
+              W(-dg / sp.sin(g) ** 2, "把 tan⁻¹ 當成 1/tan（cot）求導", "P08d")],
+             f"(tan⁻¹u)′ = 1/(1 + u²)，u = {L(g)} 代回，再乘內層的導數 {L(dg)}。",
+             check(f"diff(atan({g}), x)", right))
+
+
+def R08_inverse(r):
+    p, q, b = ri(r, 1, 4), ri(r, -3, 3, exclude=()), r.choice([0, 1, 2, -1])
+    f = x ** 3 + p * x + q
+    a = f.subs(x, b)
+    fb, fa = sp.diff(f, x).subs(x, b), sp.diff(f, x).subs(x, a)
+    right = sp.Rational(1, fb)
+    wrongs = [W(sp.Rational(1, fa), f"(f⁻¹)′(a) 寫成 1/f′(a)，直接用 f′({a}) = {fa}"),
+              W(sp.Integer(fb), f"找到 f′({b}) = {fb} 之後忘了取倒數"),
+              W(-right, "以為反函數的導數要多一個負號")]
+    if len({right, *(w[0] for w in wrongs)}) < 4:
+        raise Retry
+    return Q(f"f(x) = {L(f)} 有反函數 f^{{-1}}，求 (f^{{-1}})'({a})", right, wrongs,
+             f"先找 f(b) = {a} 的 b：b = {b}。(f⁻¹)′({a}) = 1/f′({b}) = 1/{fb}。",
+             check(f"1/diff({f}, x).subs(x, real_roots({f - a})[0])", right))
+
+
+def R09_second(r):
+    c, n = ri(r, 1, 4), ri(r, 2, 4)
+    g = x ** 2 + c
+    d1 = 2 * n * x * g ** (n - 1)
+    right = sp.diff(g ** n, x, 2)
+    return Q(f"y = {L(g ** n)}，求 y''", right,
+             [W(d1 ** 2, "二階導數寫成一階導數的平方"),
+              W(4 * n * (n - 1) * x ** 2 * g ** (n - 2), f"y' = {L(d1)} 是乘積，再微分時只微了 {L(g ** (n - 1))}", "R03"),
+              W(2 * n * g ** (n - 1), f"y' = {L(d1)} 是乘積，再微分時只微了 {L(2 * n * x)}", "R03"),
+              W(2 * n * g ** (n - 1) + 2 * n * (n - 1) * x * g ** (n - 2), f"微分 {L(g ** (n - 1))} 時漏乘內層的導數 2x", "R05")],
+             f"y' = {L(d1)} 是乘積，用乘法律再微分：{L(2 * n * g ** (n - 1))} + {L(2 * n * x)} · "
+             f"{L(sp.diff(g ** (n - 1), x))}。",
+             check(f"diff(({g})**{n}, x, 2)", right))
+
+
+def R09_value(r):
+    b, x0 = ri(r, -3, 3), ri(r, -2, 2, exclude=())
+    s = x0 + b
+    if s not in (1, -1, 2, -2):
+        raise Retry
+    f = x / (x + b)
+    d1, right = sp.Rational(b, s ** 2), sp.Rational(-2 * b, s ** 3)
+    wrongs = [W(d1 ** 2, "二階導數寫成一階導數的平方"),
+              W(-right, "次方 −2 拿下來時漏了負號", "R01"),
+              W(d1, "只微了一次")]
+    if len({right, *(w[0] for w in wrongs)}) < 4:
+        raise Retry
+    return Q(f"f(x) = {L(f)}，求 f''({x0})", right, wrongs,
+             f"除法律：f'(x) = {L(b / (x + b) ** 2)}；再微分：f''(x) = {L(-2 * b / (x + b) ** 3)}，代入 x = {x0}。",
+             check(f"diff({f}, x, 2).subs(x, {x0})", right))
+
+
+def R09_nth(r):
+    a, b = ri(r, 2, 4), ri(r, -5, 5)
+    g = a * x + b
+    right = (-1) ** N * sp.factorial(N) * a ** N / g ** (N + 1)
+    f = 1 / g
+    G = L(g)
+    return Q(f"f(x) = {L(f)}，f 的 n 階導數 f^{{(n)}}(x) 等於什麼？", right,
+             [W(sp.factorial(N) * a ** N / g ** (N + 1), "n 階規律漏了交錯的正負號 (−1)ⁿ"),
+              W((-1) ** N * sp.factorial(N) / g ** (N + 1), f"每次求導漏乘內層的導數 {a}", "R05"),
+              W((-1) ** N * N * a ** N / g ** (N + 1), "係數 1·2·3⋯ 的規律寫成 n，不是 n!"),
+              W((-1) ** N * sp.factorial(N) * a ** N / g ** N, "分母的次方少了 1")],
+             f"f = ({G})^{{-1}}：f′ = −{a}({G})^{{-2}}，f″ = 2·{a}²({G})^{{-3}}，"
+             f"f‴ = −6·{a}³({G})^{{-4}}，規律是 (−1)ⁿ n! {a}ⁿ/({G})^{{n+1}}。",
+             check("Tuple(" + ", ".join(f"diff({f}, x, {k})" for k in range(1, 5)) + ")",
+                   "Tuple(" + ", ".join(str(right.subs(N, k)) for k in range(1, 5)) + ")"))
+
 # Tier 1 uses the first form (the lesson example's form), tier 2 the second, tier 3 any of them.
 FORMS = {
     "P01a": [P01a_add, P01a_sub, P01a_complex],
@@ -2170,4 +2337,7 @@ FORMS = {
     "R05b": [R05b_base, R05b_exp, R05b_value],
     "R04": [R04_product, R04_power, R04_value],
     "R07": [R07_ln, R07_log_base, R07_logdiff],
+    "R06": [R06_dydx, R06_slope, R06_second],
+    "R08": [R08_asin, R08_atan, R08_inverse],
+    "R09": [R09_second, R09_value, R09_nth],
 }

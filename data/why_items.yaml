@@ -899,3 +899,54 @@ items:
       C: {why: "以為和 (2ˣ)′ 一樣是乘 ln 2；換底後 ln 2 在分母，乘和除差很多"}
       D: {why: "換底公式上下顛倒"}
     explain: log_a x = ln x / ln a，常數倍可以提出來：(log_a x)′ = 1/(x ln a)。a = e 時 ln e = 1，就是 (ln x)′ = 1/x。
+
+  - id: WHY-R06
+    node: R06
+    kind: 概念
+    format: 單選
+    statement: 隱函數微分時，為什麼 (y²)′ 是 2y·dy/dx，而 (x²)′ 只是 2x？
+    choices:
+      A: y 是 x 的函數，y² 是外層 u²、內層 y 的合成，連鎖律要乘內層的導數 dy/dx；x 對 x 的導數是 1，所以看不出來
+      B: y 是另一個變數，對 x 微分時 y² 是常數，導數應該是 0
+      C: 只是記號的習慣，寫成 2y 也一樣，dy/dx 可以省略
+      D: y² = y·y 要用乘法律：y′·y + y·y′ = 2y·y′，只有乘積才會多出 dy/dx，像 y³、√y 就不用乘
+    answer: A
+    distractors:
+      B: {why: "把 y 當成常數"}
+      C: {why: "以為 dy/dx 只是記號，可以省略"}
+      D: {why: "以為只有乘積才乘 dy/dx；其實每個含 y 的項都是合成函數，y³、√y 也要乘"}
+    explain: 把 y 寫成 y(x)：[y(x)]² 的導數是 2y(x)·y′(x)。x² 的內層是 x，導數是 1，乘了也看不出來。
+
+  - id: WHY-R08
+    node: R08
+    kind: 概念
+    format: 單選
+    statement: 為什麼 (sin⁻¹x)′ 不是 −cos x / sin²x？
+    choices:
+      A: sin⁻¹x 是 sin 的反函數，不是 1/sin x；−cos x/sin²x 是 (1/sin x)′，也就是 (csc x)′
+      B: 其實兩個式子相等，只是寫法不同
+      C: sin⁻¹x 的 −1 次方要用冪次法則，得到 −(sin x)⁻²，答案少乘了 cos x，所以不對
+      D: 因為 sin⁻¹x 的值域是 [−π/2, π/2]，在這個範圍內 −cos x/sin²x 會變號，要改寫成 1/√(1 − x²)
+    answer: A
+    distractors:
+      B: {why: "以為反函數就是倒數"}
+      C: {why: "仍把 sin⁻¹x 當成 (sin x)⁻¹，只是挑剔少乘了什麼"}
+      D: {why: "以為只是值域造成的正負號問題；兩者根本是不同的函數"}
+    explain: sin⁻¹x 的 −1 代表反函數。y = sin⁻¹x 即 sin y = x，對 x 微分得 cos y·y′ = 1，y′ = 1/cos y = 1/√(1 − x²)。
+
+  - id: WHY-R09
+    node: R09
+    kind: 概念
+    format: 單選
+    statement: 為什麼 f″(x) 不是 [f′(x)]²？
+    choices:
+      A: f″ 是把 f′ 再微分一次。例如 f = x³：f′ = 3x²，f″ = 6x，但 (f′)² = 9x⁴，兩者不同
+      B: 其實一樣，「二階」就是一階導數的平方
+      C: 因為二階導數要乘 2：f″ = 2f′，平方是三階導數才用的
+      D: 因為 [f′(x)]² 要用連鎖律，算出來是 2f′(x)·f″(x)，比 f″ 多了 2f′(x) 這個因子
+    answer: A
+    distractors:
+      B: {why: "二階導數寫成一階導數的平方"}
+      C: {why: "把「二階」當成乘以 2"}
+      D: {why: "把 [f′]² 和它的導數混在一起；[f′]² 本身不用再微分"}
+    explain: f″ = (f′)′，是導數的導數。位置的二階導數是加速度，不是速度的平方。

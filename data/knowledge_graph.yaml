@@ -491,8 +491,7 @@ nodes:
     misconceptions:
       - 對含 y 的項微分時漏乘 dy/dx
       - 常數項微分後沒有變成 0
-      - 求 y″ 時忘了把 y′ 代回
-    draft: true
+      - 求 y″ 時把 y 當成常數，對 y′ 的式子再微分時漏用除法律與 dy/dx
 
   - id: R07
     name: 對數函數的導數與對數微分法
@@ -512,7 +511,6 @@ nodes:
       - 把 sin⁻¹x 當成 1/sin x 求導
       - 分母的根號、正負號記錯
       - (f⁻¹)′(a) 寫成 1/f′(a)
-    draft: true
 
   - id: R09
     name: 高階導數
@@ -522,7 +520,6 @@ nodes:
     misconceptions:
       - 二階導數寫成一階導數的平方
       - n 階規律的正負號或階乘錯
-    draft: true
 
   - id: R10
     name: 相關變率
