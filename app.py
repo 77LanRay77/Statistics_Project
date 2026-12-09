@@ -14,6 +14,7 @@ from engine.render import to_markdown
 from engine.usage_log import UsageLog, group_code, load_schools
 
 CHECK_QUESTIONS = 10  # whole-problem diagnosis budget (98% on simulated students)
+MAX_IMAGE_MB = 10     # photo / screenshot of a problem, sent to Gemini inline
 
 st.set_page_config(page_title="微積分學習地圖", page_icon="🧭", layout="wide")
 
@@ -152,12 +153,97 @@ def ai_client():
 
 
 @st.cache_data(show_spinner=False, max_entries=50)
-def analyze(text):
-    """Split pasted text with the AI. Returns (target, "") or (None, reason it is out of scope)."""
-    data, _ = llm.split_problem(text, B, ai_client())
+def analyze(text, image=None, mime_type=None):
+    """Split pasted text and/or an image with the AI. Returns (target, "") or (None, the reason
+    it can't be split: out of scope, or an unreadable image)."""
+    data, _ = llm.split_problem(text, B, ai_client(), image=image, mime_type=mime_type)
     if not data.get("in_scope", True):
         return None, data.get("scope_note", "")
     return llm.to_target(data, *llm.verify(data)), ""
+
+
+def start_pasted(target, text):
+    state.custom_target = target
+    state.target_id = None
+    start_log(target, "pasted", text)
+    go("map")
+
+
+def show_image(data, mime_type):
+    if mime_type in ("image/heic", "image/heif"):  # browsers other than Safari can't show HEIC
+        st.caption("（HEIC 圖片無法預覽）")
+    else:
+        st.image(data, width=320)
+
+
+def edit_read_problem():
+    """讀錯了: put what the AI read into the text box for the student to fix, and drop the image
+    (a new uploader key clears it)."""
+    state.paste_text = llm.problem_text(state.pending_target)
+    state.upload_n = state.get("upload_n", 0) + 1
+    for key in ("pending_target", "pending_image"):
+        state.pop(key, None)
+
+
+def confirm_read_problem():
+    """After an image is split: show what the AI read next to the image before starting, since
+    a misread formula would send the whole diagnosis the wrong way."""
+    target = state.pending_target
+    st.subheader("AI 從圖片讀到的題目")
+    st.caption("請對照圖片確認題目和選項都正確；讀錯的話按「讀錯了，我來修改」，改好文字再拆解一次。")
+    left, right = st.columns([2, 3])
+    with left:
+        show_image(*state.pending_image)
+    with right:
+        md(target["statement"])
+        if target.get("choices"):
+            show_choices(target["choices"])
+    if st.button("題目正確，繼續", type="primary"):
+        for key in ("pending_target", "pending_image"):
+            state.pop(key, None)
+        start_pasted(target, llm.problem_text(target))
+        st.rerun()
+    st.button("讀錯了，我來修改", on_click=edit_read_problem)
+
+
+def paste_tab():
+    st.caption("目前範圍：極限與導數的定義（Stewart 第 2 章）。可以用文字或 LaTeX 寫數學式，"
+               "也可以上傳題目的照片或截圖。")
+    text = st.text_area("貼上題目", height=140, key="paste_text",
+                        placeholder="例如：求 x 趨近 0 時 sin(3x)/x 的極限\n選擇題請把選項一起貼上\n"
+                                    "上傳圖片時可留空；圖中有多題的話，在這裡寫要拆第幾題")
+    image = st.file_uploader(f"上傳題目的照片或截圖（PNG、JPG、WebP、HEIC，{MAX_IMAGE_MB} MB 以內）",
+                             type=list(llm.IMAGE_TYPES), key=f"paste_image_{state.get('upload_n', 0)}",
+                             max_upload_size=MAX_IMAGE_MB)
+    mime = llm.image_mime(image.name, image.type) if image else None
+    if image:
+        show_image(image.getvalue(), mime)
+    if not st.button("請 AI 拆解這題", type="primary",
+                     disabled=not (text.strip() or image) or consent_incomplete()):
+        return
+    if image and not mime:
+        st.error("不支援這種圖片格式，請改用 PNG 或 JPG。")
+        return
+    with st.spinner("AI 正在拆解題目，大約 10 秒…"):
+        try:
+            target, note = analyze(text.strip(), image.getvalue() if image else None, mime)
+        except llm.SplitError as e:
+            st.error(f"AI 的回答格式有問題，請再按一次。（{e}）")
+            return
+        except Exception as e:  # noqa: BLE001 - network, credentials, quota
+            st.error("連不上 AI 服務。請確認網路正常，並已執行 gcloud auth application-default login。")
+            st.caption(f"{type(e).__name__}: {e}")
+            return
+    if target and image:
+        state.pending_target, state.pending_image = target, (image.getvalue(), mime)
+        st.rerun()
+    elif target:
+        start_pasted(target, text.strip())
+        st.rerun()
+    elif image:
+        st.warning(f"沒辦法拆解這題：{note}")
+    else:
+        st.warning(f"這題超出目前的範圍：{note}")
 
 
 def ai_note(target):
@@ -216,9 +302,13 @@ def learning_record():
 st.title("🧭 微積分學習地圖")
 
 # ── 1. 給題目 ──────────────────────────────────────────────────────
-if state.stage == "pick":
+if state.stage == "pick" and state.get("pending_target"):
+    confirm_read_problem()
+elif state.stage == "pick":
     consent_box()
-    tab_bank, tab_own = st.tabs(["從題庫選題", "貼上自己的題目"])
+    # back from 讀錯了 (upload_n set): open on the paste tab, where the text is waiting to be fixed
+    tab_bank, tab_own = st.tabs(["從題庫選題", "貼上自己的題目"],
+                                default="貼上自己的題目" if state.get("upload_n") else None)
     with tab_bank:
         target_id = st.selectbox(
             "選一題你不會的題目", list(B.targets), key="target_pick",
@@ -235,28 +325,7 @@ if state.stage == "pick":
             go("map")
             st.rerun()
     with tab_own:
-        st.caption("目前範圍：極限與導數的定義（Stewart 第 2 章）。可以用文字或 LaTeX 寫數學式。")
-        text = st.text_area("貼上題目", height=140,
-                            placeholder="例如：求 x 趨近 0 時 sin(3x)/x 的極限\n選擇題請把選項一起貼上")
-        if st.button("請 AI 拆解這題", type="primary", disabled=not text.strip() or consent_incomplete()):
-            with st.spinner("AI 正在拆解題目，大約 10 秒…"):
-                try:
-                    target, note = analyze(text.strip())
-                except llm.SplitError as e:
-                    target, note = None, None
-                    st.error(f"AI 的回答格式有問題，請再按一次。（{e}）")
-                except Exception as e:  # noqa: BLE001 - network, credentials, quota
-                    target, note = None, None
-                    st.error("連不上 AI 服務。請確認網路正常，並已執行 gcloud auth application-default login。")
-                    st.caption(f"{type(e).__name__}: {e}")
-            if target:
-                state.custom_target = target
-                state.target_id = None
-                start_log(target, "pasted", text.strip())
-                go("map")
-                st.rerun()
-            elif note is not None:
-                st.warning(f"這題超出目前的範圍：{note}")
+        paste_tab()
 
 # ── 2. 能力地圖 ────────────────────────────────────────────────────
 elif state.stage == "map":

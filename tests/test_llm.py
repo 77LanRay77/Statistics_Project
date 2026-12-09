@@ -163,3 +163,70 @@ def test_out_of_scope_problem_stays_on_the_pick_page(monkeypatch):
     click(at, "請 AI 拆解這題")
     assert at.session_state.stage == "pick"
     assert any("超出目前的範圍" in w.value for w in at.warning)
+
+
+# ── Images ─────────────────────────────────────────────────────────────────────
+
+def png_bytes():
+    import io
+    from PIL import Image
+    buf = io.BytesIO()
+    Image.new("RGB", (40, 20), "white").save(buf, format="PNG")
+    return buf.getvalue()
+
+
+def test_image_is_sent_with_the_text_or_a_default_request():
+    client = fake_client()
+    llm.split_problem("拆第 2 題", B, client, image=b"img", mime_type="image/png")
+    llm.split_problem("", B, client, image=b"img", mime_type="image/jpeg")
+    (part, text), (part2, text2) = (c.contents for c in client.models.calls)
+    assert part.inline_data.data == b"img" and part.inline_data.mime_type == "image/png"
+    assert text == "拆第 2 題" and text2 == llm.IMAGE_ONLY_PROMPT
+    assert part2.inline_data.mime_type == "image/jpeg"
+    assert "## 圖片" in client.models.calls[0].config.system_instruction
+
+
+def test_image_mime_falls_back_to_the_extension():
+    assert llm.image_mime("a.png", "image/png") == "image/png"
+    assert llm.image_mime("IMG_1.HEIC", "") == "image/heic"
+    assert llm.image_mime("a.JPG", "application/octet-stream") == "image/jpeg"
+    assert llm.image_mime("a.gif", "image/gif") is None
+
+
+def upload(at, data=None, name="題目.png", mime="image/png"):
+    at.file_uploader[0].set_value((name, data or png_bytes(), mime)).run()
+    assert not at.exception
+
+
+def test_image_problem_is_confirmed_before_the_map(monkeypatch):
+    at = run_app(monkeypatch, GOOD)
+    assert next(b for b in at.button if b.label == "請 AI 拆解這題").disabled
+    upload(at)
+    click(at, "請 AI 拆解這題")
+    assert at.session_state.stage == "pick" and at.session_state.pending_target
+    assert any(s.value == "AI 從圖片讀到的題目" for s in at.subheader)
+    click(at, "題目正確，繼續")
+    assert at.session_state.stage == "map"
+    assert at.session_state.custom_target["statement"] == GOOD["statement"]
+    assert "pending_target" not in at.session_state
+
+
+def test_misread_image_puts_the_text_back_for_editing(monkeypatch):
+    at = run_app(monkeypatch, GOOD)
+    upload(at)
+    click(at, "請 AI 拆解這題")
+    click(at, "讀錯了，我來修改")
+    assert at.session_state.stage == "pick" and "pending_target" not in at.session_state
+    assert at.text_area[0].value == GOOD["statement"]
+    assert at.file_uploader[0].value is None              # the image is dropped
+    click(at, "請 AI 拆解這題")                             # re-split as text: straight to the map
+    assert at.session_state.stage == "map"
+
+
+def test_unreadable_image_says_why(monkeypatch):
+    reply = {**GOOD, "in_scope": False, "scope_note": "圖片看不清楚，請重拍或改用文字貼上", "steps": []}
+    at = run_app(monkeypatch, reply)
+    upload(at)
+    click(at, "請 AI 拆解這題")
+    assert at.session_state.stage == "pick"
+    assert any("沒辦法拆解這題：圖片看不清楚" in w.value for w in at.warning)

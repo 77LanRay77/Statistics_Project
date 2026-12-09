@@ -1,5 +1,5 @@
-"""Split a pasted calculus problem into solution steps labelled with knowledge-graph nodes,
-using Gemini on Vertex AI.
+"""Split a pasted calculus problem (text, a photo / screenshot, or both) into solution steps
+labelled with knowledge-graph nodes, using Gemini on Vertex AI.
 
 The result has the same shape as a target problem in data/target_problems.yaml
 (statement, choices, steps[].do / steps[].skills, answer), so the ability map, the diagnosis
@@ -14,11 +14,15 @@ Credentials: `gcloud auth application-default login` (no API key) on a laptop; o
 """
 import json
 import os
+from pathlib import Path
 
 from .sympy_check import check_untrusted
 
 DEFAULT_MODEL = "gemini-3.8-flash"
 FORMATS = ["單選", "多選", "填充", "計算", "證明"]
+IMAGE_TYPES = {"png": "image/png", "jpg": "image/jpeg", "jpeg": "image/jpeg", "webp": "image/webp",
+               "heic": "image/heic", "heif": "image/heif"}  # extension -> MIME type Gemini accepts
+IMAGE_ONLY_PROMPT = "請拆解圖片中的題目。"
 
 # Few-shot examples: different sections and formats. When one of them is the problem being
 # evaluated (leave-one-out), the next spare takes its place.
@@ -99,6 +103,12 @@ Stewart 第 2 章「極限與導數」（2.2–2.8）以及它的先備知識。
 - 只有整題都和這些節點無關（例如純積分題、最佳化應用題）時，in_scope 才設為 false，scope_note 用一句話說明原因，steps 留空陣列。
 - 完全在範圍內時 scope_note 填空字串。
 
+## 圖片
+學生可能上傳題目的照片或截圖（也可能同時附上文字說明）。
+- 先仔細讀出圖中的題目與選項，照原樣寫進 statement 與 choices，不要自己改題或補條件。
+- 圖中有好幾題時，拆學生文字指定的那一題；沒有指定就拆第一題，並在 scope_note 寫「圖中有多題，只拆第一題」。
+- 圖片看不清楚、被裁掉，或圖中沒有數學題時，in_scope 設為 false，scope_note 說明原因（例如「圖片看不清楚，請重拍或改用文字貼上」）。
+
 ## 知識圖譜節點（id｜名稱｜學會代表能做到｜直接先備）
 {nodes}
 
@@ -170,16 +180,29 @@ def parse_response(text, bank):
     return data
 
 
-def split_problem(text, bank, client=None, model=None, exclude=None):
-    """Ask the model to split `text`. `exclude` drops one target from the few-shot examples
-    (used when evaluating on that target). Returns (data, usage) where usage has token
-    counts for cost tracking."""
+def image_mime(filename, mime_type=""):
+    """The MIME type to send for an uploaded image (browsers leave it empty for some HEIC files),
+    or None if it is not a type Gemini reads."""
+    if mime_type in IMAGE_TYPES.values():
+        return mime_type
+    return IMAGE_TYPES.get(Path(filename).suffix.lower().lstrip("."))
+
+
+def split_problem(text, bank, client=None, model=None, exclude=None, image=None, mime_type=None):
+    """Ask the model to split `text`, and the problem in `image` (bytes of type `mime_type`)
+    when one is given. `exclude` drops one target from the few-shot examples (used when
+    evaluating on that target). Returns (data, usage) where usage has token counts for cost
+    tracking."""
     from google.genai import types
 
     client = client or make_client()
+    contents = text
+    if image:
+        contents = [types.Part.from_bytes(data=image, mime_type=mime_type),
+                    text.strip() or IMAGE_ONLY_PROMPT]
     response = client.models.generate_content(
         model=model or model_name(),
-        contents=text,
+        contents=contents,
         config=types.GenerateContentConfig(
             system_instruction=build_prompt(bank, exclude),
             response_mime_type="application/json",
