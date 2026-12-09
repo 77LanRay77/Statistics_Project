@@ -27,3 +27,7 @@ records/*.sqlite3-shm
 
 # 若要開「公開」repo，取消下面這行的註解：題目是逐字抄錄的考古題，公開前需改寫或取得授權
 # data/target_problems.yaml
+
+# Streamlit 啟動時自動建立的 AI 助手指引捷徑（指向本機 .venv）
+.agents/
+.claude/skills/
