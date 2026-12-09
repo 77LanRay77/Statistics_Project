@@ -505,7 +505,7 @@ nodes:
   - id: R08
     name: 反函數與反三角函數的導數
     can_do: 會 sin⁻¹、cos⁻¹、tan⁻¹ 的導數並結合連鎖律；能用 (f⁻¹)′(a) = 1/f′(f⁻¹(a)) 求反函數在某點的導數
-    source: Stewart 3.5、3.6（反函數導數的節次待核對）
+    source: Stewart 3.5、3.6（反三角函數）；反函數的導數見 OpenStax《Calculus Vol. 1》3.7（Stewart 的節次未確認）
     prereqs: [R05, P08d]
     misconceptions:
       - 把 sin⁻¹x 當成 1/sin x 求導

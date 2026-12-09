@@ -2299,19 +2299,19 @@ items:
     node: R08
     kind: 應用
     format: 單選
-    statement: f(x) = \tan^{-1}(x^{2})，f′(x) 等於什麼？
+    statement: f(x) = (\sin^{-1} x)^{2}，求 f'\left(\frac{1}{2}\right)
     choices:
-      A: "\\frac{2x}{1 + x^{4}}"
-      B: "\\frac{1}{1 + x^{4}}"
-      C: "\\frac{2x}{1 + x^{2}}"
-      D: "\\frac{2x}{1 - x^{4}}"
+      A: "\\frac{2\\pi}{3\\sqrt{3}}"
+      B: "\\frac{\\pi}{3}"
+      C: "\\frac{10\\pi}{3\\sqrt{3}}"
+      D: "\\frac{2\\pi}{3\\sqrt{5}}"
     answer: A
-    check: {expr: "diff(atan(x**2), x)", expect: "2*x/(1 + x**4)"}
+    check: {expr: "diff(asin(x)**2, x).subs(x, Rational(1, 2))", expect: "2*pi/(3*sqrt(3))"}
     distractors:
-      B: {why: 外層求導後漏乘內層的導數 2x, points_to: R05}
-      C: {why: 外層 1/(1 + u²) 代回時沒有把 u = x² 平方}
-      D: {why: 分母的正負號記錯}
-    explain: (tan⁻¹u)′ = 1/(1 + u²)，u = x² 代回得 1/(1 + x⁴)，再乘內層的導數 2x。
+      B: {why: 外層 u² 求導後漏乘內層 sin⁻¹x 的導數, points_to: R05}
+      C: {why: "sin⁻¹(1/2) 取成 5π/6，超出值域 [−π/2, π/2]", points_to: P08d}
+      D: {why: 根號裡的正負號記錯，寫成 √(1 + x²)}
+    explain: sin⁻¹(1/2) = π/6（值域是 [−π/2, π/2]）。f′(x) = 2 sin⁻¹x · 1/√(1 − x²)，f′(1/2) = 2 · (π/6) ÷ (√3/2) = 2π/(3√3)。
   - id: PRB-R08-3
     node: R08
     kind: 應用
