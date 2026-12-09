@@ -35,7 +35,7 @@ def test_items_are_well_formed_and_verified(node, bank):
             for d in item["distractors"].values():
                 assert d["why"] and d.get("points_to", node) in bank.nodes
             if "check" in item:
-                ok, got = evaluate(item["check"]["expr"], item["check"]["expect"])
+                ok, got = evaluate(item["check"]["expr"], item["check"]["expect"], curve=item["check"].get("curve"))
                 assert ok, (item["id"], item["check"], got)
             for text in [item["statement"], *choices.values()]:
                 outside = re.sub(r"\$[^$]*\$", "", to_markdown(text))

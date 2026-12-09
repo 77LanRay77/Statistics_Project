@@ -40,7 +40,8 @@ CLASSES = {  # code -> (relative size, planted weak nodes)
     "": (0.5, []),
 }
 # 0.45 was too weak to find reliably: over seeds 1–8 only one found two planted weaknesses.
-# With 0.6, seeds 1–7 all find at least one (five find two or more), and none flags a wrong node.
+# With 0.6 (per-node draws since 2026-12-10), seeds 1–8 flag no wrong node; six find two or more,
+# seed 2 finds one and seed 6 none.
 WEAK_GAP = 0.6
 SLIP, GUESS, LEARN = 0.05, 0.25, 0.7
 
@@ -59,10 +60,14 @@ class NoisyStudent(SimulatedStudent):
 
 
 def make_student(bank, rng, weak):
+    # Each node's gap comes from its own generator (student base + node id) and the shared rng is
+    # drawn exactly once, so publishing new nodes leaves the rest of the simulated data unchanged.
+    base = rng.random()
     gaps = {}
     for n in bank.nodes:
-        if rng.random() < (WEAK_GAP if n in weak else BASE_GAP):
-            gaps[n] = rng.choice("BC")
+        nrng = random.Random(f"{base}-{n}")
+        if nrng.random() < (WEAK_GAP if n in weak else BASE_GAP):
+            gaps[n] = nrng.choice("BC")
     return NoisyStudent(bank, gaps, rng)
 
 

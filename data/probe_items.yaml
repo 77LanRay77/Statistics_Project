@@ -1254,6 +1254,108 @@ items:
       D: {why: 只算了 Δx}
     explain: 斜率 = (8 − 2)/(3 − 1) = 3。
 
+  # ───────────── P04a 解方程式（2026-12-10，微分範圍擴充批次 4）─────────────
+  - id: PRB-P04a-1
+    node: P04a
+    kind: 概念
+    format: 單選
+    statement: 方程式 \sqrt{x + 2} = x 的解是什麼？
+    choices: {A: "x = 2", B: "x = 2 \\text{ 或 } x = -1", C: "x = -2 \\text{ 或 } x = 1", D: "無解"}
+    answer: A
+    check: {expr: "solveset(sqrt(x + 2) - x, x, Reals)", expect: "FiniteSet(2)"}
+    distractors:
+      B: {why: 平方後得到 x = 2、−1，沒有代回檢查；x = −1 代回左邊是 1、右邊是 −1，是增根}
+      C: {why: x² − x − 2 因式分解的正負號弄錯, points_to: P02b}
+      D: {why: 兩邊平方時右邊漏了平方，得到 x + 2 = x}
+    explain: 兩邊平方得 x + 2 = x²，即 (x − 2)(x + 1) = 0。代回原式：x = 2 時 2 = 2 成立；x = −1 時左邊 1、右邊 −1，不成立，是增根。
+  - id: PRB-P04a-2
+    node: P04a
+    kind: 應用
+    format: 單選
+    statement: 在區間 [0, π] 中，4^{\sin x} - 3 \cdot 2^{\sin x} + 2 = 0 的所有解是什麼？
+    choices:
+      A: "0, \\frac{\\pi}{2}, \\pi"
+      B: "0, \\frac{\\pi}{2}"
+      C: "\\frac{\\pi}{2}"
+      D: "無解"
+    answer: A
+    check: {expr: "solveset(4**sin(x) - 3*2**sin(x) + 2, x, Interval(0, pi))", expect: "FiniteSet(0, pi/2, pi)"}
+    distractors:
+      B: {why: sin x = 0 只寫了 x = 0，漏了區間內的 x = π}
+      C: {why: "以為 2^{\\sin x} = 1 無解，忘了 2⁰ = 1", points_to: P07a}
+      D: {why: "u² − 3u + 2 分解成 (u + 1)(u + 2)，以為 2^{\\sin x} 不會是負數而無解", points_to: P02b}
+    explain: 令 u = 2^{\sin x}，方程式變成 u² − 3u + 2 = (u − 1)(u − 2) = 0。u = 1 時 sin x = 0，x = 0、π；u = 2 時 sin x = 1，x = π/2。
+  - id: PRB-P04a-3
+    node: P04a
+    kind: 應用
+    format: 單選
+    statement: 在區間 (0, 2π) 中，\sin x \cdot \ln x = \sin x 的所有解是什麼？
+    choices:
+      A: "e, \\pi"
+      B: "e"
+      C: "1, \\pi"
+      D: "\\frac{\\pi}{2}, e"
+    answer: A
+    check: {expr: "solveset(sin(x)*log(x) - sin(x), x, Interval.open(0, 2*pi))", expect: "FiniteSet(E, pi)"}
+    distractors:
+      B: {why: 兩邊同除以 sin x，漏了 sin x = 0 的解}
+      C: {why: 把 ln x = 1 解成 x = 1；ln 1 = 0，ln x = 1 的解是 e, points_to: P07a}
+      D: {why: 把 sin x = 0 的解記成 π/2, points_to: P08a}
+    explain: 移項提出公因式：sin x (ln x − 1) = 0。sin x = 0 在 (0, 2π) 中只有 x = π；ln x = 1 得 x = e ≈ 2.72，也在區間內。
+
+  # ───────────── P10a 幾何關係式 ─────────────
+  - id: PRB-P10a-1
+    node: P10a
+    kind: 概念
+    format: 單選
+    statement: 倒立的圓錐形水槽，高 10、頂面半徑 4。水深 h 時，水面半徑 r 和 h 的關係是什麼？
+    choices:
+      A: "r = \\frac{2h}{5}"
+      B: "r = \\frac{5h}{2}"
+      C: "r = h - 6"
+      D: "r = 4"
+    answer: A
+    check: {expr: "solve(Eq(y/h, Rational(4, 10)), y)[0]", expect: "2*h/5"}
+    distractors:
+      B: {why: 相似三角形的對應邊放錯，寫成 r/h = 10/4}
+      C: {why: 以為半徑和水深相差固定的量；相似三角形是比例相等，不是差相等}
+      D: {why: 把水面半徑當成頂面半徑，沒有隨水深改變}
+    explain: 水的部分和整個水槽是相似的圓錐，對應邊成比例：r/h = 4/10，所以 r = 2h/5。
+  - id: PRB-P10a-2
+    node: P10a
+    kind: 應用
+    format: 單選
+    statement: 倒立的圓錐形水槽，高 10、頂面半徑 4。水深 h 時，水的體積 V 用 h 表示是多少？
+    choices:
+      A: "\\frac{4\\pi h^{3}}{75}"
+      B: "\\frac{4\\pi h^{3}}{25}"
+      C: "\\frac{25\\pi h^{3}}{12}"
+      D: "\\frac{16\\pi h}{3}"
+    answer: A
+    check: {expr: "Rational(1, 3)*pi*(2*h/5)**2*h", expect: "4*pi*h**3/75"}
+    distractors:
+      B: {why: 圓錐體積公式少了 1/3，記成 πr²h}
+      C: {why: 相似三角形的對應邊放錯，用了 r = 5h/2}
+      D: {why: 水面半徑仍用頂面半徑 4，沒有用相似三角形換成 h}
+    explain: 相似三角形得 r = 2h/5，代入 V = (1/3)πr²h = (1/3)π(4h²/25)h = 4πh³/75。
+  - id: PRB-P10a-3
+    node: P10a
+    kind: 應用
+    format: 單選
+    statement: 球形氣球的直徑是 D，它的體積 V 用 D 表示是多少？
+    choices:
+      A: "\\frac{\\pi D^{3}}{6}"
+      B: "\\frac{4\\pi D^{3}}{3}"
+      C: "\\pi D^{2}"
+      D: "\\frac{2\\pi D^{3}}{3}"
+    answer: A
+    check: {expr: "Rational(4, 3)*pi*(x/2)**3", expect: "pi*x**3/6"}
+    distractors:
+      B: {why: 把直徑 D 當成半徑代入 (4/3)πr³}
+      C: {why: 把球的表面積 4πr² 當成體積}
+      D: {why: (D/2)³ 算成 D³/2，分母沒有一起三次方, points_to: P01a}
+    explain: 半徑 r = D/2，V = (4/3)π(D/2)³ = (4/3)π · D³/8 = πD³/6。
+
   # ═════════════ 第三批：其餘極限與導數節點（2026-10-30）═════════════
 
   # ───────────── L01 極限的直觀意義與單邊極限 ─────────────
@@ -2380,3 +2482,104 @@ items:
       C: {why: 係數 1·2·3⋯ 的規律寫成 n，不是 n!}
       D: {why: 分母的次方少了 1}
     explain: f = (1 − x)⁻¹；f′ = (1 − x)⁻²（−1 和內層導數 −1 相乘為正），f″ = 2(1 − x)⁻³，f‴ = 6(1 − x)⁻⁴，規律是 n!/(1 − x)^{n+1}。
+
+  # ───────────── R10 相關變率（2026-12-10，微分範圍擴充批次 4）─────────────
+  - id: PRB-R10-1
+    node: R10
+    kind: 概念
+    format: 單選
+    statement: x、y 都是時間 t 的函數，且 x^{2} + y^{2} = 100。兩邊對 t 微分，得到什麼？
+    choices:
+      A: "2x\\frac{dx}{dt} + 2y\\frac{dy}{dt} = 0"
+      B: "2x + 2y = 0"
+      C: "2x\\frac{dx}{dt} + 2y\\frac{dy}{dt} = 100"
+      D: "2x\\frac{dy}{dt} + 2y\\frac{dx}{dt} = 0"
+    answer: A
+    distractors:
+      B: {why: x²、y² 對 t 微分時漏乘 dx/dt、dy/dt, points_to: R06}
+      C: {why: 常數 100 微分後沒有變成 0}
+      D: {why: 把 x、y 的變化率放錯位置；x² 的導數是 2x·dx/dt}
+    explain: x 是 t 的函數，x² 是外層 u²、內層 x(t) 的合成，對 t 微分得 2x·dx/dt；y² 同理，常數 100 的導數是 0。
+  - id: PRB-R10-2
+    node: R10
+    kind: 應用
+    format: 單選
+    statement: 長 10 m 的梯子靠在垂直的牆上，底端以 2 m/s 的速率離開牆。底端離牆 6 m 時，頂端沿牆移動的速率 dy/dt 是多少 m/s？（y 是頂端的高度）
+    choices:
+      A: "-\\frac{3}{2}"
+      B: "-\\frac{3}{4}"
+      C: "0"
+      D: "-2"
+    answer: A
+    check: {expr: "(diff(sqrt(100 - x**2), x)*2).subs(x, 6)", expect: "-3/2"}
+    distractors:
+      B: {why: x² 對 t 微分時漏乘 dx/dt, points_to: R06}
+      C: {why: 先把 x = 6、y = 8 代入再微分，常數的導數都是 0}
+      D: {why: 畢氏定理寫成 x + y = 10，關係式列錯, points_to: P10a}
+    explain: x² + y² = 100，x = 6 時 y = 8。對 t 微分：2x·dx/dt + 2y·dy/dt = 0，即 2·6·2 + 2·8·dy/dt = 0，dy/dt = −3/2（負號表示往下滑）。
+  - id: PRB-R10-3
+    node: R10
+    kind: 應用
+    format: 單選
+    statement: 倒立的圓錐形水槽，高 10 m、頂面半徑 4 m，水以每分鐘 2 m³ 的速率流出。水深 5 m 時，水深的變化率 dh/dt 是多少 m/min？
+    choices:
+      A: "-\\frac{1}{2\\pi}"
+      B: "\\frac{1}{2\\pi}"
+      C: "-\\frac{8}{625\\pi}"
+      D: "-\\frac{3}{2\\pi}"
+    answer: A
+    check: {expr: "(-2/diff(4*pi*h**3/75, h)).subs(h, 5)", expect: "-1/(2*pi)"}
+    distractors:
+      B: {why: 水在流出，dV/dt 應該是 −2，沒有加負號}
+      C: {why: 相似三角形的對應邊放錯，用了 r = 5h/2, points_to: P10a}
+      D: {why: 先把水深 5 m 時的半徑 r = 2 代入再微分，把會變的 r 當成常數}
+    explain: 相似三角形得 r = 2h/5，V = (1/3)πr²h = 4πh³/75。對 t 微分：dV/dt = (4π/25)h²·dh/dt。代入 dV/dt = −2、h = 5：−2 = 4π·dh/dt，dh/dt = −1/(2π)。
+
+  # ───────────── R11 線性近似與微分 ─────────────
+  - id: PRB-R11-1
+    node: R11
+    kind: 概念
+    format: 單選
+    statement: y = x^{2}，x 從 3 變到 3.1。實際的變化量 Δy 和微分 dy 分別是多少？
+    choices:
+      A: "\\Delta y = 0.61,\\ dy = 0.6"
+      B: "\\Delta y = 0.6,\\ dy = 0.61"
+      C: "\\Delta y = 0.61,\\ dy = 6"
+      D: "\\Delta y = 9.61,\\ dy = 0.6"
+    answer: A
+    check: {expr: "Tuple(Rational(31, 10)**2 - 9, diff(x**2, x).subs(x, 3)*Rational(1, 10))", expect: "Tuple(61/100, 3/5)"}
+    distractors:
+      B: {why: dy 和 Δy 混淆；Δy 是 f(3.1) − f(3)，dy 是 f′(3)·dx}
+      C: {why: dy 只算了 f′(3)，忘了乘 dx = 0.1}
+      D: {why: Δy 寫成 f(3.1)，忘了減掉 f(3)}
+    explain: Δy = 3.1² − 3² = 9.61 − 9 = 0.61；dy = f′(3)·dx = 6 × 0.1 = 0.6。dy 是沿切線的變化量，和 Δy 很接近但不相等。
+  - id: PRB-R11-2
+    node: R11
+    kind: 應用
+    format: 單選
+    statement: f(x) = \sqrt{1 + 3x} 在 x = 0 的線性近似 L(x) 是什麼？
+    choices:
+      A: "1 + \\frac{3x}{2}"
+      B: "1 + \\frac{x}{2}"
+      C: "1 - \\frac{3x}{2}"
+      D: "1 + 3x"
+    answer: A
+    check: {expr: "sqrt(1 + 3*x).subs(x, 0) + diff(sqrt(1 + 3*x), x).subs(x, 0)*x", expect: "1 + 3*x/2"}
+    distractors:
+      B: {why: 連鎖律漏乘內層 1 + 3x 的導數 3, points_to: R05}
+      C: {why: 點斜式寫成 f(a) + f′(a)(a − x)，x − a 的順序弄反, points_to: P09a}
+      D: {why: 把 (√u)′ 寫成 1/√u，漏了 1/2, points_to: R01}
+    explain: f(0) = 1，f′(x) = 3/(2√(1 + 3x))，f′(0) = 3/2。L(x) = f(0) + f′(0)(x − 0) = 1 + 3x/2。
+  - id: PRB-R11-3
+    node: R11
+    kind: 應用
+    format: 單選
+    statement: 用 f(x) = \sqrt{x^{2} + 9} 在 x = 4 的線性近似，估計 f(4.1) 約是多少？
+    choices: {A: "5.08", B: "5.01", C: "4.92", D: "3"}
+    answer: A
+    check: {expr: "(sqrt(x**2 + 9) + diff(sqrt(x**2 + 9), x)*(Rational(41, 10) - x)).subs(x, 4)", expect: "127/25"}
+    distractors:
+      B: {why: 連鎖律漏乘內層 x² + 9 的導數 2x，f′(4) 算成 1/10, points_to: R05}
+      C: {why: 點斜式的 x − a 寫成 a − x，正負號弄反, points_to: P09a}
+      D: {why: 切點選了好算的 x = 0，但離 4.1 太遠，近似值很不準}
+    explain: f(4) = 5，f′(x) = x/√(x² + 9)，f′(4) = 4/5。f(4.1) ≈ 5 + (4/5)(0.1) = 5.08（實際值約 5.0804）。

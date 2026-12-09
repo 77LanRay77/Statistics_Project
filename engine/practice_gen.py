@@ -13,7 +13,9 @@ independently (tests/test_practice.py runs every check over many seeds).
 
 generate(node, tier, seed) is deterministic: the same seed gives the same item.
 """
+import decimal
 import random
+import re
 
 import sympy as sp
 
@@ -980,6 +982,179 @@ def P09a_two_points(r):
               W(ln(m * x + y1), "直接把 y₁ 當截距")],
              "斜率 = (y₂ − y₁)/(x₂ − x₁)，再用點斜式。",
              check(f"Tuple(({right}).subs(x, {x1}), ({right}).subs(x, {x2}))", f"Tuple({y1}, {y2})"))
+
+
+# ── P04a 解方程式 ──
+
+def _fs(values):
+    """Check text for a set of solutions: FiniteSet(0, pi/6)."""
+    return f"FiniteSet({', '.join(str(v) for v in values)})"
+
+
+def T(e):
+    """L(e) with simple function arguments unbracketed: \\sin^{2} x, \\ln 3 (not \\ln{\\left(3 \\right)})."""
+    return re.sub(r"\\(sin|cos|tan|ln)(\^\{\d+\})?\{\\left\((\w+) \\right\)\}", r"\\\1\2 \3", L(e))
+
+
+def _listing(values):
+    return "、".join(T(v) for v in sorted(values, key=float))
+
+
+def _trig_solutions(fn, v):
+    """All x in [0, 2π) with fn(x) = v, for fn sin or cos and a special value v."""
+    base = sp.asin(v) if fn is sp.sin else sp.acos(v)
+    other = sp.pi - base if fn is sp.sin else 2 * sp.pi - base
+    norm = [s + 2 * sp.pi if s < 0 else 0 if s == 2 * sp.pi else s for s in (base, other)]
+    return sp.FiniteSet(*norm)
+
+
+def P04a_trig_factor(r):
+    fn = r.choice([sp.sin, sp.cos])
+    other = sp.cos if fn is sp.sin else sp.sin
+    v = r.choice([sp.Rational(1, 2), -sp.Rational(1, 2), sp.sqrt(3) / 2, sp.Integer(1), -sp.Integer(1)])
+    p = r.choice([1, 2]) if abs(v) == 1 else 2
+    q = p * v                                           # p·f² = q·f
+    f = fn(x)
+    name = "sin" if fn is sp.sin else "cos"
+    zeros, vals = _trig_solutions(fn, 0), _trig_solutions(fn, v)
+    right = zeros | vals
+    first = sp.FiniteSet(min(zeros, key=float), min(vals, key=float))
+    return Q(f"在區間 [0, 2\\pi) 中，{T(p * f ** 2)} = {T(q * f)} 的所有解是什麼？", T(right),
+             [W(T(vals), f"兩邊同除以 {name} x，漏了 {name} x = 0 的解"),
+              W(T(first), "每個因式只寫了一個解，漏了區間內的其他解"),
+              W(T(zeros | _trig_solutions(other, v)), "把 sin 和 cos 的特殊角記反", "P08a"),
+              W(T(zeros | _trig_solutions(fn, -v)), "提出公因式後正負號弄錯", "P02b")],
+             f"移項、提出公因式：\\{name} x \\left({T(p * f - q)}\\right) = 0（不要兩邊同除以 {name} x）。"
+             f"\\{name} x = 0 得 x = {_listing(zeros)}；\\{name} x = {L(v)} 得 x = {_listing(vals)}。",
+             # solveset on the whole equation drops solutions (2sin²x + sin x = 0 gives only 0, π), so
+             # solve the quadratic in z = sin x first, then each sin x = z on its own
+             check(f"Union(*[solveset({name}(x) - y, x, Interval.Ropen(0, 2*pi)) "
+                   f"for y in solve({p * sp.Symbol('z') ** 2 - q * sp.Symbol('z')}, z)])", _fs(right)))
+
+
+def P04a_exp(r):
+    both = r.random() < 0.5                             # roots a, b; or a, −b (eˣ = −b has no solution)
+    a, b = r.sample([2, 3, 4, 5] if both else [1, 2, 3, 4, 5], 2)   # a = 1 would make ln(ab) a root
+    b2 = b if both else -b
+    lhs = sp.exp(2 * x) - (a + b2) * sp.exp(x) + a * b2
+    u = sp.Symbol("u")
+    quad = u ** 2 - (a + b2) * u + a * b2
+    if both:
+        right = sp.FiniteSet(sp.log(a), sp.log(b))
+        wrongs = [W(T(sp.FiniteSet(a, b)), "解出 eˣ 的值就當成 x，忘了取對數", "P07a"),
+                  W(T(sp.FiniteSet(0, sp.log(a * b))), f"{L(quad)} 分解錯，寫成 (u − 1)(u − {a * b})", "P02b"),
+                  W(T(sp.FiniteSet(sp.log(max(a, b)))), "兩個根只取了一個，漏解")]
+        tail = f"eˣ = {a} 得 x = {T(sp.log(a))}；eˣ = {b} 得 x = {T(sp.log(b))}。"
+    else:
+        right = sp.FiniteSet(sp.log(a))
+        wrongs = [W(f"\\left\\{{{T(sp.log(a))}, \\ln\\left(-{b}\\right)\\right\\}}",
+                    f"沒注意 eˣ > 0，把 eˣ = −{b} 也當成有解"),
+                  W(T(sp.FiniteSet(a)), "解出 eˣ 的值就當成 x，忘了取對數", "P07a"),
+                  W(T(sp.FiniteSet(sp.log(b))), f"因式分解的正負號弄錯，寫成 (u + {a})(u − {b})", "P02b")]
+        tail = f"eˣ = {a} 得 x = {T(sp.log(a))}；eˣ = −{b} 不合（eˣ 一定是正的）。"
+    return Q(f"解方程式 {L(lhs)} = 0", T(right), wrongs,
+             f"令 u = eˣ：{L(quad)} = {L(sp.factor(quad))} = 0。" + tail,
+             check(f"solveset({lhs}, x, Reals)", _fs(right)))
+
+
+def P04a_root(r):
+    c = ri(r, -3, 3, exclude=())
+    r1 = ri(r, -c, -c + 5, exclude=())                  # r1 + c ≥ 0: a real solution
+    r2 = ri(r, -c - 5, -c - 1, exclude=())              # r2 + c < 0: extraneous
+    p, q = r1 + r2 + 2 * c, c * c - r1 * r2
+    if p == 0:
+        raise Retry
+    g = p * x + q
+    right = sp.FiniteSet(r1)
+    wrongs = [W(sp.FiniteSet(r1, r2), f"平方後沒有代回檢查；x = {r2} 代回時右邊是 {r2 + c}，根號不會是負的"),
+              W(sp.FiniteSet(-r1, -r2), "因式分解的正負號弄錯", "P02b"),
+              W(sp.FiniteSet(r2), "代回檢查時判斷反了，把真正的解當成增根")]
+    if p != 1:
+        wrongs.append(W(sp.FiniteSet(sp.Rational(c - q, p - 1)), "兩邊平方時右邊漏了平方"))
+    return Q(f"方程式 {L(sp.sqrt(g))} = {L(x + c)} 的解是什麼？", right, wrongs,
+             f"兩邊平方：{L(g)} = {L((x + c) ** 2)}，整理得 {L(sp.factor((x - r1) * (x - r2)))} = 0。"
+             f"代回原式：x = {r1} 時兩邊都是 {r1 + c}；x = {r2} 時右邊是 {r2 + c}，根號不會是負的，所以是增根。",
+             check(f"solveset(sqrt({g}) - ({x + c}), x, Reals)", _fs(right)))
+
+
+def P04a_log(r):
+    k = ri(r, -2, 3)
+    coef = "" if k == 1 else "-" if k == -1 else str(k)
+    right = sp.FiniteSet(1, sp.exp(k))
+    return Q(f"解方程式 \\left(\\ln x\\right)^{{2}} = {coef}\\ln x", right,
+             [W(sp.FiniteSet(sp.exp(k)), "兩邊同除以 ln x，漏了 ln x = 0 的解"),
+              W(sp.FiniteSet(0, k), "解出 ln x 的值就當成 x，忘了換回 x", "P07a"),
+              W(sp.FiniteSet(sp.E, sp.exp(k)), "把 ln x = 0 解成 x = e；ln 1 = 0 才對", "P07a")],
+             f"移項、提出公因式：ln x (ln x − {L(k)}) = 0。ln x = 0 得 x = 1；ln x = {k} 得 x = {L(sp.exp(k))}。",
+             check(f"solveset(log(x)**2 - {k}*log(x), x, Interval.open(0, oo))", _fs(right)))
+
+
+# ── P10a 幾何關係式 ──
+
+def P10a_cone(r):
+    H = r.choice([4, 6, 8, 9, 10, 12])
+    R = ri(r, 1, H - 1)
+    k = sp.Rational(R, H)                               # r = k·h
+    diameter = r.random() < 0.3
+    right = sp.pi * k ** 2 * h ** 3 / 3
+    wrongs = [W(sp.pi * k ** 2 * h ** 3, "圓錐體積公式少了 1/3"),
+              W(sp.pi * h ** 3 / (3 * k ** 2), f"相似三角形的對應邊放錯，寫成 r/h = {H}/{R}"),
+              W(sp.pi * R ** 2 * h / 3, f"水面半徑仍用頂面半徑 {R}，沒有用相似三角形換成 h")]
+    if diameter:
+        wrongs.append(W(sp.pi * (2 * k) ** 2 * h ** 3 / 3, f"把直徑 {2 * R} 當成半徑"))
+    top = f"頂面直徑 {2 * R}" if diameter else f"頂面半徑 {R}"
+    return Q(f"倒立的圓錐形水槽，高 {H}、{top}。水深 h 時，水的體積 V 用 h 表示是多少？", right, wrongs,
+             (f"頂面半徑是 {2 * R}/2 = {R}。" if diameter else "")
+             + f"相似三角形：r/h = {R}/{H}，所以 r = {L(k * h)}。代入 V = (1/3)πr²h = {L(right)}。",
+             check(f"Rational(1, 3)*pi*({R}*h/{H})**2*h", right))
+
+
+def P10a_shadow(r):
+    p = r.choice([1, 2])
+    H = ri(r, p + 1, 8)
+    right = sp.Rational(p, H - p) * x
+    return Q(f"路燈高 {H} m，身高 {p} m 的人站在離燈柱 x m 的地方，影子長 s m。s 用 x 表示是多少？", right,
+             [W(sp.Rational(p, H) * x, "大三角形的底只用了 x，應該是燈柱到影子頂端的 x + s"),
+              W(sp.Rational(H, p) * x, "相似三角形的對應邊放反"),
+              W(sp.Rational(p, H + p) * x, "交叉相乘後移項時正負號弄錯"),
+              W(sp.Rational(H, H - p) * x, "求成影子頂端到燈柱的距離 x + s")],
+             f"燈柱和人各與地面形成直角三角形，兩者相似：{'s' if p == 1 else f's/{p}'} = (x + s)/{H}。"
+             f"交叉相乘：{H}s = {L(p * x)} + {L(p * sp.Symbol('s'))}，所以 s = {L(right)}。",
+             check(f"solve(Eq(y/{p}, (x + y)/{H}), y)[0]", right))
+
+
+def P10a_sphere(r):
+    D = sp.Symbol("D", positive=True)
+    if r.random() < 0.5:
+        right = sp.pi * D ** 3 / 6
+        wrongs = [W(4 * sp.pi * D ** 3 / 3, "把直徑 D 當成半徑代入 (4/3)πr³"),
+                  W(sp.pi * D ** 2, "把球的表面積 4πr² 當成體積"),
+                  W(2 * sp.pi * D ** 3 / 3, "(D/2)³ 算成 D³/2，分母沒有一起三次方", "P01a"),
+                  W(sp.pi * D ** 3 / 8, "球的體積公式漏了 4/3")]
+        what, formula = "體積 V", f"V = (4/3)π(D/2)³ = {L(right)}"
+        chk = "Rational(4, 3)*pi*(D/2)**3"
+    else:
+        right = sp.pi * D ** 2
+        wrongs = [W(4 * sp.pi * D ** 2, "把直徑 D 當成半徑代入 4πr²"),
+                  W(2 * sp.pi * D ** 2, "(D/2)² 算成 D²/2，分母沒有一起平方", "P01a"),
+                  W(sp.pi * D ** 2 / 4, "把球的表面積記成圓面積 πr²"),
+                  W(sp.pi * D ** 3 / 6, "把體積當成表面積")]
+        what, formula = "表面積 S", f"S = 4π(D/2)² = {L(right)}"
+        chk = "4*pi*(D/2)**2"
+    return Q(f"球的直徑是 D，它的{what}用 D 表示是多少？", right, wrongs,
+             f"半徑 r = D/2，{formula}。", check(chk, right))
+
+
+def P10a_pythag(r):
+    a = ri(r, 2, 9)
+    right = sp.sqrt(x ** 2 + a ** 2)
+    return Q(f"飛機在 {a} km 的高度水平飛行，和地面雷達站的水平距離是 x km。飛機和雷達站的直線距離 z 用 x 表示是多少？",
+             right,
+             [W(x + a, "畢氏定理寫成兩股相加"),
+              W(sp.sqrt(x ** 2 - a ** 2), "把高度當成斜邊，平方相減"),
+              W(x ** 2 + a ** 2, "忘了開根號，這是 z²")],
+             f"高度、水平距離和直線距離形成直角三角形，z 是斜邊：z² = x² + {a * a}，z = {L(right)}。",
+             check(f"sqrt(x**2 + {a}**2)", right))
 
 
 # ═════════════ 極限 ═════════════
@@ -2307,6 +2482,158 @@ def R09_nth(r):
                    "Tuple(" + ", ".join(str(right.subs(N, k)) for k in range(1, 5)) + ")"))
 
 # Tier 1 uses the first form (the lesson example's form), tier 2 the second, tier 3 any of them.
+# ── R10 相關變率、R11 線性近似與微分 ──
+
+_TRIPLES = [(3, 4, 5), (6, 8, 10), (5, 12, 13), (8, 15, 17), (9, 12, 15)]
+
+
+def R10_ladder(r):
+    a, b, c = r.choice(_TRIPLES)
+    x0, y0 = (a, b) if r.random() < 0.5 else (b, a)
+    v = ri(r, 1, 3)
+    right = sp.Rational(-x0 * v, y0)
+    return Q(f"長 {c} m 的梯子靠在垂直的牆上，底端以 {v} m/s 的速率離開牆。底端離牆 {x0} m 時，"
+             f"頂端沿牆移動的速率 \\frac{{dy}}{{dt}} 是多少 m/s？（y 是頂端的高度）", right,
+             [W(sp.Rational(-x0, y0), "x² 對 t 微分時漏乘 dx/dt", "R06"),
+              W(0, f"先把 x = {x0}、y = {y0} 代入再微分，常數的導數都是 0"),
+              W(-v, f"畢氏定理寫成 x + y = {c}，關係式列錯", "P10a"),
+              W(-right, "減少的量沒有加負號"),
+              W(sp.Rational(-y0 * v, x0), "代入時把 x、y 對調")],
+             f"x² + y² = {c * c}，x = {x0} 時 y = {y0}。對 t 微分：2x·dx/dt + 2y·dy/dt = 0，"
+             f"即 {2 * x0}·{v} + {2 * y0}·dy/dt = 0，dy/dt = {L(right)}（負號表示往下滑）。",
+             check(f"(diff(sqrt({c * c} - x**2), x)*{v}).subs(x, {x0})", right))
+
+
+def R10_cone(r):
+    H = r.choice([6, 8, 9, 10, 12])
+    R, h0, k = ri(r, 2, H - 1), ri(r, 2, H - 1), ri(r, 1, 5)
+    out = r.random() < 0.5
+    rate = -k if out else k
+    K = sp.Rational(R, H)                               # r = K·h
+    r0 = K * h0
+    right = rate / (sp.pi * K ** 2 * h0 ** 2)
+    return Q(f"倒立的圓錐形水槽，高 {H} m、頂面半徑 {R} m，水以每分鐘 {k} m³ 的速率{'流出' if out else '注入'}。"
+             f"水深 {h0} m 時，水深的變化率 \\frac{{dh}}{{dt}} 是多少 m/min？", right,
+             [W(-right, f"水在流出，dV/dt 應該是 −{k}，沒有加負號" if out else "水在注入，dV/dt 是正的，不該加負號"),
+              W(rate * K ** 2 / (sp.pi * h0 ** 2), f"相似三角形的對應邊放錯，用了 r = {L(h / K)}", "P10a"),
+              W(3 * rate / (sp.pi * r0 ** 2), f"先把當下的半徑 r = {L(r0)} 代入再微分，把會變的 r 當成常數"),
+              W(rate / (3 * sp.pi * K ** 2 * h0 ** 2), "圓錐體積公式少了 1/3", "P10a")],
+             f"相似三角形得 r = {L(K * h)}，V = (1/3)πr²h = {L(sp.pi * K ** 2 * h ** 3 / 3)}。"
+             f"對 t 微分：dV/dt = {L(sp.pi * K ** 2 * h ** 2)}·dh/dt。代入 dV/dt = {rate}、h = {h0}，"
+             f"得 dh/dt = {L(right)}。",
+             check(f"({rate}/diff(pi*({R}*h/{H})**2*h/3, h)).subs(h, {h0})", right))
+
+
+def R10_balloon(r):
+    k, r0 = r.choice([4, 8, 10, 12, 16, 20, 36, 50, 100]), ri(r, 1, 6)
+    diameter = r.random() < 0.5
+    right = sp.Rational(k, 4 * r0 ** 2) / sp.pi
+    wrongs = [W(sp.Rational(k, 8 * r0) / sp.pi, "把球的體積公式記成表面積 4πr²", "P10a"),
+              W(sp.Rational(3 * k, 4 * r0 ** 2) / sp.pi, "r³ 對 t 微分時漏乘次方 3", "R01"),
+              W(4 * sp.pi * r0 ** 2 * k, "解 dr/dt 時把 4πr² 乘到另一邊，應該用除的")]
+    if diameter:
+        wrongs.append(W(sp.Rational(k, 16 * r0 ** 2) / sp.pi, f"把直徑 {2 * r0} cm 當成半徑代入", "P10a"))
+    size = f"直徑 {2 * r0} cm" if diameter else f"半徑 {r0} cm"
+    return Q(f"以每秒 {k} cm³ 的速率對球形氣球充氣。氣球{size}時，半徑的變化率 \\frac{{dr}}{{dt}} 是多少 cm/s？",
+             right, wrongs,
+             (f"半徑 r = {2 * r0}/2 = {r0}。" if diameter else "")
+             + f"V = (4/3)πr³，對 t 微分：dV/dt = 4πr²·dr/dt。代入 dV/dt = {k}、r = {r0}："
+             f"{k} = {4 * r0 ** 2}π·dr/dt，dr/dt = {L(right)}。",
+             check(f"({k}/diff(Rational(4, 3)*pi*x**3, x)).subs(x, {r0})", right))
+
+
+def R10_shadow(r):
+    p = r.choice([1, 2])
+    H, v = ri(r, p + 1, 8), ri(r, 1, 3)
+    tip = r.random() < 0.5
+
+    def speed(coef):                                    # shadow s = coef·x; tip at x + s
+        return v * (1 + coef) if tip else v * coef
+
+    coef = sp.Rational(p, H - p)
+    right = speed(coef)
+    wrongs = [W(v * coef if tip else v * (1 + coef), "影子長度的變化率和影子頂端的速率搞混"),
+              W(speed(sp.Rational(p, H)), "相似三角形中大三角形的底只用了 x，應該是 x + s", "P10a"),
+              W(speed(sp.Rational(H, p)), "相似三角形的對應邊放反", "P10a"),
+              W(speed(sp.Rational(p, H + p)), "交叉相乘後移項時正負號弄錯")]
+    if tip:
+        wrongs.append(W(v, "以為影子頂端和人走得一樣快"))
+    what = "影子頂端移動" if tip else "影子長度增加"
+    return Q(f"路燈高 {H} m，身高 {p} m 的人以 {v} m/s 的速率走離燈柱。{what}的速率是多少 m/s？", right, wrongs,
+             f"設人離燈柱 x、影長 s，相似三角形：{'s' if p == 1 else f's/{p}'} = (x + s)/{H}，所以 s = {L(coef * x)}。"
+             f"對 t 微分：ds/dt = {L(coef)}·dx/dt = {L(v * coef)}"
+             + (f"；影子頂端離燈柱 x + s，速率是 {v} + {L(v * coef)} = {L(right)}。" if tip else "。"),
+             check(f"{v}*diff(solve(Eq(y/{p}, (x + y)/{H}), y)[0]{' + x' if tip else ''}, x)", right))
+
+
+def _dec(v):
+    """An exact decimal string for a rational with a terminating expansion: 151/50 -> 3.02."""
+    v = sp.Rational(v)
+    with decimal.localcontext() as ctx:
+        ctx.prec = 40
+        d = decimal.Decimal(v.p) / decimal.Decimal(v.q)
+        if d * v.q != v.p:
+            raise Retry
+        text = format(d.normalize(), "f")
+    return "0" if text in ("-0", "0") else text
+
+
+def R11_estimate(r):
+    s, m, a = r.choice([2, 4, 5]), ri(r, 1, 6), ri(r, 1, 5)
+    c = s * s - m * a
+    d = r.choice([sp.Rational(1, 10), -sp.Rational(1, 10), sp.Rational(1, 20), -sp.Rational(1, 20),
+                  sp.Rational(1, 5), sp.Rational(3, 100)])
+    g = m * x + c
+    slope = sp.Rational(m, 2 * s)
+    right = s + slope * d
+    return Q(f"用 f(x) = {L(sp.sqrt(g))} 在 x = {a} 的線性近似，估計 f({_dec(a + d)}) 約是多少？", _dec(right),
+             [W(_dec(s + d / (2 * s)), f"連鎖律漏乘內層 {L(g)} 的導數 {m}", "R05"),
+              W(_dec(s - slope * d), "點斜式的 x − a 寫成 a − x，正負號弄反", "P09a"),
+              W(_dec(s + sp.Rational(m, s) * d), "把 (√u)′ 寫成 u′/√u，漏了 1/2", "R01"),
+              W(_dec(s + slope * (a + d)), f"點斜式漏了減 {a}，f′({a}) 乘的是 x 而不是 x − {a}", "P09a")],
+             f"f({a}) = {s}，f′(x) = {L(sp.diff(sp.sqrt(g), x))}，f′({a}) = {L(slope)}。"
+             f"f({_dec(a + d)}) ≈ {s} + {L(slope)} × ({_dec(d)}) = {_dec(right)}。",
+             check(f"(sqrt({g}) + diff(sqrt({g}), x)*({a + d} - x)).subs(x, {a})", right))
+
+
+def R11_linear(r):
+    p = ri(r, -4, 4, exclude=(0, 1, -1))                # p = ±1 makes two wrong options coincide
+    n = r.choice([sp.Rational(1, 2), sp.Rational(1, 3), -sp.Rational(1, 2), sp.Integer(-1), sp.Integer(-2),
+                  sp.Integer(3), sp.Integer(4)])
+    f = (1 + p * x) ** n
+    right = 1 + n * p * x
+    return Q(f"f(x) = {L(f)} 在 x = 0 的線性近似 L(x) 是什麼？", right,
+             [W(1 + n * x, f"連鎖律漏乘內層 {L(1 + p * x)} 的導數 {p}", "R05"),
+              W(1 - n * p * x, "點斜式的 x − a 寫成 a − x，正負號弄反", "P09a"),
+              W(1 + p * x, f"冪次法則沒有把次方 {L(n)} 拿下來乘", "R01"),
+              W(n * p * x, "忘了加上 f(0) = 1")],
+             f"f(0) = 1，f′(x) = {L(sp.diff(f, x))}，f′(0) = {L(n * p)}。"
+             f"L(x) = f(0) + f′(0)(x − 0) = {L(right)}。",
+             check(f"({f}).subs(x, 0) + diff({f}, x).subs(x, 0)*x", right))
+
+
+def R11_differential(r):
+    c, n, a = ri(r, 1, 4), r.choice([2, 3]), ri(r, -2, 2)
+    dx = r.choice([sp.Rational(1, 10), -sp.Rational(1, 10), sp.Rational(1, 5)])
+    f = (x ** 2 + c) ** n
+    fp = sp.diff(f, x).subs(x, a)
+    dy, delta = fp * dx, f.subs(x, a + dx) - f.subs(x, a)
+    ask_delta = r.random() < 0.3
+    right = delta if ask_delta else dy
+    wrongs = [W(_dec(dy if ask_delta else delta),
+                "算成微分 dy = f′(x)dx；題目要的是實際變化量 Δy" if ask_delta
+                else "算成實際變化量 Δy = f(x + dx) − f(x)；題目要的是微分 dy = f′(x)dx"),
+              W(_dec(n * (a * a + c) ** (n - 1) * dx), "連鎖律漏乘內層的導數 2x", "R05"),
+              W(_dec(fp), f"只算了 f′({a})，忘了乘 dx")]
+    word = "實際的變化量 Δy" if ask_delta else "微分 dy"
+    chk = (check(f"({f}).subs(x, {a + dx}) - ({f}).subs(x, {a})", right) if ask_delta
+           else check(f"diff({f}, x).subs(x, {a})*{dx}", right))
+    return Q(f"y = {L(f)}，x 從 {a} 變到 {_dec(a + dx)}，{word} 是多少？", _dec(right), wrongs,
+             f"dy = f′(x)·dx：f′(x) = {L(sp.factor(sp.diff(f, x)))}，f′({a}) = {fp}，dx = {_dec(dx)}，"
+             f"所以 dy = {_dec(dy)}；實際變化量 Δy = f({_dec(a + dx)}) − f({a}) = {_dec(delta)}，兩者接近但不相等。",
+             chk)
+
+
 FORMS = {
     "P01a": [P01a_add, P01a_sub, P01a_complex],
     "P01b": [P01b_below, P01b_above, P01b_ratio],
@@ -2331,6 +2658,8 @@ FORMS = {
     "P08c": [P08c_bounds, P08c_range, P08c_period],
     "P08d": [P08d_limit, P08d_values, P08d_scaled],
     "P09a": [P09a_point_slope, P09a_two_points],
+    "P04a": [P04a_trig_factor, P04a_exp, P04a_root, P04a_log],
+    "P10a": [P10a_cone, P10a_shadow, P10a_sphere, P10a_pythag],
     "L01": [L01_both, L01_one_side, L01_hole],
     "L02": [L02_substitute, L02_decide, L02_root],
     "L03": [L03_quadratic, L03_cube, L03_inverse],
@@ -2363,4 +2692,6 @@ FORMS = {
     "R06": [R06_dydx, R06_slope, R06_second],
     "R08": [R08_asin, R08_value, R08_atan, R08_inverse],
     "R09": [R09_second, R09_value, R09_nth],
+    "R10": [R10_ladder, R10_cone, R10_balloon, R10_shadow],
+    "R11": [R11_estimate, R11_linear, R11_differential],
 }

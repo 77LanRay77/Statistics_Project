@@ -35,7 +35,7 @@ for node in nodes:
                 stats["manual"] += 1
                 continue
             try:
-                ok, got = evaluate(check["expr"], check["expect"])
+                ok, got = evaluate(check["expr"], check["expect"], curve=check.get("curve"))
             except Exception as e:  # noqa: BLE001
                 ok, got = False, f"{type(e).__name__}: {e}"
             stats["verified" if ok else "failed"] += 1
