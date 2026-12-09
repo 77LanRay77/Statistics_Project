@@ -216,6 +216,13 @@ records/              使用紀錄 SQLite（usage.sqlite3 真實、simulated.sql
     - 共用驗算 `sympy_check.equivalent`：simplify → equals → 8 個隨機點數值比較（正負號輪流，原本隨機正負曾 5 次都取到正數而誤判 atan(x)+atan(1/x) = π/2），隱函數傳 curve 在曲線上取點。`same()` 改用它，四個資料檔的驗算結果不變。
     - 順手修正：`render_graph.py` 讀不存在的 `pick` 欄位而當掉（v0.2 起常見錯誤可以只有 `pattern`）；`verify_answers.py` 只要求正式節點有教學。
     - pytest 168 項全過（新增 `test_learning_map.py`、`test_sympy_check.py`），`verify_practice.py 20` 0 錯，診斷模擬 99%。
+  - **批次 0 審查後的修正**（使用者提供審查報告，計畫書 0.3 節）：
+    - `same()` 比較兩個不相等的集合會丟例外（集合相減是差集），這是批次 0 改出來的退步。現在集合與真假值直接比較。AI 驗算式的白名單沒有 `Interval`，所以只影響資料檔，現有資料不受影響。
+    - 資料檔的 `check` 可加 `curve`，`verify_answers.py` 會在曲線上比較隱函數的答案（原本 `curve` 沒有地方呼叫得到）。
+    - `practice_gen` 剔除重複選項改用 `same()`。
+    - n 階導數：實數 n 取點不夠用時（(−1)ⁿ 在 n = 0.5 是複數）改取整數 n、k 再比一次；實數點不相等的照樣判不等。
+    - 先備邊照原則調整 4 條：A03 不接 D04、R04 改接 P08b 不接 L07、A05 改接 L02 不接 L11、R07 改接 R05＋P07b 不接 R05b。導數應用的地圖不再帶進 D02（A03 從 27 個節點降到 20，A07 從 42 降到 37）。A01 → L09 先保留。
+    - pytest 172 項全過（新增 4 項驗算測試），四個資料檔驗算結果不變，`verify_practice.py 20` 共 2700 題 0 錯。
     - **下一步：批次 1（R01、R02、R03）**。
 
 ## 未來展望

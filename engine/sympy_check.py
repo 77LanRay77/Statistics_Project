@@ -3,7 +3,8 @@ AI problem splitter (untrusted strings written by the model).
 
 A check is a pair of strings: `expr` (what to compute, e.g. "limit(sin(3*x)/x, x, 0)") and
 `expect` (the claimed answer, e.g. "3"). It passes when `equivalent(expr, expect)` (see there),
-both are the same infinity, or two tuples agree element by element.
+both are the same infinity, two tuples agree element by element, or two sets / truth values
+are identical. An optional `curve` (implicit differentiation) is passed on to `equivalent`.
 """
 import json
 import random
@@ -36,11 +37,20 @@ def _value(e, point):
     return v.real
 
 
-def _random_point(symbols, rng, k):
+INDEX_NAMES = {"n", "k"}  # real symbols in ns, but usually integers (n-th derivative, k-th term)
+
+
+def _random_point(symbols, rng, k, integer=False):
     """Attempt k: symbols that may be negative take the signs of k's bits, so a few attempts
-    cover every sign combination (5 random signs once all came out positive)."""
-    return {s: rng.uniform(0.2, 3) * (1 if s.is_positive or not (k >> j) & 1 else -1)
-            for j, s in enumerate(symbols)}
+    cover every sign combination (5 random signs once all came out positive).
+    integer=True gives n and k whole values 1..7 instead."""
+    point = {}
+    for j, s in enumerate(symbols):
+        if integer and s.name in INDEX_NAMES:
+            point[s] = rng.randint(1, 7)
+        else:
+            point[s] = rng.uniform(0.2, 3) * (1 if s.is_positive or not (k >> j) & 1 else -1)
+    return point
 
 
 def _curve_point(curve, x, y, rng, k):
@@ -56,35 +66,23 @@ def _curve_point(curve, x, y, rng, k):
     return None
 
 
-def equivalent(ans, ref, curve=None, samples=8, tries=30, tol=1e-9, seed=0):
-    """Whether two expressions are equal, in three steps (the first that succeeds decides):
-    1. simplify(ans - ref) == 0;  2. (ans - ref).equals(0);
-    3. equal at `samples` random points where both are defined and real (for ln|x|, √(x²),
-       inverse-trig branches that symbolic simplification can't settle).
-    `curve` (an expression in x and y, meaning curve = 0) is for implicit differentiation:
-    answers in x and y are often equal only on the curve, so step 3 samples points on it.
-    Not enough usable points counts as not equal."""
-    diff = sp.sympify(ans) - sp.sympify(ref)
-    try:
-        if sp.simplify(diff) == 0 or diff.equals(0) is True:
-            return True
-    except (TypeError, ValueError, NotImplementedError):
-        pass
+def _sample(ans, ref, free, curve, samples, tries, tol, seed, integer):
+    """True / False after `samples` agreeing points or one disagreeing point;
+    None when too few points were usable."""
     rng = random.Random(seed)
-    free = sorted(diff.free_symbols, key=str)
     if curve is not None:
         x, y = ns["x"], ns["y"]
         extra = [s for s in free if s not in (x, y)]
     good = 0
     for k in range(tries):
         if curve is None:
-            point = _random_point(free, rng, k)
+            point = _random_point(free, rng, k, integer)
         else:
             point = _curve_point(curve, x, y, rng, k)
             if point is None:
                 continue
-            point.update(_random_point(extra, rng, k >> 1))
-        a, b = _value(sp.sympify(ans), point), _value(sp.sympify(ref), point)
+            point.update(_random_point(extra, rng, k >> 1, integer))
+        a, b = _value(ans, point), _value(ref, point)
         if a is None or b is None:
             continue
         if not _close(a, b, tol):
@@ -92,19 +90,48 @@ def equivalent(ans, ref, curve=None, samples=8, tries=30, tol=1e-9, seed=0):
         good += 1
         if good >= samples:
             return True
-    return False
+    return None
 
 
-def same(a, b):
+def equivalent(ans, ref, curve=None, samples=8, tries=30, tol=1e-9, seed=0):
+    """Whether two expressions are equal, in three steps (the first that succeeds decides):
+    1. simplify(ans - ref) == 0;  2. (ans - ref).equals(0);
+    3. equal at `samples` random points where both are defined and real (for ln|x|, √(x²),
+       inverse-trig branches that symbolic simplification can't settle). Relative tolerance
+       `tol`, so a decimal written to 10 places counts as the exact value.
+    `curve` (an expression in x and y, meaning curve = 0) is for implicit differentiation:
+    answers in x and y are often equal only on the curve, so step 3 samples points on it.
+    n and k are real symbols but usually indices: when real values of them give too few
+    usable points (e.g. (-1)**n is complex at n = 0.5), step 3 is retried with whole n, k.
+    Real points that disagree still decide "not equal", so cos(2*pi*n) never passes as 1.
+    Not enough usable points counts as not equal."""
+    ans, ref = sp.sympify(ans), sp.sympify(ref)
+    diff = ans - ref
+    try:
+        if sp.simplify(diff) == 0 or diff.equals(0) is True:
+            return True
+    except (TypeError, ValueError, NotImplementedError):
+        pass
+    free = sorted(diff.free_symbols, key=str)
+    result = _sample(ans, ref, free, curve, samples, tries, tol, seed, integer=False)
+    if result is None and any(s.name in INDEX_NAMES for s in free):
+        result = _sample(ans, ref, free, curve, samples, tries, tol, seed, integer=True)
+    return bool(result)
+
+
+def same(a, b, curve=None):
     if a == b:
         return True
     if isinstance(a, sp.Tuple) and isinstance(b, sp.Tuple):
-        return len(a) == len(b) and all(same(x, y) for x, y in zip(a, b))
+        return len(a) == len(b) and all(same(x, y, curve) for x, y in zip(a, b))
+    if isinstance(a, (sp.Set, sp.logic.boolalg.Boolean)) or \
+            isinstance(b, (sp.Set, sp.logic.boolalg.Boolean)):
+        return False  # sets and truth values: a - b would be a set difference, not 0
     if getattr(a, "is_infinite", False) or getattr(b, "is_infinite", False):
         return False  # different infinities (equal ones were caught by a == b)
     try:
-        return equivalent(a, b)
-    except TypeError:
+        return equivalent(a, b, curve)
+    except (TypeError, AttributeError):
         return False
 
 
@@ -122,13 +149,15 @@ def two_sided_limit(e, z, z0, dir=None):
 ns["limit"] = two_sided_limit
 
 
-def evaluate(expr, expect, namespace=ns):
-    """Return (passed, computed value as text)."""
+def evaluate(expr, expect, namespace=ns, curve=None):
+    """Return (passed, computed value as text). `curve` is a string like "x**2 + y**2 - 25"."""
     got = sp.sympify(expr, locals=namespace)
     if hasattr(got, "doit"):
         got = got.doit()
     exp = sp.sympify(expect, locals=namespace)
-    return same(got, exp), str(got)
+    if curve is not None:
+        curve = sp.sympify(curve, locals=namespace)
+    return same(got, exp, curve), str(got)
 
 
 # ── Untrusted strings (from the model) ─────────────────────────────────────────

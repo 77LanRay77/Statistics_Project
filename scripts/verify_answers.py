@@ -4,19 +4,19 @@ Each problem may carry a `check` block:
     check:
       expr: "limit(sqrt(3*x**2 + 1)/(3*x - 5), x, -oo)"   # what to compute
       expect: "-sqrt(3)/3"                                  # the answer we claim
-Both strings are parsed with SymPy; the check passes when simplify(expr - expect) == 0
-or both are the same infinity. A tuple "(a, b, ...)" is compared element by element,
-e.g. the limits at +oo and -oo of one function.
+      curve: "x**2 + y**2 - 25"   # optional: implicit differentiation, answers equal on curve = 0
+Both strings are parsed with SymPy and compared by engine.sympy_check.same (simplify, then
+equals, then random points; on the curve when one is given). A tuple "(a, b, ...)" is compared
+element by element, e.g. the limits at +oo and -oo of one function.
 Problems without `check` (concept / proof questions) are listed as "manual".
 """
 import sys
 from pathlib import Path
 
-import sympy as sp
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from engine.sympy_check import ns, same  # noqa: E402  (shared with the AI splitter)
+from engine.sympy_check import evaluate  # noqa: E402  (shared with the AI splitter)
 
 path = Path(sys.argv[1] if len(sys.argv) > 1 else Path(__file__).parent.parent / "data/target_problems.yaml")
 data = yaml.safe_load(path.read_text(encoding="utf-8"))
@@ -108,16 +108,13 @@ for p in problems:
         print(f"  manual  {p['id']}")
         continue
     try:
-        got = sp.sympify(c["expr"], locals=ns)
-        if hasattr(got, "doit"):
-            got = got.doit()
-        exp = sp.sympify(c["expect"], locals=ns)
-        if same(got, exp):
+        passed, got = evaluate(c["expr"], c["expect"], curve=c.get("curve"))
+        if passed:
             ok += 1
             print(f"  ok      {p['id']}")
         else:
             bad += 1
-            print(f"  MISMATCH {p['id']}: computed {got}, claimed {exp}")
+            print(f"  MISMATCH {p['id']}: computed {got}, claimed {c['expect']}")
     except Exception as e:
         bad += 1
         print(f"  ERROR   {p['id']}: {e}")

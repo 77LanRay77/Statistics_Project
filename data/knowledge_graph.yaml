@@ -460,7 +460,7 @@ nodes:
     name: 三角函數的導數
     can_do: 會六個三角函數的導數，並結合乘法律、除法律與連鎖律（如 sin(3x²)、tan²x）
     source: Stewart 3.3、3.4
-    prereqs: [R03, R05, L07]
+    prereqs: [R03, R05, P08b]
     misconceptions:
       - (cos x)′ 漏掉負號
       - (sec x)′、(csc x)′ 記錯
@@ -504,7 +504,7 @@ nodes:
     name: 對數函數的導數與對數微分法
     can_do: 會 (ln x)′、(log_a x)′，能用取對數處理 xˣ 與複雜的乘除
     source: Stewart 3.6
-    prereqs: [R05b]
+    prereqs: [R05, P07b]
     misconceptions:
       - (log_a x)′ 漏掉 ln a
       - 把 xˣ 當成冪次或指數直接套公式
@@ -579,7 +579,7 @@ nodes:
     name: 遞增遞減與一階導數檢定
     can_do: 能用 f′ 的正負號判斷遞增遞減與相對極值
     source: Stewart 4.3
-    prereqs: [A01, P04b, D04]
+    prereqs: [A01, P04b]
     misconceptions:
       - 符號表的區間切錯
       - f′ = 0 就斷定是極值
@@ -600,7 +600,7 @@ nodes:
     name: 羅必達法則：0/0 與 ∞/∞
     can_do: 能先確認是不定型，再對分子、分母分別求導
     source: Stewart 4.4
-    prereqs: [L11, R05]
+    prereqs: [L02, R05]
     misconceptions:
       - 不是不定型也用羅必達（台大 109、114 評分標準）
       - 用除法律去微整個分式

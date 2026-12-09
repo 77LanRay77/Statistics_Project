@@ -17,6 +17,8 @@ import random
 
 import sympy as sp
 
+from engine.sympy_check import same
+
 x, h, t = (sp.Symbol(s, real=True) for s in "xht")
 TIER_NAMES = {1: "模仿", 2: "換情境", 3: "獨立"}
 LETTERS = "ABCD"
@@ -87,11 +89,10 @@ def Q(statement, right, wrongs, explain, chk=None):
 # ── assembling an item ─────────────────────────────────────────────
 
 def _equal(a, b):
+    """A wrong option equal to the right one (or another option) is dropped. SymPy values use
+    the same three-step check as the answer verification, so ln|x| vs ½ln(x²) count as equal."""
     if isinstance(a, sp.Basic) and isinstance(b, sp.Basic):
-        try:
-            return sp.simplify(a - b) == 0
-        except TypeError:
-            return a == b
+        return same(a, b)
     return L(a).replace(" ", "") == L(b).replace(" ", "")
 
 

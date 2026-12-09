@@ -2,9 +2,9 @@
 import pytest
 import sympy as sp
 
-from engine.sympy_check import equivalent, ns, same
+from engine.sympy_check import check_untrusted, equivalent, evaluate, ns, same
 
-x, y, a = ns["x"], ns["y"], ns["a"]
+x, y, a, n = ns["x"], ns["y"], ns["a"], ns["n"]
 
 
 @pytest.mark.parametrize("ans, ref", [
@@ -42,3 +42,35 @@ def test_same_keeps_its_rules_for_tuples_and_infinities():
     assert same(sp.Tuple(1, sp.pi), sp.Tuple(1, sp.pi))
     assert not same(sp.Tuple(1, 2), sp.Tuple(1, 3))
     assert same(sp.oo, sp.oo) and not same(sp.oo, -sp.oo) and not same(sp.oo, sp.Integer(5))
+
+
+def test_sets_and_truth_values_are_compared_as_they_are():
+    # Interval(0, 1) - Interval(0, 2) is a set difference: comparing it with 0 used to raise
+    assert same(sp.Interval(0, 1), sp.Interval(0, 1))
+    assert not same(sp.Interval(0, 1), sp.Interval(0, 2))
+    assert not same(sp.FiniteSet(1, 2), sp.FiniteSet(1, 3))
+    assert not same(sp.true, sp.false)
+    ok, _ = evaluate("continuous_domain(log(x - 1), x, Reals)", "Interval.open(0, oo)")
+    assert not ok
+
+
+def test_a_check_can_name_the_curve():
+    # x² + y² = 25: dy/dx = −x/y, also x·y/(x² − 25) on the curve
+    assert not evaluate("-x/y", "x*y/(x**2 - 25)")[0]
+    assert evaluate("-x/y", "x*y/(x**2 - 25)", curve="x**2 + y**2 - 25")[0]
+    assert not evaluate("x/y", "x*y/(x**2 - 25)", curve="x**2 + y**2 - 25")[0]
+
+
+def test_nth_derivative_formulas_are_compared_at_whole_n():
+    # (-1)**n is complex at n = 0.5, so real n leave no usable point; whole n settle it
+    assert equivalent((-1) ** n, sp.cos(sp.pi * n))
+    assert equivalent((-1) ** (n + 1) * sp.factorial(n - 1) / x ** n,
+                      -sp.cos(sp.pi * n) * sp.factorial(n - 1) / x ** n)
+    assert not equivalent((-1) ** n, -sp.cos(sp.pi * n))
+    # real n that disagree still decide: cos(2πn) is 1 only at whole n
+    assert not equivalent(sp.cos(2 * sp.pi * n), sp.Integer(1))
+
+
+def test_untrusted_oscillating_limit_is_a_mismatch_not_an_error():
+    # Interval is not in SAFE_NAMES; the model can still reach a non-number through a limit
+    assert check_untrusted("limit(sin(1/x), x, 0)", "0") == ("mismatch", "AccumBounds(-1, 1)")
