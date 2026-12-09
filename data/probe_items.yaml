@@ -366,8 +366,8 @@ items:
     check: {expr: "limit(x*sin(1/x), x, 0)", expect: "0"}
     distractors:
       A: {why: 不知道乘法律要求兩個極限都存在}
-      C: {why: 看到震盪就認定極限不存在, points_to: L05}
-      D: {why: 誤套 sin u / u → 1，但這裡 1/x → ∞, points_to: L07}
+      C: {why: 看到震盪就認定極限不存在}
+      D: {why: 誤套 sin u / u → 1，但這裡 1/x → ∞}
     explain: 乘法律只在兩個極限都存在時能用。正確做法是夾擠：−|x| ≤ x sin(1/x) ≤ |x|。（台大評分標準：拆成兩個極限的乘積是錯誤做法。）
 
   # ───────────── L05 夾擠定理 ─────────────
@@ -432,7 +432,7 @@ items:
     distractors:
       B: {why: 以為極限和函數值有關, points_to: L01}
       C: {why: 只看單邊}
-      D: {why: 連續是更強的條件，極限存在不需要連續, points_to: L09}
+      D: {why: 連續是更強的條件，極限存在不需要連續}
     explain: 雙邊極限存在 ⇔ 左右極限都存在而且相等，和 f(a) 本身無關。
 
   - id: PRB-L06-2
@@ -526,7 +526,7 @@ items:
     distractors:
       A: {why: 以為函數在該點有定義就連續}
       B: {why: 忽略了極限必須等於函數值}
-      D: {why: 可微是比連續更強的條件, points_to: D05}
+      D: {why: 可微是比連續更強的條件}
     explain: 連續的三個條件缺一不可：f(a) 有定義、lim f 存在、lim f = f(a)。
 
   - id: PRB-L09-2
@@ -1010,7 +1010,7 @@ items:
     distractors:
       B: {why: 不知道只能約共同因式, points_to: P02c}
       C: {why: 同樣是約掉非因式}
-      D: {why: 代 h = 0 會得到 0/0, points_to: L02}
+      D: {why: 代 h = 0 會得到 0/0}
     explain: 要先展開分子成 h(2x + h)，h 成為因式後才能約掉。
 
   # ───────────── P07a 指數與對數 ─────────────
@@ -1078,7 +1078,7 @@ items:
     check: {expr: "limit(log(x), x, 0, '+')", expect: "-oo"}
     distractors:
       B: {why: 以為 ln x 會趨近 ln 0 = 0}
-      D: {why: 函數值沒定義不代表單邊極限不存在, points_to: L01}
+      D: {why: 函數值沒定義不代表單邊極限不存在}
     explain: ln x 的圖形在 x 接近 0 時往下無限延伸，所以 → −∞。
   - id: PRB-P07b-3
     node: P07b
@@ -1368,7 +1368,7 @@ items:
     answer: A
     distractors:
       B: {why: 以為 f(a) 沒有定義，極限就不存在}
-      C: {why: 把極限和連續混淆, points_to: L09}
+      C: {why: 把極限和連續混淆}
     explain: 例如 (x² − 1)/(x − 1) 在 x = 1 沒有定義，但極限是 2。
   - id: PRB-L01-2
     node: L01

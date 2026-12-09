@@ -2740,7 +2740,7 @@ def A06_zero_inf(r):
              [W(sp.Integer(0), "把 ∞·0 當成 0"),
               W(sp.oo, "把 ∞·0 當成 ∞"),
               W(sp.exp(a), "多還原了一次 e 的次方；這題沒有取對數"),
-              W(-sp.oo if a > 0 else sp.oo, f"ln(1 + {a}/x) 求導時漏乘內層的導數 {L(-a / x ** 2)}", "R05")],
+              W(-sp.oo, f"ln(1 + {a}/x) 求導時漏乘內層的導數 {L(-a / x ** 2)}", "R05")],
              f"∞·0 型，改寫成 {L(sp.log(1 + sp.Integer(a) / x))}/(1/x)，是 0/0。分子分母各自求導："
              f"[{L(-a / x ** 2)}/({L(1 + sp.Integer(a) / x)})] ÷ (−1/x²) = {L(a / (1 + a / x))} → {a}。",
              check(lim_check(expr, "oo"), right))

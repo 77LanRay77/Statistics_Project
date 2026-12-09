@@ -26,6 +26,31 @@ graph_path = path.parent / "knowledge_graph.yaml"
 graph_nodes = yaml.safe_load(graph_path.read_text(encoding="utf-8"))["nodes"] if graph_path.exists() else []
 node_ids = {n["id"] for n in graph_nodes}  # items may already point at draft nodes being written
 published = {n["id"] for n in graph_nodes if not n.get("draft")}  # these must have a lesson
+prereqs = {n["id"]: n["prereqs"] for n in graph_nodes}
+
+
+def ancestors(node):
+    seen, stack = set(), list(prereqs.get(node, []))
+    while stack:
+        n = stack.pop()
+        if n not in seen:
+            seen.add(n)
+            stack.extend(prereqs.get(n, []))
+    return seen
+
+
+def points_to_error(node, target):
+    """points_to may name a prerequisite or a side node, never the node itself or one built on
+    it: the search would probe content the student hasn't reached, and a gap there would have
+    the node as its prerequisite and parent at once, so neither counts as the root. A
+    prerequisite-layer node (P..) points only into that layer, for the same reason."""
+    if target == node:
+        return "points to its own node"
+    if node in ancestors(target):
+        return f"points to {target}, which is built on {node}"
+    if node.startswith("P") and not target.startswith("P"):
+        return f"points to {target}, outside the prerequisite layer"
+    return None
 if is_lesson:
     problems = [{"id": f"LESSON-{l.get('node')}", "lesson": l, "check": (l.get("example") or {}).get("check")}
                 for l in data["lessons"]]
@@ -54,6 +79,8 @@ def probe_errors(p, pid):
         target = d.get("points_to")
         if target and node_ids and target not in node_ids:
             errs.append(f"{pid}: distractor {key} points_to unknown node {target}")
+        elif target and node_ids and (why := points_to_error(p.get("node"), target)):
+            errs.append(f"{pid}: distractor {key} {why}")
     return errs
 
 

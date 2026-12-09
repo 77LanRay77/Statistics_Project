@@ -34,6 +34,10 @@ def test_items_are_well_formed_and_verified(node, bank):
             assert set(item["distractors"]) == set(choices) - {item["answer"]}
             for d in item["distractors"].values():
                 assert d["why"] and d.get("points_to", node) in bank.nodes
+                target = d.get("points_to")
+                if target:  # same rule as scripts/verify_answers.py points_to_error
+                    assert target != node and node not in bank.ancestors(target), (item["id"], target)
+                    assert not node.startswith("P") or target.startswith("P"), (item["id"], target)
             if "check" in item:
                 ok, got = evaluate(item["check"]["expr"], item["check"]["expect"], curve=item["check"].get("curve"))
                 assert ok, (item["id"], item["check"], got)
