@@ -3,7 +3,8 @@
 `gaps` maps node id -> "B" or "C". The student answers a probe wrongly when its node is a
 gap (a B-gap still gets the 概念 item right) or when any prerequisite of the node is a gap.
 When wrong, the student picks the distractor that leads toward one of their gaps, falling
-back to a distractor without points_to (a misconception inside the node itself).
+back to an option without points_to (a misconception inside the node itself, or an option
+with no distractor entry, which the engine treats the same way).
 """
 
 
@@ -32,11 +33,11 @@ class SimulatedStudent:
                                                    or self._broken_below(d["points_to"]))]
         if leads_to_gap and item["node"] not in self.gaps:
             return leads_to_gap[0]
-        local = [k for k, d in distractors.items() if not d.get("points_to")]
-        if local:
-            return local[0]
+        # An option without a distractor entry has no points_to either: the engine treats it
+        # like a misconception inside the node and checks all of the node's prerequisites.
         wrong = [k for k in item["choices"] if k != item["answer"]]
-        return wrong[0]
+        local = [k for k in wrong if not distractors.get(k, {}).get("points_to")]
+        return (local or wrong)[0]
 
 
 def run(bank, session, student):

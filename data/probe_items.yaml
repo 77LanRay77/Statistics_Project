@@ -2819,19 +2819,19 @@ items:
     node: A07
     kind: 應用
     format: 單選
-    statement: f(x) = \frac{x^{2} + 3}{x - 1} 的漸近線是哪些？
+    statement: 關於 f(x) = \frac{x^{2} + 3}{x - 1} 的漸近線與凹凸，下列何者正確？
     choices:
-      A: 垂直 x = 1，斜 y = x + 1
-      B: 垂直 x = 1，水平 y = 1
-      C: 垂直 x = 1，斜 y = x
-      D: x = −1 和 x = 3
+      A: 垂直漸近線 x = 1、斜漸近線 y = x + 1；x < 1 凹向下、x > 1 凹向上，沒有反曲點
+      B: 垂直漸近線 x = 1、水平漸近線 y = 1；x < 1 凹向下、x > 1 凹向上，沒有反曲點
+      C: 垂直漸近線 x = 1、斜漸近線 y = x + 1；x < 1 凹向下、x > 1 凹向上，x = 1 是反曲點
+      D: 垂直漸近線 x = 1、斜漸近線 y = x + 1；x < 1 凹向上、x > 1 凹向下，沒有反曲點
     answer: A
-    check: {expr: "Tuple(limit(((x**2 + 3)/(x - 1))/x, x, oo), limit((x**2 + 3)/(x - 1) - x, x, oo), limit((x**2 + 3)/(x - 1), x, 1, '+'))", expect: "Tuple(1, 1, oo)"}
+    check: {expr: "Tuple(limit(((x**2 + 3)/(x - 1))/x, x, oo), limit((x**2 + 3)/(x - 1) - x, x, oo), limit((x**2 + 3)/(x - 1), x, 1, '+'), solveset(diff((x**2 + 3)/(x - 1), x, 2) > 0, x, Reals), solveset(diff((x**2 + 3)/(x - 1), x, 2), x, Reals))", expect: "Tuple(1, 1, oo, Interval.open(1, oo), EmptySet)"}
     distractors:
       B: {why: "分子次數比分母高時沒有水平漸近線；只比了最高次項係數", points_to: L15}
-      C: {why: "只求出斜率 1，漏了截距：長除法的商是 x + 1", points_to: L16}
-      D: {why: "那是 f′ = 0 的臨界點（極值的位置），不是漸近線"}
-    explain: 分母在 x = 1 為 0、分子是 4 ≠ 0，所以 x = 1 是垂直漸近線。長除法：(x² + 3)/(x − 1) = x + 1 + 4/(x − 1)，x → ±∞ 時 4/(x − 1) → 0，斜漸近線是 y = x + 1。
+      C: {why: "凹凸在 x = 1 改變，但 x = 1 不在定義域（是垂直漸近線），不是反曲點"}
+      D: {why: "把凹向上和凹向下對反了：f″ > 0 才是凹向上", points_to: A04}
+    explain: 分母在 x = 1 為 0、分子是 4 ≠ 0，所以 x = 1 是垂直漸近線。長除法：(x² + 3)/(x − 1) = x + 1 + 4/(x − 1)，x → ±∞ 時 4/(x − 1) → 0，斜漸近線是 y = x + 1。由這個寫法 f″(x) = 8/(x − 1)³：x < 1 時 f″ < 0 凹向下，x > 1 時 f″ > 0 凹向上；f″ 永遠不等於 0，凹凸改變的 x = 1 不在定義域，所以沒有反曲點。
   - id: PRB-A07-3
     node: A07
     kind: 應用

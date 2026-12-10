@@ -218,10 +218,14 @@ def confirm_read_problem():
 
 
 def scope_text():
-    """The published scope, from the graph: chapter 2 plus whichever derivative rules (R) and
-    applications (A) of chapters 3–4 have left draft so far."""
-    added = [n["name"] for i, n in B.nodes.items() if i[0] in "RA"]
-    return "極限與導數的定義（Stewart 第 2 章）" + (f"，以及{'、'.join(added)}" if added else "")
+    """The published scope by chapter, from the graph: chapter 2, plus chapter 3 (derivative
+    rules, R nodes) and chapter 4 (applications, A nodes) once any of their nodes is published.
+    The AI prompt lists every node; this caption only needs the outline."""
+    layers = {i[0] for i in B.nodes}
+    parts = ["極限與導數（Stewart 第 2 章）"]
+    parts += [name for layer, name in (("R", "微分法則（第 3 章）"), ("A", "導數的應用（第 4 章）"))
+              if layer in layers]
+    return "、".join(parts) + "，以及它們的先備；積分還不能處理"
 
 
 def paste_tab():

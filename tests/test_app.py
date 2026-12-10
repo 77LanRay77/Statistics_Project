@@ -128,3 +128,10 @@ def test_dont_know_is_offered_and_answered_as_wrong():
     click(at, "送出")
     assert not at.session_state.check.records[0].correct
     assert any("沒關係，正確答案是" in w.value for w in at.warning)
+
+
+def test_paste_tab_states_the_scope_by_chapter():
+    at = AppTest.from_file(APP, default_timeout=60).run()
+    scope = next(c.value for c in at.caption if c.value.startswith("目前範圍"))
+    assert "第 2 章" in scope and "第 3 章" in scope and "第 4 章" in scope
+    assert "函數圖形描繪" not in scope   # an outline, not a list of every node

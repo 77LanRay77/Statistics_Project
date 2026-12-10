@@ -1,4 +1,4 @@
-# 目標題 v0.3（2026-12-10，加第 3 章與羅必達；v0.2 為 2026-10-30，v0.1 為 2026-10-28）
+# 目標題 v0.4（2026-12-10，加第 4 章導數的應用；v0.3 同日加第 3 章與羅必達，v0.2 為 2026-10-30，v0.1 為 2026-10-28）
 # 學生會帶來問的歷屆考題。每題拆成解題步驟，每一步標上用到的知識圖譜節點。
 #
 # 欄位說明
@@ -1779,3 +1779,432 @@ problems:
         likely_gap: L02
         reason: 第一次求導後代入得 0/0，就當成 1
         evidence: 推測
+
+  # ═════════════ 第 4 章：導數的應用（微分範圍擴充批次 10，2026-12-10）═════════════
+
+  - id: NTU-113-M1E2-1417-4cd
+    source: {school: 台大, exam: 113 學年微積分1（M14–17 班）Exam 2, number: 4(c)(d), file: "doc/raw/ntu/113__113M1E2(14-17)_solution.pdf"}
+    section: "4.3"
+    format: 計算
+    statement: |
+      設 f(x) = x^4 - 4x^3 + 4x^2 + 1，定義在閉區間 [-\tfrac{1}{2}, 2]。求 f 在 [-\tfrac{1}{2}, 2] 中凹向上與凹向下的區間（這些區間要把 [-\tfrac{1}{2}, 2] 完整分割），並求 (-\tfrac{1}{2}, 2) 中所有反曲點的 x 座標。
+    answer: 凹向上 [−1/2, 1 − √3/3] 與 [1 + √3/3, 2]，凹向下 (1 − √3/3, 1 + √3/3)；反曲點 x = 1 ± √3/3
+    check: {expr: "solveset(diff(x**4 - 4*x**3 + 4*x**2 + 1, x, 2), x, Reals)", expect: "FiniteSet(1 - sqrt(3)/3, 1 + sqrt(3)/3)"}
+    steps:
+      - do: f′(x) = 4x³ − 12x² + 8x，f″(x) = 12x² − 24x + 8 = 4(3x² − 6x + 2)
+        skills: [R09]
+      - do: 解 3x² − 6x + 2 = 0，得 x = 1 ± √3/3（都在區間內）
+        skills: [P04a]
+      - do: f″ 的二次項係數為正，兩根外側 f″ > 0、之間 f″ < 0，寫出凹向上與凹向下的區間，並把它們接成 [−1/2, 2]
+        skills: [A04, P04b]
+      - do: f″ 在兩根處變號，所以兩根都是反曲點的 x 座標
+        skills: [A04]
+    wrong_answers:
+      - pattern: 寫成 (−∞, 1 − √3/3) 與 (1 + √3/3, ∞)，沒有限制在 [−1/2, 2]
+        likely_gap: A04
+        reason: 題目給了定義域，凹凸區間要在定義域內分割
+        evidence: 評分標準
+        evidence_note: 區間的聯集要是 [−1/2, 2]，佔 1%
+      - pattern: 解 f′ = 0 得 x = 0、1、2，當成反曲點
+        likely_gap: A04
+        reason: 把臨界點當成反曲點；反曲點要看 f″ 變號
+        evidence: 推測
+    notes: 評分標準：f″ 的根 2%、區間 3%、聯集是 [−1/2, 2] 1%。
+
+  - id: NTU-113-M1E2-1417-4e
+    source: {school: 台大, exam: 113 學年微積分1（M14–17 班）Exam 2, number: 4(e), file: "doc/raw/ntu/113__113M1E2(14-17)_solution.pdf"}
+    section: "4.3"
+    format: 計算
+    statement: |
+      設 f(x) = x^4 - 4x^3 + 4x^2 + 1，定義在閉區間 [-\tfrac{1}{2}, 2]。求 f 在 (-\tfrac{1}{2}, 2) 中所有的臨界數 c_1、c_2，並判斷 f(c_1)、f(c_2) 是相對極大值還是相對極小值。
+    answer: c₁ = 0，f(0) = 1 是相對極小值；c₂ = 1，f(1) = 2 是相對極大值
+    check: {expr: "Tuple(solveset(diff(x**4 - 4*x**3 + 4*x**2 + 1, x), x, Interval.open(-Rational(1, 2), 2)), subs(diff(x**4 - 4*x**3 + 4*x**2 + 1, x, 2), x, 0), subs(diff(x**4 - 4*x**3 + 4*x**2 + 1, x, 2), x, 1))", expect: "Tuple(FiniteSet(0, 1), 8, -4)"}
+    steps:
+      - do: f′(x) = 4x³ − 12x² + 8x = 4x(x − 1)(x − 2)
+        skills: [R01, P02b]
+      - do: f′ = 0 的根是 0、1、2；2 不在開區間 (−1/2, 2) 內，所以臨界數是 0 和 1
+        skills: [A01]
+      - do: f″(x) = 12x² − 24x + 8，f″(0) = 8 > 0 → f(0) = 1 是相對極小；f″(1) = −4 < 0 → f(1) = 2 是相對極大
+        skills: [A04, R09]
+    wrong_answers:
+      - pattern: 把 x = 2 也列為 (−1/2, 2) 中的臨界數
+        likely_gap: A01
+        reason: 沒有檢查 f′ 的根是否在題目的區間內
+        evidence: 評分標準
+        evidence_note: 注意到有一個根不在 (−1/2, 2) 內，佔 1%
+      - pattern: f″(1) < 0 卻判成相對極小
+        likely_gap: A04
+        reason: 二階導數檢定的正負號和極大、極小對反
+        evidence: 推測
+    notes: 評分標準：答案 2%、臨界數是 f′ 的根或不存在處 2%、排除區間外的根 1%、每個臨界數正確使用二階導數檢定共 4%。
+
+  - id: NTU-113-M1E2-1417-4f
+    source: {school: 台大, exam: 113 學年微積分1（M14–17 班）Exam 2, number: 4(f), file: "doc/raw/ntu/113__113M1E2(14-17)_solution.pdf"}
+    section: "4.1"
+    format: 計算
+    statement: |
+      設 f(x) = x^4 - 4x^3 + 4x^2 + 1。求 f 在閉區間 [-\tfrac{1}{2}, 2] 上的絕對最大值與絕對最小值。
+    answer: 絕對最大值 f(−1/2) = 41/16；絕對最小值 1（在 x = 0 與 x = 2）
+    check: {expr: "Tuple(maximum(x**4 - 4*x**3 + 4*x**2 + 1, x, Interval(-Rational(1, 2), 2)), minimum(x**4 - 4*x**3 + 4*x**2 + 1, x, Interval(-Rational(1, 2), 2)))", expect: "Tuple(41/16, 1)"}
+    steps:
+      - do: f′(x) = 4x(x − 1)(x − 2)，區間內的臨界數是 0 和 1
+        skills: [R01, P02b, A01]
+      - do: 計算端點與臨界數的函數值：f(−1/2) = 41/16、f(0) = 1、f(1) = 2、f(2) = 1
+        skills: [A01, P01a]
+      - do: 比較後，最大值 41/16（x = −1/2），最小值 1（x = 0 與 x = 2）
+        skills: [A01]
+    wrong_answers:
+      - pick: "2"
+        likely_gap: A01
+        reason: 只比較臨界數的函數值，漏了端點；絕對最大值在端點 x = −1/2
+        evidence: 評分標準
+        evidence_note: 知道要比較臨界數與端點 −1/2、2 的函數值，佔 4%
+      - pattern: 用二階導數檢定判斷 f(1) 是相對極大，就當成絕對最大值
+        likely_gap: A01
+        reason: 相對極值不一定是絕對極值，閉區間要和端點比較
+        evidence: 推測
+    notes: 官方詳解寫 9/16 + 2（= 41/16）。
+
+  - id: NTU-113-M1E2-1417-3b3
+    source: {school: 台大, exam: 113 學年微積分1（M14–17 班）Exam 2, number: 3(b)(iii), file: "doc/raw/ntu/113__113M1E2(14-17)_solution.pdf"}
+    section: "4.2"
+    format: 證明
+    statement: |
+      設 f(x) = \frac{\sin x}{2} + \tan x + 1，定義在開區間 (-\tfrac{\pi}{2}, \tfrac{\pi}{2})。已知 f'(x) = \frac{\cos x}{2} + \sec^2 x > 0。用均值定理說明 f 是一對一函數。
+    answer: 任取 a < b，均值定理給出 c ∈ (a, b) 使 f(b) − f(a) = f′(c)(b − a) > 0，所以 f(b) ≠ f(a)
+    check: {expr: "simplify(diff(sin(x)/2 + tan(x) + 1, x) - (cos(x)/2 + sec(x)**2))", expect: "0"}
+    steps:
+      - do: 任取區間內兩點 a < b；f 在 [a, b] 連續、在 (a, b) 可微
+        skills: [A02, R04]
+      - do: 由均值定理，存在 c ∈ (a, b) 使 f(b) − f(a) = f′(c)(b − a)
+        skills: [A02]
+      - do: f′(c) > 0 且 b − a > 0，所以 f(b) > f(a)，兩點的函數值不同，f 是一對一
+        skills: [A02, P04b]
+    wrong_answers:
+      - pattern: 只寫「f′ > 0 所以 f 遞增，因此一對一」，沒有用均值定理
+        likely_gap: A02
+        reason: 題目要求用均值定理推出遞增
+        evidence: 評分標準
+        evidence_note: 沒有用均值定理只說 f′ > 0 代表遞增，只得 2%
+      - pattern: 沒有檢查 f 在 [a, b] 連續、在 (a, b) 可微就套用均值定理
+        likely_gap: A02
+        reason: 均值定理有前提條件
+        evidence: 推測
+    notes: 證明題，check 只驗算題目給的 f′；論證需人工審核。評分標準：一對一的定義 1%、正確使用均值定理與 (ii) 3%。
+
+  - id: NTU-112-M1-1517-5ab
+    source: {school: 台大, exam: 112 學年微積分1（15–17 班）, number: 5(a)(b), file: "doc/raw/ntu/112__112M1(15-17)_solution.pdf"}
+    section: "4.3"
+    format: 計算
+    statement: |
+      設 f(x) = \frac{1}{x} + \ln x，定義在閉區間 [\tfrac{1}{2}, 4]。(a) 求 f'(x)，並求遞增與遞減的區間。(b) 求 f''(x)，並求凹向上與凹向下的區間。
+    answer: (a) f′(x) = (x − 1)/x²，在 [1/2, 1] 遞減、[1, 4] 遞增；(b) f″(x) = (2 − x)/x³，在 [1/2, 2) 凹向上、(2, 4] 凹向下
+    check: {expr: "Tuple(solveset(diff(1/x + log(x), x) > 0, x, Interval(Rational(1, 2), 4)), solveset(diff(1/x + log(x), x, 2) > 0, x, Interval(Rational(1, 2), 4)))", expect: "Tuple(Interval.Lopen(1, 4), Interval.Ropen(Rational(1, 2), 2))"}
+    steps:
+      - do: f′(x) = −1/x² + 1/x = (x − 1)/x²
+        skills: [R01, R07, P01a]
+      - do: x² > 0，f′ 的正負號由 x − 1 決定：1/2 ≤ x < 1 遞減，1 < x ≤ 4 遞增
+        skills: [A03, P04b]
+      - do: f″(x) = 2/x³ − 1/x² = (2 − x)/x³
+        skills: [R09, P01a]
+      - do: x > 0，正負號由 2 − x 決定：x < 2 凹向上，x > 2 凹向下
+        skills: [A04, P04b]
+    wrong_answers:
+      - pattern: (1/x)′ 寫成 1/x² 或 ln(x)
+        likely_gap: R01
+        reason: 1/x = x⁻¹，導數是 −x⁻²
+        evidence: 推測
+      - pattern: 用 f′ 的正負號判斷凹凸
+        likely_gap: A04
+        reason: 凹凸看 f″，不是 f′
+        evidence: 推測
+    notes: 官方詳解寫遞增 (1, ∞)、遞減 (0, 1)，沒有限制在題目的 [1/2, 4]。評分標準：導數各 2 分、區間各 4 分。
+
+  - id: NTU-112-M1-1517-5d
+    source: {school: 台大, exam: 112 學年微積分1（15–17 班）, number: 5(d), file: "doc/raw/ntu/112__112M1(15-17)_solution.pdf"}
+    section: "4.1"
+    format: 計算
+    statement: |
+      設 f(x) = \frac{1}{x} + \ln x。求 f 在 [\tfrac{1}{2}, 4] 上的絕對最大值與絕對最小值。
+    answer: 絕對最大值 f(4) = 1/4 + 2 ln 2（≈ 1.64），絕對最小值 f(1) = 1
+    check: {expr: "Tuple(maximum(1/x + log(x), x, Interval(Rational(1, 2), 4)), minimum(1/x + log(x), x, Interval(Rational(1, 2), 4)))", expect: "Tuple(Rational(1, 4) + 2*log(2), 1)"}
+    steps:
+      - do: f′(x) = (x − 1)/x²，區間內唯一的臨界數是 x = 1
+        skills: [R01, R07, A01]
+      - do: 計算 f(1/2) = 2 − ln 2 ≈ 1.31、f(1) = 1、f(4) = 1/4 + 2 ln 2 ≈ 1.64
+        skills: [A01, P07a]
+      - do: 比較後最大值在 x = 4，最小值在 x = 1
+        skills: [A01]
+    wrong_answers:
+      - pick: 2 − ln 2
+        likely_gap: A01
+        reason: 只算了一個端點，或比較兩端點時 ln 的值估錯
+        evidence: 推測
+      - pattern: 只找臨界數 x = 1，說「沒有最大值」
+        likely_gap: A01
+        reason: 閉區間上的連續函數一定有最大值，要比較端點
+        evidence: 評分標準
+        evidence_note: 找出候選點（臨界數）2 分、驗證最大與最小 2 分
+    notes: 官方詳解寫 f(4) ≈ 1.65（用 ln 2 ≈ 0.7）；精確值 1/4 + 2 ln 2 ≈ 1.636。
+
+  - id: NTU-113-M1-0104-6a2
+    source: {school: 台大, exam: 113 學年微積分1（M01–04 班）, number: 6(a)(ii), file: "doc/raw/ntu/113__113M1(01-04)_solution.pdf"}
+    section: "4.3"
+    format: 計算
+    statement: |
+      設 f(x) = x^4 e^{-x}。求 f'(x)，並求 f 遞增與遞減的區間。
+    answer: f′(x) = x³(4 − x)e^(−x)；在 [0, 4] 遞增，在 (−∞, 0] 與 [4, ∞) 遞減
+    check: {expr: "solveset(diff(x**4*exp(-x), x) > 0, x, Reals)", expect: "Interval.open(0, 4)"}
+    steps:
+      - do: 乘法律：f′(x) = 4x³e^(−x) − x⁴e^(−x) = x³(4 − x)e^(−x)
+        skills: [R03, R05b, P02b]
+      - do: e^(−x) > 0，正負號由 x³(4 − x) 決定：0 < x < 4 時 f′ > 0，x < 0 或 x > 4 時 f′ < 0
+        skills: [A03, P04b]
+      - do: 遞增區間 [0, 4]，遞減區間 (−∞, 0] 與 [4, ∞)
+        skills: [A03]
+    wrong_answers:
+      - pattern: (e^(−x))′ 寫成 e^(−x)
+        likely_gap: R05b
+        reason: 漏乘內層 −x 的導數 −1
+        evidence: 推測
+      - pattern: 把 x³ 的正負號當成恆正，只看 4 − x
+        likely_gap: P04b
+        reason: 奇次方在 x < 0 時是負的
+        evidence: 推測
+    notes: 評分標準：f′ 1%、正負號 1%、遞增區間 1%、遞減區間 1%；寫開區間也算對。
+
+  - id: NTU-113-M1-0104-6a3
+    source: {school: 台大, exam: 113 學年微積分1（M01–04 班）, number: 6(a)(iii), file: "doc/raw/ntu/113__113M1(01-04)_solution.pdf"}
+    section: "4.3"
+    format: 計算
+    statement: |
+      設 f(x) = x^4 e^{-x}。求 f''(x)，並討論 y = f(x) 的凹凸性。
+    answer: f″(x) = x²(x − 2)(x − 6)e^(−x)；在 (−∞, 2] 與 [6, ∞) 凹向上，在 [2, 6] 凹向下
+    check: {expr: "Tuple(solveset(diff(x**4*exp(-x), x, 2) < 0, x, Reals), solveset(diff(x**4*exp(-x), x, 2), x, Reals))", expect: "Tuple(Interval.open(2, 6), FiniteSet(0, 2, 6))"}
+    steps:
+      - do: 對 f′ = (4x³ − x⁴)e^(−x) 再用乘法律：f″(x) = (x⁴ − 8x³ + 12x²)e^(−x) = x²(x − 2)(x − 6)e^(−x)
+        skills: [R09, R03, R05b, P02b]
+      - do: x² ≥ 0、e^(−x) > 0，正負號由 (x − 2)(x − 6) 決定：x < 2 或 x > 6 時 f″ ≥ 0，2 < x < 6 時 f″ < 0
+        skills: [A04, P04b]
+      - do: x = 0 時 f″ = 0 但兩邊都是正的，不是凹凸的分界；凹向上 (−∞, 2]、[6, ∞)，凹向下 [2, 6]
+        skills: [A04]
+    wrong_answers:
+      - pattern: f″ = 0 的 x = 0 也當成反曲點
+        likely_gap: A04
+        reason: x² 在 0 兩邊都是正的，f″ 沒有變號
+        evidence: 推測
+      - pattern: f″ 化簡錯，因式分解不出 x²(x − 2)(x − 6)
+        likely_gap: R09
+        reason: 第二次用乘法律時漏項或正負號錯
+        evidence: 評分標準
+        evidence_note: f″ 正確 1%、正負號 1%
+    notes: 評分標準把「(−∞, 0)、(0, 2) 與 (6, ∞)」也算對。
+
+  - id: NTU-112-M1-0104-7ab
+    source: {school: 台大, exam: 112 學年微積分1（01–04 班）, number: 7(a)(b), file: "doc/raw/ntu/112__112M1(01-04)_solution.pdf"}
+    section: "4.5"
+    format: 計算
+    statement: |
+      設 f(x) = \ln(e^{2x} - 5e^x + 6)。(a) 求 y = f(x) 的垂直漸近線。(b) 求 y = f(x) 的斜漸近線與水平漸近線。
+    answer: (a) x = ln 2、x = ln 3；(b) 水平漸近線 y = ln 6（x → −∞），斜漸近線 y = 2x（x → ∞）
+    check: {expr: "Tuple(limit(log(exp(2*x) - 5*exp(x) + 6), x, log(2), '-'), limit(log(exp(2*x) - 5*exp(x) + 6), x, log(3), '+'), limit(log(exp(2*x) - 5*exp(x) + 6), x, -oo), limit(log(exp(2*x) - 5*exp(x) + 6)/x, x, oo), limit(log(exp(2*x) - 5*exp(x) + 6) - 2*x, x, oo))", expect: "Tuple(-oo, -oo, log(6), 2, 0)"}
+    steps:
+      - do: 定義域：(eˣ − 2)(eˣ − 3) > 0，得 x < ln 2 或 x > ln 3
+        skills: [P05b, P04b, P07a]
+      - do: x → (ln 2)⁻ 與 x → (ln 3)⁺ 時真數 → 0⁺，f → −∞，所以 x = ln 2、x = ln 3 是垂直漸近線
+        skills: [L14, P07b, A07]
+      - do: x → −∞ 時 eˣ → 0，f → ln 6，水平漸近線 y = ln 6
+        skills: [L15, L13]
+      - do: x → ∞ 時 m = lim f(x)/x，用羅必達得 2；b = lim [f(x) − 2x] = lim ln(1 − 5e^(−x) + 6e^(−2x)) = 0，斜漸近線 y = 2x
+        skills: [L16, A05, R07, R05b]
+    wrong_answers:
+      - pattern: 只看 x → ∞，漏了 x → −∞ 的水平漸近線 y = ln 6
+        likely_gap: L15
+        reason: 兩個方向要分開求
+        evidence: 推測
+      - pattern: 斜漸近線只求斜率 2，沒算截距
+        likely_gap: L16
+        reason: 斜漸近線要同時求 m 和 b
+        evidence: 評分標準
+        evidence_note: 每條漸近線 2 分，小錯扣 1 分
+      - pattern: 把 x = ln 2.5（f′ = 0 處）當成漸近線或在定義域內
+        likely_gap: A07
+        reason: 沒先求定義域，ln 2.5 介於 ln 2 和 ln 3 之間，不在定義域
+        evidence: 推測
+    notes: 評分標準：(a) 定義域 1 分、極限與答案 1 分；(b) 每條漸近線 2 分。
+
+  - id: NTU-112-M1-0104-7cd
+    source: {school: 台大, exam: 112 學年微積分1（01–04 班）, number: 7(c)(d), file: "doc/raw/ntu/112__112M1(01-04)_solution.pdf"}
+    section: "4.5"
+    format: 計算
+    statement: |
+      設 f(x) = \ln(e^{2x} - 5e^x + 6)。(c) 求 f'(x)，寫出遞增與遞減的區間。(d) 求 f''(x)，判斷 y = f(x) 的凹凸性，並找出反曲點（如果有）。
+    answer: (c) f′(x) = eˣ(2eˣ − 5)/((eˣ − 2)(eˣ − 3))，遞增 (ln 3, ∞)，遞減 (−∞, ln 2)；(d) 在 (−∞, ln 2) 與 (ln 3, ∞) 都凹向下，沒有反曲點
+    check: {expr: "Tuple(solveset(diff(log(exp(2*x) - 5*exp(x) + 6), x), x, Reals), sign(subs(diff(log(exp(2*x) - 5*exp(x) + 6), x), x, 0)), sign(subs(diff(log(exp(2*x) - 5*exp(x) + 6), x), x, 2)), sign(subs(diff(log(exp(2*x) - 5*exp(x) + 6), x, 2), x, 0)), sign(subs(diff(log(exp(2*x) - 5*exp(x) + 6), x, 2), x, 2)))", expect: "Tuple(FiniteSet(log(Rational(5, 2))), -1, 1, -1, -1)"}
+    steps:
+      - do: 連鎖律：f′(x) = (2e^(2x) − 5eˣ)/(e^(2x) − 5eˣ + 6) = eˣ(2eˣ − 5)/((eˣ − 2)(eˣ − 3))
+        skills: [R07, R05b, P02b]
+      - do: 2eˣ − 5 = 0 得 x = ln 2.5，但它介於 ln 2 和 ln 3 之間，不在定義域，不是臨界點
+        skills: [A07, P05b]
+      - do: 在定義域的兩段分別看正負號：x < ln 2 時 f′ < 0 遞減，x > ln 3 時 f′ > 0 遞增
+        skills: [A03, A07]
+      - do: 除法律得 f″(x) = −eˣ(5e^(2x) − 24eˣ + 30)/(e^(2x) − 5eˣ + 6)²；判別式 24² − 4·5·30 < 0，所以 f″ < 0，兩段都凹向下，沒有反曲點
+        skills: [R09, R03, A04, P04b]
+    wrong_answers:
+      - pattern: 把 x = ln 2.5 當成相對極值的位置
+        likely_gap: A07
+        reason: 沒有檢查臨界點是否在定義域內
+        evidence: 題目設計
+        evidence_note: 詳解特別註明 ln 2.5 不在定義域
+      - pattern: 寫成在 (−∞, ln 3) 遞減
+        likely_gap: A07
+        reason: 漏掉定義域的斷點，(ln 2, ln 3) 不在定義域
+        evidence: 推測
+      - pattern: f″ 的分子正負號判斷錯，說有凹向上的區間
+        likely_gap: P04b
+        reason: 用判別式判斷 5t² − 24t + 30 恆正
+        evidence: 評分標準
+        evidence_note: (d) 導數 1 分、符號表與答案 2 分
+    notes: 評分標準：(c) 導數 1 分、符號表 2 分、遞增遞減 1 分；前面錯了，後面依學生自己的答案檢查一致性。
+
+  - id: NTU-112-M1-0104-6b
+    source: {school: 台大, exam: 112 學年微積分1（01–04 班）, number: 6(b), file: "doc/raw/ntu/112__112M1(01-04)_solution.pdf"}
+    section: "4.7"
+    format: 計算
+    statement: |
+      從半徑 10 英寸的圓柱形木頭切出截面為矩形的樑（矩形內接於半徑 10 的圓形截面）。若樑的強度和截面寬度乘以深度的平方成正比，求能切出最強的樑的寬度與深度。
+    answer: 寬度 20/√3，深度 20√2/√3（= 20√6/3）
+    check: {expr: "Tuple(solveset(diff(x*(400 - x**2), x), x, Interval.open(0, 20)), sqrt(400 - (20/sqrt(3))**2))", expect: "Tuple(FiniteSet(20*sqrt(3)/3), 20*sqrt(6)/3)"}
+    steps:
+      - do: 設寬度 w、深度 d，矩形的對角線是直徑，w² + d² = 400
+        skills: [P10a]
+      - do: 強度 S = kwd² = kw(400 − w²)，定義域 0 < w < 20
+        skills: [A08]
+      - do: S′ = k(400 − 3w²) = 0，w = 20/√3
+        skills: [A08, R01]
+      - do: 端點的強度為 0，所以 w = 20/√3 是最大；深度 d = √(400 − 400/3) = 20√2/√3
+        skills: [A08, P03b]
+    wrong_answers:
+      - pattern: 沿用 (a) 的結果，以為正方形最強
+        likely_gap: A08
+        reason: 目標函數不同（面積 wd 與強度 wd²），最佳解也不同
+        evidence: 推測
+      - pattern: 只答 x = 10/√3（半寬），沒換回寬度與深度
+        likely_gap: P10a
+        reason: 用半寬列式時要記得乘 2
+        evidence: 推測
+    notes: 原題有圖（木頭截面）；題目文字已改寫成不需看圖。評分標準：列出目標函數 2 分、求導 1 分、臨界點 1 分、寬度與深度 1 分。
+
+  - id: NTU-112-M1-1517-6
+    source: {school: 台大, exam: 112 學年微積分1（15–17 班）, number: "6", file: "doc/raw/ntu/112__112M1(15-17)_solution.pdf"}
+    section: "4.7"
+    format: 計算
+    statement: |
+      通過點 (3, 5) 的直線和第一象限圍出一個三角形。哪一條直線圍出的面積最小？並求最小面積。
+    answer: 直線 y − 5 = −(5/3)(x − 3)（即 y = −5x/3 + 10），最小面積 30
+    check: {expr: "Tuple(minimum(5*x**2/(2*(x - 3)), x, Interval.open(3, oo)), solveset(diff(5*x**2/(2*(x - 3)), x), x, Interval.open(3, oo)))", expect: "Tuple(30, FiniteSet(6))"}
+    steps:
+      - do: 設 x 截距 a（a > 3），直線 y − 5 = 5/(3 − a)·(x − 3)，y 截距 5a/(a − 3)
+        skills: [P09a, P10a]
+      - do: 面積 A(a) = 5a²/(2(a − 3))，a > 3
+        skills: [A08]
+      - do: 除法律：A′(a) = 5a(a − 6)/(2(a − 3)²) = 0，a > 3 的臨界點只有 a = 6
+        skills: [A08, R03]
+      - do: A″(a) = 45/(a − 3)³ > 0（或看 A′ 由負變正），a = 6 是最小；A(6) = 30，直線 y = −5x/3 + 10
+        skills: [A04, A08]
+    wrong_answers:
+      - pattern: 沒限制 a > 3，把 a = 0 也當成候選
+        likely_gap: A08
+        reason: 截距要為正，三角形才在第一象限
+        evidence: 推測
+      - pattern: 只答 a = 6，沒有寫出直線方程式與面積
+        likely_gap: A08
+        reason: 要回答題目問的量
+        evidence: 評分標準
+        evidence_note: 最後答案 2 分
+    notes: 原題附圖。評分標準：直線方程式 1 分、面積函數 5 分、臨界點 3 分、確認是最小 3 分、答案 2 分。
+
+  - id: NYCU-114-S4
+    source: {school: 陽明交大, exam: 114 學年微積分甲(一)會考（A 卷）, number: 單選 4, file: doc/raw/nycu/114_exam.pdf}
+    section: "4.5"
+    format: 單選
+    statement: |
+      曲線 y = f(x) = \frac{e^x}{1 + x} 有幾個反曲點？
+    choices: {A: "0", B: "1", C: "2", D: "3"}
+    answer: A
+    check: {expr: "solveset(diff(exp(x)/(1 + x), x, 2), x, Reals)", expect: "EmptySet"}
+    steps:
+      - do: 除法律：f′(x) = xeˣ/(1 + x)²
+        skills: [R03, R02]
+      - do: 再微一次：f″(x) = eˣ(x² + 1)/(1 + x)³
+        skills: [R09, R03]
+      - do: 分子恆正，f″ 永遠不等於 0；凹凸只在 x = −1 改變，但 x = −1 不在定義域，所以沒有反曲點
+        skills: [A07, A04]
+    wrong_answers:
+      - pick: B
+        likely_gap: A07
+        reason: 把凹凸改變的 x = −1 當成反曲點，但它不在定義域
+        evidence: 題目設計
+      - pick: C
+        likely_gap: R09
+        reason: f″ 算錯，分子出現實根
+        evidence: 推測
+
+  - id: NYCU-109-C2
+    source: {school: 陽明交大, exam: 109 學年微積分甲(一)會考, number: 計算 2(A)–(C), file: doc/raw/nycu/109_exam.pdf}
+    section: "4.5"
+    format: 計算
+    statement: |
+      設 y = f(x) = \frac{2x^3}{x^2 - 4}。(A) 求所有水平、垂直與斜漸近線。(B) 求遞增與遞減的區間，以及所有相對極大值與相對極小值。(C) 求凹向上與凹向下的區間，以及反曲點。
+    answer: (A) 垂直 x = ±2，斜 y = 2x，沒有水平漸近線；(B) 遞增 (−∞, −2√3)、(2√3, ∞)，遞減 (−2√3, −2)、(−2, 2)、(2, 2√3)，相對極大值 f(−2√3) = −6√3，相對極小值 f(2√3) = 6√3；(C) 凹向上 (−2, 0)、(2, ∞)，凹向下 (−∞, −2)、(0, 2)，反曲點 (0, 0)
+    check: {expr: "Tuple(limit((2*x**3/(x**2 - 4))/x, x, oo), limit(2*x**3/(x**2 - 4) - 2*x, x, oo), maximum(2*x**3/(x**2 - 4), x, Interval(-5, -3)), minimum(2*x**3/(x**2 - 4), x, Interval(3, 5)), solveset(diff(2*x**3/(x**2 - 4), x, 2), x, Reals))", expect: "Tuple(2, 0, -6*sqrt(3), 6*sqrt(3), FiniteSet(0))"}
+    steps:
+      - do: 分母在 x = ±2 為 0、分子不為 0，垂直漸近線 x = ±2；長除法 f(x) = 2x + 8x/(x² − 4)，斜漸近線 y = 2x，沒有水平漸近線
+        skills: [L14, L16, P02d]
+      - do: 除法律：f′(x) = 2x²(x² − 12)/(x² − 4)²，臨界點 x = 0、±2√3
+        skills: [R03, P02b]
+      - do: 符號表以 −2√3、−2、0、2、2√3 為分界：x = −2√3 由增變減（相對極大 −6√3），x = 2√3 由減變增（相對極小 6√3），x = 0 兩側都遞減，不是極值
+        skills: [A03, A07, P04b]
+      - do: f″(x) = 16x(x² + 12)/(x² − 4)³，以 −2、0、2 為分界看正負號；只有 x = 0 在定義域內且 f″ 變號，反曲點 (0, 0)
+        skills: [A04, R09, A07]
+    wrong_answers:
+      - pattern: 把 x = ±2 當成反曲點
+        likely_gap: A07
+        reason: 凹凸在 x = ±2 改變，但它們不在定義域
+        evidence: 推測
+      - pattern: 把 x = 0 當成相對極值
+        likely_gap: A03
+        reason: f′ 在 x = 0 兩側同號（x² ≥ 0），不是極值
+        evidence: 推測
+      - pattern: 寫成在 (−2√3, 2√3) 遞減
+        likely_gap: A07
+        reason: 漏掉定義域的斷點 x = ±2
+        evidence: 推測
+    notes: 官方詳解的文字層讀不出來，答案全部自己用 SymPy 驗算。(D) 描圖不收。
+
+  - id: NYCU-96-S8
+    source: {school: 陽明交大, exam: 96 學年微積分會考（甲卷）, number: 單選 8, file: doc/raw/nycu/96_exam.pdf}
+    section: "4.7"
+    format: 單選
+    statement: |
+      半徑 2 的半圓內接一個矩形（一邊在直徑上）。矩形的最大面積是多少？
+    choices: {A: "2\\sqrt{2}", B: "4", C: "4\\sqrt{2}", D: "5"}
+    answer: B
+    check: {expr: "maximum(2*x*sqrt(4 - x**2), x, Interval(0, 2))", expect: "4"}
+    steps:
+      - do: 設矩形右上角 (x, √(4 − x²))，面積 A(x) = 2x√(4 − x²)，0 ≤ x ≤ 2
+        skills: [P10a, A08]
+      - do: A′(x) = 2√(4 − x²) − 2x²/√(4 − x²) = (8 − 4x²)/√(4 − x²) = 0，x = √2
+        skills: [A08, R03, R05]
+      - do: 端點面積 0，所以最大面積 A(√2) = 2√2 · √2 = 4
+        skills: [A01, A08]
+    wrong_answers:
+      - pick: A
+        likely_gap: A08
+        reason: 答的是 x = √2 時矩形的寬 2√2，不是面積
+        evidence: 推測
+      - pick: C
+        likely_gap: P10a
+        reason: 寬取 2√2，高卻直接用半徑 2；頂點在半圓上，高應該是 √(4 − x²) = √2
+        evidence: 推測
+    notes: 原卷題目是英文 "A rectangle is inscribe in a semicircle of radius 2"；選項 A、C 的根號在 PDF 文字層遺失，依數值還原為 2√2、4√2。答案卷甲卷第 8 題為 B。
