@@ -544,7 +544,7 @@ nodes:
     name: 臨界點與絕對極值
     can_do: 能找出臨界點（f′ = 0 或不存在），用閉區間法求絕對極值
     source: Stewart 4.1
-    prereqs: [R05, P04a, L09]
+    prereqs: [R05, P04a]
     misconceptions:
       - 漏掉 f′ 不存在的點
       - 忘了比較區間端點

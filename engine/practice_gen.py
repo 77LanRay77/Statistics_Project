@@ -2785,18 +2785,34 @@ def A02_rolle(r):
              check(f"solveset(diff({f}, x), x, Interval.open({lo}, {hi}))", expect))
 
 
+def mvt_conditions(f, a, b):
+    """SymPy check of the mean value theorem's hypotheses: (continuous on [a, b], f′ continuous on (a, b))."""
+    return (f"Tuple(Interval({a}, {b}).is_subset(continuous_domain({f}, x, Reals)), "
+            f"Interval.open({a}, {b}).is_subset(continuous_domain(diff({f}, x), x, Reals)))")
+
+
+def hypotheses_options(n, m):
+    """A02_hypotheses' options as (shown text, SymPy function, a, b): four that satisfy the
+    hypotheses and four (with why, points_to) that do not. tests/test_practice.py checks both."""
+    rights = [("\\sqrt{x}", "sqrt(x)", 0, n * n), ("x^{2/3}", "x**Rational(2, 3)", 1, n ** 3),
+              (f"x^{{3}} - {n}x", f"x**3 - {n}*x", -n, n), ("\\frac{1}{x}", "1/x", 1, n)]
+    wrongs = [("x^{2/3}", "x**Rational(2, 3)", -1, n ** 3, "x = 0 是尖點（垂直切線），在開區間內不可微", "D05"),
+              ("\\frac{1}{x}", "1/x", -1, n, "x = 0 沒有定義，f 在這個閉區間上不連續", "L09"),
+              (f"|x - {m}|", f"Abs(x - {m})", 0, n + 1, f"x = {m} 是尖點，在開區間內不可微", "D05"),
+              ("x^{1/3}", "x**Rational(1, 3)", -n, n, "x = 0 是垂直切線，在開區間內不可微", "D05")]
+    return rights, wrongs
+
+
 def A02_hypotheses(r):
     n = r.choice([2, 3])
-    rights = [f"\\sqrt{{x}}，[0, {n * n}]", f"x^{{2/3}}，[1, {n ** 3}]", f"x^{{3}} - {n}x，[-{n}, {n}]",
-              f"\\frac{{1}}{{x}}，[1, {n}]"]
-    m = ri(r, 1, n)
-    wrongs = [W(f"x^{{2/3}}，[-1, {n ** 3}]", "x = 0 是尖點（垂直切線），在開區間內不可微", "D05"),
-              W(f"\\frac{{1}}{{x}}，[-1, {n}]", "x = 0 沒有定義，f 在這個閉區間上不連續", "L09"),
-              W(f"|x - {m}|，[0, {n + 1}]", f"x = {m} 是尖點，在開區間內不可微", "D05"),
-              W(f"x^{{1/3}}，[-{n}, {n}]", "x = 0 是垂直切線，在開區間內不可微", "D05")]
-    return Q("下列哪一個函數在指定的區間上符合均值定理的條件（在閉區間連續、在開區間可微）？", r.choice(rights), wrongs,
+    rights, wrongs = hypotheses_options(n, ri(r, 1, n))
+    text, f, a, b = r.choice(rights)
+    show = lambda t, a, b: f"{t}，[{a}, {b}]"
+    return Q("下列哪一個函數在指定的區間上符合均值定理的條件（在閉區間連續、在開區間可微）？", show(text, a, b),
+             [W(show(t, a, b), why, pt) for t, _, a, b, why, pt in wrongs],
              "均值定理要求在 [a, b] 連續、在 (a, b) 可微；端點不必可微（例如 √x 在 [0, b]）。"
-             "區間裡面有尖點、垂直切線或沒有定義的點，就不符合條件。")
+             "區間裡面有尖點、垂直切線或沒有定義的點，就不符合條件。",
+             check(mvt_conditions(f, a, b), "Tuple(True, True)"))
 
 
 # A03's prerequisites are A01 and P04b: polynomials, critical points, then a sign chart.

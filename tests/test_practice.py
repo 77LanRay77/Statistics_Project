@@ -78,3 +78,23 @@ def test_a_mistake_that_gives_the_right_answer_forces_new_numbers():
             [W(4, "不是不定型也用了羅必達"), W(2, "只把 x 代進分子"), W(-1, "其他")], "")
     with pytest.raises(Retry):
         _build("A05", 3, raw, random.Random(0), 0)
+
+
+def test_mvt_hypotheses_options_are_classified_correctly():
+    """A02_hypotheses: the four 'satisfies' options pass the SymPy check and the four
+    'does not' options fail it (review of batch 7: the item used to have no check)."""
+    import sympy as sp
+    from engine.practice_gen import hypotheses_options, mvt_conditions
+    from engine.sympy_check import ns
+    for n in (2, 3):
+        for m in range(1, n + 1):
+            rights, wrongs = hypotheses_options(n, m)
+            for _, f, a, b in rights:
+                assert evaluate(mvt_conditions(f, a, b), "Tuple(True, True)")[0], (f, a, b)
+            for _, f, a, b, why, _ in wrongs:
+                if f.startswith("Abs"):     # continuous_domain cannot handle Abs: compare one-sided slopes
+                    g, h = sp.sympify(f, locals=ns), ns["h"]
+                    slope = (g.subs(ns["x"], m + h) - g.subs(ns["x"], m)) / h
+                    assert a < m < b and sp.limit(slope, h, 0, "+") != sp.limit(slope, h, 0, "-")
+                else:
+                    assert not evaluate(mvt_conditions(f, a, b), "Tuple(True, True)")[0], (f, a, b)
