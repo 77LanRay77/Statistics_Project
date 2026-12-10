@@ -203,22 +203,53 @@ def is_safe(text):
     return all(name in SAFE_NAMES for name in _IDENT.findall(text))
 
 
+def _entries(v):
+    """A value as a list of entries: a tuple's entries, or a finite set's elements; a
+    one-element set inside a tuple counts as its element (solveset gives {6} for x = 6)."""
+    if isinstance(v, sp.FiniteSet):
+        return list(v.args)
+    if isinstance(v, (sp.Tuple, tuple)):
+        return [e.args[0] if isinstance(e, sp.FiniteSet) and len(e.args) == 1 else e for e in v]
+    return [v]
+
+
+def _matched(claimed, gold):
+    """Can every claimed entry be paired with a different gold entry it equals?"""
+    if not claimed:
+        return True
+    first, rest = claimed[0], claimed[1:]
+    return any(same(first, g) and _matched(rest, gold[:i] + gold[i + 1:]) for i, g in enumerate(gold))
+
+
 def part_of(claimed, gold):
-    """Is the model-written value `claimed` one entry of the tuple `gold`, or a run of
-    consecutive entries? Our checks often verify a tuple of intermediate values, e.g.
-    (1, 1, 0, 0) for "continuous, and both one-sided derivatives are 0", while the model
-    checks only the part that is the final answer, (0, 0)."""
+    """Is the model-written value `claimed` part of our expect `gold`, a tuple or a finite set?
+    Our checks often verify a tuple of intermediate values, e.g. (1, 1, 0, 0) for "continuous,
+    and both one-sided derivatives are 0", while the model checks only the final answer, (0, 0),
+    perhaps in another order or as a tuple where we have a set. Every claimed entry must equal
+    a different gold entry."""
     if not is_safe(claimed):
         return False
     try:
         c, g = sp.sympify(claimed, locals=safe_ns), sp.sympify(gold, locals=ns)
     except Exception:  # noqa: BLE001 - unparsable text is not a part
         return False
-    if not isinstance(g, (sp.Tuple, tuple)):
+    if not isinstance(g, (sp.Tuple, tuple, sp.FiniteSet)):
         return False
-    c, g = (list(c) if isinstance(c, (sp.Tuple, tuple)) else [c]), list(g)
-    return any(all(same(a, b) for a, b in zip(c, g[i:i + len(c)]))
-               for i in range(len(g) - len(c) + 1))
+    c, g = _entries(c), _entries(g)
+    return len(c) <= len(g) and _matched(c, g)
+
+
+def checks_something_else(claimed, gold):
+    """The model's value still has x in it (say f′(x)) while ours is a number, set or interval:
+    it verified an intermediate step, so there is nothing to compare."""
+    if not is_safe(claimed):
+        return False
+    try:
+        c, g = sp.sympify(claimed, locals=safe_ns), sp.sympify(gold, locals=ns)
+    except Exception:  # noqa: BLE001 - unparsable text cannot be compared either way
+        return False
+    x = ns["x"]
+    return x in getattr(c, "free_symbols", set()) and x not in getattr(g, "free_symbols", set())
 
 
 def check_untrusted(expr, expect, timeout=15):

@@ -2,7 +2,7 @@
 import pytest
 import sympy as sp
 
-from engine.sympy_check import check_untrusted, equivalent, evaluate, ns, part_of, same
+from engine.sympy_check import checks_something_else, check_untrusted, equivalent, evaluate, ns, part_of, same
 
 x, y, a, n = ns["x"], ns["y"], ns["a"], ns["n"]
 
@@ -76,11 +76,26 @@ def test_untrusted_oscillating_limit_is_a_mismatch_not_an_error():
     assert check_untrusted("limit(sin(1/x), x, 0)", "0") == ("mismatch", "AccumBounds(-1, 1)")
 
 
-def test_part_of_matches_an_entry_or_a_run_of_entries():
+def test_part_of_pairs_each_claimed_entry_with_a_different_gold_entry():
     assert part_of("(0, 0)", "(1, 1, 0, 0)")
     assert part_of("Tuple(1, 0)", "(1, 1, 0, 0)")
     assert part_of("1/2", "(sqrt(2)/2, 1/2)")
-    assert not part_of("(0, 1)", "(1, 1, 0, 0)")      # not consecutive in this order
-    assert not part_of("(0, 0, 0)", "(1, 1, 0, 0)")
+    assert part_of("(0, 1)", "(1, 1, 0, 0)")                                    # any order
+    # shapes from the 12/11 evaluation: a tuple where we have a set, a one-element set in a
+    # tuple, a few entries out of order
+    assert part_of("Tuple(1 - sqrt(3)/3, 1 + sqrt(3)/3)", "FiniteSet(1 - sqrt(3)/3, 1 + sqrt(3)/3)")
+    assert part_of("Tuple(20*sqrt(3)/3, 20*sqrt(6)/3)", "Tuple(FiniteSet(20*sqrt(3)/3), 20*sqrt(6)/3)")
+    assert part_of("Tuple(log(6), 0)", "Tuple(-oo, -oo, log(6), 2, 0)")
+    assert part_of("Tuple(6*sqrt(3), -6*sqrt(3))", "Tuple(2, 0, -6*sqrt(3), 6*sqrt(3), FiniteSet(0))")
+    assert not part_of("(0, 0, 0)", "(1, 1, 0, 0)")    # an entry is used once
+    assert not part_of("(1, 2)", "(1, 1, 0, 0)")       # a value that is not there
+    assert not part_of("(1, 1, 0, 0, 0)", "(1, 1, 0, 0)")
+    assert not part_of("Tuple(0, 30)", "Tuple(30, FiniteSet(6))")
     assert not part_of("0", "0")                      # gold is not a tuple: compared elsewhere
     assert not part_of("__import__('os')", "(0, 0)")  # unsafe text is never parsed
+
+
+def test_a_check_of_f_prime_is_not_compared_with_an_interval():
+    assert checks_something_else("-x**3*(x - 4)*exp(-x)", "Interval.open(0, 4)")
+    assert not checks_something_else("Tuple(log(6), 0)", "Tuple(-oo, log(6), 0)")
+    assert not checks_something_else("2*x", "2*x")    # both have x: compared as usual

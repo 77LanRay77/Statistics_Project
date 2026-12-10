@@ -25,7 +25,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from engine import load_bank, llm  # noqa: E402
-from engine.sympy_check import evaluate, is_safe, ns, part_of, safe_ns  # noqa: E402
+from engine.sympy_check import checks_something_else, evaluate, is_safe, ns, part_of, safe_ns  # noqa: E402
 
 bank = load_bank()
 targets = list(bank.targets.values())[:int(sys.argv[1]) if len(sys.argv) > 1 else None]
@@ -61,8 +61,8 @@ def same_answer(target, data, verified=False):
     """Does the model's answer equal ours? Choice questions compare the letters (our checks
     there verify intermediate values); others compare check_expect with our expect by SymPy.
     `verified`: the model's own check computed its check_expect, which then also counts when
-    it is one entry, or a run of entries, of our expect tuple. None when there is nothing to
-    compare (proofs)."""
+    its entries are among those of our expect tuple or set (sympy_check.part_of). None when
+    there is nothing to compare: proofs, or a check of an intermediate step such as f′(x)."""
     if target.get("choices"):
         return letters(data.get("answer")) == letters(target["answer"])
     gold = (target.get("check") or {}).get("expect")
@@ -82,6 +82,8 @@ def same_answer(target, data, verified=False):
                     return True
             except Exception:  # noqa: BLE001 - unparsable text just does not match
                 pass
+    if checks_something_else(claimed, gold):
+        return None
     return verified and part_of(claimed, gold)
 
 
