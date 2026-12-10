@@ -2584,6 +2584,165 @@ items:
       D: {why: 切點選了好算的 x = 0，但離 4.1 太遠，近似值很不準}
     explain: f(4) = 5，f′(x) = x/√(x² + 9)，f′(4) = 4/5。f(4.1) ≈ 5 + (4/5)(0.1) = 5.08（實際值約 5.0804）。
 
+  # ───────────── A01 臨界點與絕對極值（2026-12-10，微分範圍擴充批次 7）─────────────
+  # 先備 R05、P04a、L09：只用多項式與冪次（連鎖律），不用乘法律、除法律。
+  - id: PRB-A01-1
+    node: A01
+    kind: 概念
+    format: 單選
+    statement: 用閉區間法求連續函數 f 在 [a, b] 上的絕對最大值與絕對最小值，要比較哪些點的函數值？
+    choices:
+      A: 區間內所有的臨界點（f′ = 0 或 f′ 不存在的點），再加上兩個端點
+      B: 區間內 f′ = 0 的點，再加上兩個端點
+      C: 區間內所有的臨界點就夠了，不用看端點
+      D: 只要比較兩個端點
+    answer: A
+    distractors:
+      B: {why: "漏掉 f′ 不存在的點；尖點（例如 x^{2/3} 在 x = 0）也可能是最大或最小"}
+      C: {why: "忘了比較端點；絕對極值常常發生在端點"}
+      D: {why: "最大、最小值也可能在區間內部的臨界點"}
+    explain: 連續函數在閉區間上一定有絕對最大值與最小值，而且只可能出現在臨界點（f′ = 0 或 f′ 不存在）或端點。把這些點的函數值全部算出來，最大的就是絕對最大值，最小的就是絕對最小值。
+  - id: PRB-A01-2
+    node: A01
+    kind: 應用
+    format: 單選
+    statement: f(x) = (x^{2} - 2x)^{3} 在 [-1, 3] 上的絕對最大值與絕對最小值是多少？
+    choices:
+      A: 最大值 27，最小值 −1
+      B: 最大值 27，最小值 0
+      C: 最大值 0，最小值 −1
+      D: 最大值 3，最小值 1
+    answer: A
+    check: {expr: "Tuple(maximum((x**2 - 2*x)**3, x, Interval(-1, 3)), minimum((x**2 - 2*x)**3, x, Interval(-1, 3)))", expect: "Tuple(27, -1)"}
+    distractors:
+      B: {why: "求導時漏乘內層 x² − 2x 的導數 2x − 2，漏掉臨界點 x = 1", points_to: R05}
+      C: {why: "只比較臨界點，忘了比較端點 f(−1) = f(3) = 27"}
+      D: {why: "答的是發生的位置 x，不是函數值"}
+    explain: f′(x) = 3(x² − 2x)²(2x − 2) = 6x²(x − 2)²(x − 1)，臨界點 x = 0、1、2。比較 f(−1) = 27、f(0) = 0、f(1) = −1、f(2) = 0、f(3) = 27：最大值 27，最小值 −1。
+  - id: PRB-A01-3
+    node: A01
+    kind: 應用
+    format: 單選
+    statement: f(x) = (x^{2} - 4)^{2/3} 的臨界點有哪些？
+    choices:
+      A: x = −2, 0, 2
+      B: 只有 x = 0
+      C: 只有 x = −2, 2
+      D: x = 0, 2
+    answer: A
+    check: {expr: "Union(solveset(numer(together(diff((x**2 - 4)**Rational(2, 3), x))), x, Reals), solveset(denom(together(diff((x**2 - 4)**Rational(2, 3), x))), x, Reals))", expect: "FiniteSet(-2, 0, 2)"}
+    distractors:
+      B: {why: "漏掉 f′ 不存在的點 x = ±2（f 在那裡有定義，所以是臨界點）"}
+      C: {why: "求導時漏乘內層 x² − 4 的導數 2x，就找不到 f′ = 0 的點 x = 0", points_to: R05}
+      D: {why: "解 x² − 4 = 0 時漏了負根 x = −2", points_to: P04a}
+    explain: f′(x) = (2/3)(x² − 4)^{−1/3} · 2x = 4x / [3(x² − 4)^{1/3}]。分子為 0：x = 0；分母為 0（f′ 不存在，但 f 有定義）：x = ±2。臨界點是 −2、0、2。
+
+  # ───────────── A02 均值定理與 Rolle 定理 ─────────────
+  # 先備 D05、R01：只用冪次法則（xⁿ、√x），不用連鎖律。
+  - id: PRB-A02-1
+    node: A02
+    kind: 概念
+    format: 單選
+    statement: f(x) = |x| 在 [-1, 1] 上 f(−1) = f(1)，卻找不到 c 使 f′(c) = 0。這和 Rolle 定理矛盾嗎？
+    choices:
+      A: 不矛盾：f 在 x = 0 不可微，不符合 Rolle 定理的條件
+      B: 不矛盾：f 在 x = 0 不連續，不符合 Rolle 定理的條件
+      C: 矛盾，表示 Rolle 定理有例外
+      D: 不矛盾：f(−1) 和 f(1) 其實不相等
+    answer: A
+    distractors:
+      B: {why: "|x| 在 x = 0 是連續的；問題是那裡是尖點，不可微", points_to: D05}
+      C: {why: "條件沒有全部滿足，定理就沒有結論，不是例外"}
+      D: {why: "f(−1) = f(1) = 1，兩者相等"}
+    explain: Rolle 定理要求 f 在 [a, b] 連續、在 (a, b) 可微、f(a) = f(b)。|x| 在 x = 0 是尖點、不可微，條件不成立，所以定理不保證有 c。
+  - id: PRB-A02-2
+    node: A02
+    kind: 應用
+    format: 單選
+    statement: f(x) = x^{3} + 2x 在 [1, 4] 上，滿足均值定理結論的 c 是多少？
+    choices:
+      A: "\\sqrt{7}"
+      B: "\\pm\\sqrt{7}"
+      C: "\\frac{5}{2}"
+      D: "\\sqrt{\\frac{23}{3}}"
+    answer: A
+    check: {expr: "solveset(Eq(diff(x**3 + 2*x, x), ((4**3 + 2*4) - (1**3 + 2*1))/(4 - 1)), x, Interval.open(1, 4))", expect: "FiniteSet(sqrt(7))"}
+    distractors:
+      B: {why: "−√7 不在區間 (1, 4) 內，要捨去"}
+      C: {why: "以為 c 一定是區間中點；只有二次函數才剛好是中點"}
+      D: {why: "求導時漏了 2x 的導數 2，寫成 f′(x) = 3x²", points_to: R01}
+    explain: 割線斜率 [f(4) − f(1)]/(4 − 1) = (72 − 3)/3 = 23。解 f′(c) = 3c² + 2 = 23，得 c² = 7，c = ±√7；只有 √7 ≈ 2.65 在 (1, 4) 內。
+  - id: PRB-A02-3
+    node: A02
+    kind: 應用
+    format: 單選
+    statement: f(x) = \sqrt{x} 在 [0, 4] 上，滿足均值定理結論的 c 是多少？
+    choices:
+      A: c = 1
+      B: 不能用均值定理，因為 f′(0) 不存在
+      C: c = 4
+      D: c = 2
+    answer: A
+    check: {expr: "solveset(Eq(diff(sqrt(x), x), (sqrt(4) - sqrt(0))/(4 - 0)), x, Interval.open(0, 4))", expect: "FiniteSet(1)"}
+    distractors:
+      B: {why: "均值定理只要求在開區間 (0, 4) 可微；端點只要連續，√x 在 [0, 4] 連續"}
+      C: {why: "把 (√x)′ 寫成 1/√x，解出 c = 4，而且 4 是端點、不在開區間內", points_to: R01}
+      D: {why: "以為 c 一定是區間中點"}
+    explain: √x 在 [0, 4] 連續、在 (0, 4) 可微，符合條件。割線斜率 (2 − 0)/4 = 1/2；解 f′(c) = 1/(2√c) = 1/2，得 √c = 1，c = 1。
+
+  # ───────────── A03 遞增遞減與一階導數檢定 ─────────────
+  # 先備 A01、P04b：多項式，臨界點之後要做符號判斷。
+  - id: PRB-A03-1
+    node: A03
+    kind: 概念
+    format: 單選
+    statement: 已知 f′(2) = 0，而且 f′ 在 x = 2 的左右兩邊都是正的。f 在 x = 2 有什麼性質？
+    choices:
+      A: 不是相對極值，f 在 x = 2 附近一直遞增
+      B: 相對極大值
+      C: 相對極小值
+      D: 無法判斷，要知道 f(2) 的值才行
+    answer: A
+    distractors:
+      B: {why: "f′ = 0 就斷定是極值；f′ 由正變負才是極大，這裡兩邊都是正的"}
+      C: {why: "f′ 由負變正才是極小，這裡兩邊都是正的"}
+      D: {why: "一階導數檢定只看 f′ 的正負號有沒有改變，不需要 f(2) 的值"}
+    explain: f′ 在 x = 2 兩邊都是正的，表示 f 在左邊遞增、右邊也遞增，x = 2 只是切線水平的一點（像 x³ 在 x = 0），不是相對極值。
+  - id: PRB-A03-2
+    node: A03
+    kind: 應用
+    format: 單選
+    statement: f(x) = x^{3} - 3x^{2} - 9x + 5 在哪些區間遞增？
+    choices:
+      A: "(-\\infty, -1) \\cup (3, \\infty)"
+      B: "(-1, 3)"
+      C: "(-\\infty, -3) \\cup (1, \\infty)"
+      D: "(3, \\infty)"
+    answer: A
+    check: {expr: "solveset(diff(x**3 - 3*x**2 - 9*x + 5, x) > 0, x, Reals)", expect: "Union(Interval.open(-oo, -1), Interval.open(3, oo))"}
+    distractors:
+      B: {why: "把 f′ < 0 的區間當成遞增；兩根之間 f′ 是負的", points_to: P04b}
+      C: {why: "因式分解 x² − 2x − 3 時兩根的正負號弄反", points_to: P02b}
+      D: {why: "只看了 x > 3，漏了 x < −1 那一段"}
+    explain: f′(x) = 3x² − 6x − 9 = 3(x − 3)(x + 1)，臨界點 −1、3。符號表：x < −1 時 f′ > 0，−1 < x < 3 時 f′ < 0，x > 3 時 f′ > 0。遞增區間是 (−∞, −1) 和 (3, ∞)。
+  - id: PRB-A03-3
+    node: A03
+    kind: 應用
+    format: 單選
+    statement: f(x) = x^{4} - 4x^{3} 的臨界點是 x = 0 和 x = 3。用一階導數檢定，這兩點各是什麼？
+    choices:
+      A: x = 0 不是極值；x = 3 是相對極小
+      B: x = 0 是相對極大；x = 3 是相對極小
+      C: x = 0 不是極值；x = 3 是相對極大
+      D: x = 0 是相對極小；x = 3 是相對極大
+    answer: A
+    check: {expr: "Tuple(sign(subs(diff(x**4 - 4*x**3, x), x, -1)), sign(subs(diff(x**4 - 4*x**3, x), x, 1)), sign(subs(diff(x**4 - 4*x**3, x), x, 4)))", expect: "Tuple(-1, -1, 1)"}
+    distractors:
+      B: {why: "f′(0) = 0 就斷定是極值；f′ 在 x = 0 兩邊都是負的"}
+      C: {why: "f′ 在 x = 3 由負變正，是相對極小，不是極大"}
+      D: {why: "把 f′ 的正負號整個看反了；4x² 不是負的", points_to: P04b}
+    explain: f′(x) = 4x³ − 12x² = 4x²(x − 3)。4x² ≥ 0，所以正負號由 x − 3 決定：x < 0、0 < x < 3 時 f′ < 0，x > 3 時 f′ > 0。x = 0 兩邊都遞減，不是極值；x = 3 由減變增，是相對極小 f(3) = −27。
+
   # ───────────── A05 羅必達法則：0/0 與 ∞/∞（2026-12-10，微分範圍擴充批次 5）─────────────
   # 先備只有 L02、R05：題目只用多項式與冪次（含根號），不放 eˣ、sin、ln。
   - id: PRB-A05-1

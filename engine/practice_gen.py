@@ -2642,6 +2642,237 @@ def R11_differential(r):
 
 # ═════════════ 導數的應用 ═════════════
 
+# A01's prerequisites are R05, P04a and L09: polynomials and powers (chain rule), no product or
+# quotient rule. Extremes are given as "最大值 M，最小值 m" strings (the check recomputes them).
+
+def _extremes(f, points):
+    vals = [f.subs(x, v) for v in points]
+    return max(vals), min(vals)
+
+
+def _max_min(M, m):
+    return f"最大值 {L(M)}，最小值 {L(m)}"
+
+
+def A01_closed(r):
+    p, c = r.choice([1, 2, -1, -2]), ri(r, -5, 5, exclude=())
+    f = x ** 3 - 3 * p * x ** 2 + c
+    lo_c, hi_c = sorted([0, 2 * p])
+    if r.random() < 0.6:                                   # both critical points inside
+        lo, hi = lo_c - ri(r, 1, 2), hi_c + ri(r, 1, 3)
+    elif r.random() < 0.5:                                 # the left one outside
+        lo, hi = lo_c + 1, hi_c + ri(r, 1, 3)
+    else:                                                  # the right one outside
+        lo, hi = lo_c - ri(r, 1, 3), hi_c - 1
+    inside = [v for v in (lo_c, hi_c) if lo < v < hi]
+    outside = [v for v in (lo_c, hi_c) if v not in inside]
+    M, m = _extremes(f, [lo, hi, *inside])
+    where = lambda val: next(v for v in [lo, hi, *inside] if f.subs(x, v) == val)
+    wrongs = [W(_max_min(*_extremes(f, [lo, hi])), "只比較端點，漏了區間內的臨界點"),
+              W(f"最大值 {where(M)}，最小值 {where(m)}", "答的是發生的位置 x，不是函數值")]
+    if len(inside) == 2:
+        wrongs.append(W(_max_min(*_extremes(f, inside)), "只比較臨界點，忘了比較端點"))
+    if outside:
+        wrongs.append(W(_max_min(*_extremes(f, [lo, hi, lo_c, hi_c])),
+                        f"把區間外的臨界點 x = {outside[0]} 也拿來比較"))
+    values = "、".join(f"f({v}) = {L(f.subs(x, v))}" for v in sorted([lo, hi, *inside]))
+    note = f"（x = {outside[0]} 不在區間內，不用算）" if outside else ""
+    return Q(f"求 f(x) = {L(f)} 在 [{lo}, {hi}] 上的絕對最大值與絕對最小值", _max_min(M, m), wrongs,
+             f"f′(x) = {L(sp.factor(sp.diff(f, x)))}，臨界點 x = {lo_c}、{hi_c}{note}。比較 {values}："
+             f"最大值 {L(M)}，最小值 {L(m)}。",
+             check(f"Tuple(maximum({f}, x, Interval({lo}, {hi})), minimum({f}, x, Interval({lo}, {hi})))",
+                   f"Tuple({M}, {m})"))
+
+
+def A01_critical(r):
+    a, b = ri(r, 1, 3), ri(r, -2, 2, exclude=())
+    n, d = r.choice([(1, 3), (2, 3), (1, 5), (2, 5), (3, 5)])
+    inner = sp.expand((x - b) ** 2 - a * a)
+    f = inner ** sp.Rational(n, d)
+    pts = lambda *vs: "x = " + ", ".join(str(v) for v in vs)
+    return Q(f"f(x) = {L(f)} 的臨界點有哪些？", pts(b - a, b, b + a),
+             [W("只有 " + pts(b), f"漏掉 f′ 不存在的點 x = {b - a}、{b + a}（f 在那裡有定義，所以是臨界點）"),
+              W("只有 " + pts(b - a, b + a), f"求導時漏乘內層 {L(inner)} 的導數 {L(sp.diff(inner, x))}，"
+                f"就找不到 f′ = 0 的點 x = {b}", "R05"),
+              W(pts(b, b + a), f"解 {L(inner)} = 0 時漏了 x = {b - a}", "P04a")],
+             f"f′(x) = {L(sp.Rational(n, d))} · ({L(inner)})^{{{L(sp.Rational(n - d, d))}}} · ({L(sp.diff(inner, x))})。"
+             f"f′ = 0：x = {b}；f′ 不存在（分母為 0，但 f 有定義）：{L(inner)} = 0，x = {b - a}、{b + a}。",
+             check(f"Union(solveset(numer(together(diff({f}, x))), x, Reals), "
+                   f"solveset(denom(together(diff({f}, x))), x, Reals))",
+                   f"FiniteSet({b - a}, {b}, {b + a})"))
+
+
+def A01_no_max(r):
+    c = ri(r, -2, 2, exclude=())
+    lo, hi = c - ri(r, 1, 3), c + ri(r, 1, 3)
+    if hi - c == c - lo:
+        raise Retry                                        # the two endpoint values would coincide
+    f = 1 / (x - c) ** 2
+    f_lo, f_hi = f.subs(x, lo), f.subs(x, hi)
+    return Q(f"f(x) = {L(f)} 在 [{lo}, {hi}] 上的絕對最大值是多少？", "不存在",
+             [W(max(f_lo, f_hi), f"直接比較端點（f′ 沒有等於 0 的點），沒有先檢查 f 在 x = {c} 不連續", "L09"),
+              W(sp.oo, f"∞ 不是函數值；f 在 x = {c} 沒有定義，函數值可以任意大，但取不到最大值"),
+              W(min(f_lo, f_hi), f"比較端點時取了較小的值；而且 f 在 x = {c} 不連續，根本沒有最大值", "L09")],
+             f"f 在 x = {c} 沒有定義，[{lo}, {hi}] 上不連續，不能用閉區間法。x → {c} 時 f(x) → ∞，"
+             f"函數值可以任意大，所以沒有絕對最大值。",
+             check(lim_check(f, c), "oo"))
+
+
+# A02's prerequisites are D05 and R01: the power rule only (xⁿ, √x), no chain rule.
+
+def _mvt_check(f, a, b):
+    return f"solveset(Eq(diff({f}, x), (subs({f}, x, {b}) - subs({f}, x, {a}))/({b} - {a})), x, Interval.open({a}, {b}))"
+
+
+def A02_cubic(r):
+    a, m = ri(r, 0, 2, exclude=()), ri(r, -3, 3)
+    b = a + ri(r, 2, 4)
+    f = x ** 3 + m * x
+    slope = (f.subs(x, b) - f.subs(x, a)) / (b - a)
+    c = sp.sqrt(sp.Rational(a * a + a * b + b * b, 3))
+    wrongs = [W(f"\\pm {L(c)}", f"{L(-c)} 不在區間 ({a}, {b}) 內，要捨去"),
+              W(sp.Rational(a + b, 2), "以為 c 一定是區間中點；只有二次函數才剛好是中點"),
+              W(sp.sqrt(slope / 3), f"求導時漏了 {L(m * x)} 的導數 {m}，寫成 f′(x) = 3x²", "R01")]
+    rise = f.subs(x, b) - f.subs(x, a)
+    if rise - m > 0:
+        wrongs.append(W(sp.sqrt(sp.Rational(rise - m, 3)), f"割線斜率寫成 f({b}) − f({a})，忘了除以 {b} − {a}"))
+    return Q(f"f(x) = {L(f)} 在 [{a}, {b}] 上，滿足均值定理結論的 c 是多少？", c, wrongs,
+             f"割線斜率 [f({b}) − f({a})]/({b} − {a}) = {L(slope)}。解 f′(c) = 3c² {'+' if m > 0 else '−'} {abs(m)} = {L(slope)}，"
+             f"得 c² = {L(c ** 2)}，c = ±{L(c)}；只有 {L(c)} 在 ({a}, {b}) 內。",
+             check(_mvt_check(f, a, b), f"FiniteSet({c})"))
+
+
+def A02_root(r):
+    p = ri(r, 0, 2, exclude=())
+    q = p + ri(r, 1, 3)
+    a, b = p * p, q * q
+    c = sp.Rational(p + q, 2) ** 2
+    wrongs = [W(sp.Rational(a + b, 2), "以為 c 一定是區間中點"),
+              W(sp.Integer((p + q) ** 2), f"把 (√x)′ 寫成 1/√x，解出 c = {(p + q) ** 2}，而且它不在區間內", "R01"),
+              W(sp.Rational(p + q, 2), f"解出 √c = {L(sp.Rational(p + q, 2))} 後忘了平方")]
+    if p == 0:
+        wrongs.append(W("不能用均值定理，因為 f′(0) 不存在",
+                        f"均值定理只要求在開區間 (0, {b}) 可微；端點只要連續，√x 在 [0, {b}] 連續"))
+    return Q(f"f(x) = \\sqrt{{x}} 在 [{a}, {b}] 上，滿足均值定理結論的 c 是多少？", c, wrongs,
+             f"√x 在 [{a}, {b}] 連續、在 ({a}, {b}) 可微。割線斜率 ({q} − {p})/({b} − {a}) = {L(sp.Rational(1, p + q))}；"
+             f"解 1/(2√c) = {L(sp.Rational(1, p + q))}，得 √c = {L(sp.Rational(p + q, 2))}，c = {L(c)}。",
+             check(_mvt_check(sp.sqrt(x), a, b), f"FiniteSet({c})"))
+
+
+def A02_rolle(r):
+    k = ri(r, 1, 4)
+    if r.random() < 0.5:                                    # odd cubic: two values of c
+        f, lo, hi = x ** 3 - k * k * x, -k, k
+        c = k / sp.sqrt(3)
+        right = f"c = {L(-c)} 或 c = {L(c)}"
+        wrongs = [W(f"c = {L(c)}", f"漏了負的解；{L(-c)} 也在區間 ({lo}, {hi}) 內"),
+                  W("c = 0", "以為 c 一定是區間中點"),
+                  W(f"c = {-k}, 0, {k}", "解的是 f(c) = 0，不是 f′(c) = 0")]
+        solve_text = f"f′(c) = 3c² − {k * k} = 0，c = ±{L(c)}，兩個都在 ({lo}, {hi}) 內"
+        expect = f"FiniteSet({-c}, {c})"
+    else:                                                   # even quartic: three values of c
+        big = k + ri(r, 1, 2)
+        f, lo, hi = x ** 4 - 2 * k * k * x ** 2, -big, big
+        right = f"c = {-k}, 0, {k}"
+        wrongs = [W("c = 0", "以為 c 一定是區間中點"),
+                  W(f"c = {-k} 或 c = {k}", "解 f′(c) = 0 時兩邊除以 c，漏了 c = 0"),
+                  W(f"c = {k}", f"只取了正的解；{-k}、0 也在區間 ({lo}, {hi}) 內")]
+        solve_text = f"f′(c) = 4c³ − {4 * k * k}c = 4c(c² − {k * k}) = 0，c = {-k}、0、{k}，都在 ({lo}, {hi}) 內"
+        expect = f"FiniteSet({-k}, 0, {k})"
+    return Q(f"f(x) = {L(f)} 在 [{lo}, {hi}] 上滿足 Rolle 定理的條件（f({lo}) = f({hi}) = {L(f.subs(x, hi))}）。"
+             f"求所有滿足結論的 c。", right, wrongs,
+             f"Rolle 定理的 c 滿足 f′(c) = 0：{solve_text}。",
+             check(f"solveset(diff({f}, x), x, Interval.open({lo}, {hi}))", expect))
+
+
+def A02_hypotheses(r):
+    n = r.choice([2, 3])
+    rights = [f"\\sqrt{{x}}，[0, {n * n}]", f"x^{{2/3}}，[1, {n ** 3}]", f"x^{{3}} - {n}x，[-{n}, {n}]",
+              f"\\frac{{1}}{{x}}，[1, {n}]"]
+    m = ri(r, 1, n)
+    wrongs = [W(f"x^{{2/3}}，[-1, {n ** 3}]", "x = 0 是尖點（垂直切線），在開區間內不可微", "D05"),
+              W(f"\\frac{{1}}{{x}}，[-1, {n}]", "x = 0 沒有定義，f 在這個閉區間上不連續", "L09"),
+              W(f"|x - {m}|，[0, {n + 1}]", f"x = {m} 是尖點，在開區間內不可微", "D05"),
+              W(f"x^{{1/3}}，[-{n}, {n}]", "x = 0 是垂直切線，在開區間內不可微", "D05")]
+    return Q("下列哪一個函數在指定的區間上符合均值定理的條件（在閉區間連續、在開區間可微）？", r.choice(rights), wrongs,
+             "均值定理要求在 [a, b] 連續、在 (a, b) 可微；端點不必可微（例如 √x 在 [0, b]）。"
+             "區間裡面有尖點、垂直切線或沒有定義的點，就不符合條件。")
+
+
+# A03's prerequisites are A01 and P04b: polynomials, critical points, then a sign chart.
+
+def _cubic(r):
+    """f with f′ = 3(x − p)(x − q), p < q integers of the same parity (integer coefficients)."""
+    p, q = sorted(distinct(r, 2, -4, 4, ()))
+    if (p + q) % 2:
+        raise Retry
+    d = ri(r, -5, 5, exclude=())
+    return p, q, x ** 3 - sp.Rational(3 * (p + q), 2) * x ** 2 + 3 * p * q * x + d
+
+
+def _sign_text(f, p, q):
+    fp = sp.diff(f, x)
+    return (f"f′(x) = {L(fp)} = {L(sp.factor(fp))}，臨界點 {p}、{q}。x < {p} 時 f′ > 0，"
+            f"{p} < x < {q} 時 f′ < 0，x > {q} 時 f′ > 0。")
+
+
+def A03_interval(r):
+    p, q, f = _cubic(r)
+    up = f"(-\\infty, {p}) \\cup ({q}, \\infty)"
+    down = f"({p}, {q})"
+    if r.random() < 0.5:
+        word, right, other, op = "遞增", up, down, ">"
+        flip = f"(-\\infty, {-q}) \\cup ({-p}, \\infty)"
+        part = W(f"({q}, \\infty)", f"只看了 x > {q}，漏了 x < {p} 那一段")
+        expect = f"Union(Interval.open(-oo, {p}), Interval.open({q}, oo))"
+    else:
+        word, right, other, op = "遞減", down, up, "<"
+        flip = f"({-q}, {-p})"
+        part = W(f"(-\\infty, {q})", f"符號表的區間切錯：只用了 x = {q} 一個分界點")
+        expect = f"Interval.open({p}, {q})"
+    return Q(f"f(x) = {L(f)} 在哪些區間{word}？", right,
+             [W(other, f"把 f′ 的正負號看反了：兩根之間 f′ 是負的", "P04b"),
+              W(flip, f"因式分解 f′ 時兩根的正負號弄反", "P02b"), part],
+             _sign_text(f, p, q) + f"{word}區間是 {right}。",
+             check(f"solveset(diff({f}, x) {op} 0, x, Reals)", expect))
+
+
+def A03_extrema(r):
+    p, q, f = _cubic(r)
+    fp_, fq = f.subs(x, p), f.subs(x, q)
+    text = lambda big, small: f"相對極大值 {L(big)}，相對極小值 {L(small)}"
+    return Q(f"求 f(x) = {L(f)} 的相對極大值與相對極小值", text(fp_, fq),
+             [W(text(fq, fp_), "把極大、極小對反了：f′ 由正變負是極大，由負變正是極小"),
+              W(text(p, q), "答的是發生的位置 x，不是函數值"),
+              W(text(f.subs(x, -q), f.subs(x, -p)), "因式分解 f′ 時兩根的正負號弄反", "P02b")],
+             _sign_text(f, p, q) + f"x = {p} 由增變減，相對極大值 f({p}) = {L(fp_)}；"
+             f"x = {q} 由減變增，相對極小值 f({q}) = {L(fq)}。",
+             check(f"Tuple(maximum({f}, x, Interval({p - 1}, {sp.Rational(p + q, 2)})), "
+                   f"minimum({f}, x, Interval({sp.Rational(p + q, 2)}, {q + 1})))", f"Tuple({fp_}, {fq})"))
+
+
+def A03_double(r):
+    a, s = r.choice([1, 2, -1, -2]), r.choice([1, -1])
+    f = s * (x ** 4 - 4 * a * x ** 3)
+    c = 3 * a
+    ext, opp = ("相對極小", "相對極大") if s > 0 else ("相對極大", "相對極小")
+    say = lambda zero, at_c: f"x = 0 {zero}；x = {c} 是{at_c}"
+    lo, hi = min(0, c), max(0, c)
+    tests = [lo - 1, sp.Rational(lo + hi, 2), hi + 1]
+    signs = [s * sp.sign(t - c) for t in tests]
+    fp = sp.diff(f, x)
+    sub = lambda t: f"subs(diff({f}, x), x, {t})"
+    return Q(f"f(x) = {L(f)} 的臨界點是 x = 0 和 x = {c}。用一階導數檢定，這兩點各是什麼？",
+             say("不是極值", ext),
+             [W(say(f"是{opp}", ext), "f′(0) = 0 就斷定是極值；f′ 在 x = 0 兩邊同號"),
+              W(say("不是極值", opp), f"把 f′ 在 x = {c} 的正負號變化看反了"),
+              W(say(f"是{ext}", opp), "把 f′ 的正負號整個看反了；x² 不是負的", "P04b")],
+             f"f′(x) = {L(fp)} = {L(sp.factor(fp))}。x² ≥ 0，正負號由 {L(s * (x - c))} 決定："
+             f"x = 0 兩邊同號，不是極值；x = {c} 兩邊變號，是{ext}。",
+             check(f"Tuple(sign({sub(tests[0])}), sign({sub(tests[1])}), sign({sub(tests[2])}))",
+                   f"Tuple({signs[0]}, {signs[1]}, {signs[2]})"))
+
+
 # A05's prerequisites are L02 and R05 only: polynomials and powers (roots included), no eˣ, sin, ln.
 
 def A05_root(r):
@@ -2828,6 +3059,9 @@ FORMS = {
     "R09": [R09_second, R09_value, R09_nth],
     "R10": [R10_ladder, R10_cone, R10_balloon, R10_shadow],
     "R11": [R11_estimate, R11_linear, R11_differential],
+    "A01": [A01_closed, A01_critical, A01_no_max],
+    "A02": [A02_cubic, A02_root, A02_rolle, A02_hypotheses],
+    "A03": [A03_interval, A03_extrema, A03_double],
     "A05": [A05_root, A05_power, A05_not_indeterminate, A05_twice],
     "A06": [A06_one_inf, A06_zero_inf, A06_ratio],
 }
