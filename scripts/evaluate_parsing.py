@@ -1,6 +1,6 @@
 """Measure how well the AI splitter labels target problems with knowledge-graph nodes.
 
-Each of the 44 target problems is sent to the model as a student would paste it (statement
+Each target problem is sent to the model as a student would paste it (statement
 and choices, annotations hidden), with that problem left out of the few-shot examples.
 The predicted nodes are compared with our hand annotation:
   strict    precision / recall of the nodes named in the steps
@@ -11,7 +11,7 @@ The predicted nodes are compared with our hand annotation:
             answer equals ours
 
 Usage: .venv/bin/python scripts/evaluate_parsing.py [max_problems]
-Writes doc/eval/parsing-<model>-<date>.json (local only: it restates exam problems).
+Writes doc/eval/parsing-<model>-<date>.json; a later run on the same day writes -v2, -v3, ...
 """
 import collections
 import datetime
@@ -204,6 +204,10 @@ for key, value in summary.items():
     print(f"{key:>18}: {value}")
 
 out = ROOT / "doc" / "eval" / f"parsing-{model}-{summary['date']}.json"
+n = 2
+while out.exists():  # a second run on the same day keeps the first: -v2, -v3, ...
+    out = out.with_name(f"parsing-{model}-{summary['date']}-v{n}.json")
+    n += 1
 out.parent.mkdir(parents=True, exist_ok=True)
 out.write_text(json.dumps({"summary": summary, "rows": rows}, ensure_ascii=False, indent=1), encoding="utf-8")
 print(f"\n寫入 {out.relative_to(ROOT)}")

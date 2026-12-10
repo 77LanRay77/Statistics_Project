@@ -120,7 +120,8 @@ def test_out_of_scope_needs_no_steps():
 
 @pytest.mark.parametrize("text", ["limit(sin(3*x)/x, x, 0)", "Tuple(pi/2, -pi/2)", "limit(1/x, x, 0, '+')",
                                   "sqrt(3)/3", "diff(Abs(x), x)", "solve(x**2 - 4, x)",
-                                  "subs(subs(idiff(x**2 + y**2 - 25, y, x), x, 3), y, 4)"])
+                                  "subs(subs(idiff(x**2 + y**2 - 25, y, x), x, 3), y, 4)",
+                                  "factor(diff(x**4*exp(-x), x, 2))", "simplify(diff(atan(x), x))"])
 def test_safe_expressions(text):
     assert is_safe(text)
 
@@ -130,7 +131,8 @@ def test_safe_expressions(text):
                                   # the names added for implicit differentiation open no new door
                                   "subs.__globals__", "solve.__code__", "idiff(x**2 + y**2, y, x).func",
                                   "subs(x, x, 'os')", "idiff(x**2 + y**2 - 25, y, x).subs(x, 3)",
-                                  "subs(x, x, {1: 2})", "solve(x, dict=True)"])
+                                  "subs(x, x, {1: 2})", "solve(x, dict=True)", "solve(x**2 - 4, x)[0]",
+                                  "len(solve(x, x))", "factor(x).func", "simplify(x, ratio=1)"])
 def test_unsafe_expressions_are_never_evaluated(text):
     assert not is_safe(text)
     assert check_untrusted(text, "1") == ("unsafe", "")
@@ -150,6 +152,7 @@ def test_untrusted_implicit_differentiation_and_solve():
     assert check_untrusted(swapped, "-3/4")[0] == "mismatch"
     assert check_untrusted("solve(x**2 - 4, x)", "Tuple(-2, 2)")[0] == "verified"  # increasing order
     assert check_untrusted("solve(2*x - 6, x)", "3")[0] == "verified"            # one solution: itself
+    assert check_untrusted("factor(diff(x**4*exp(-x), x, 2))", "x**2*(x - 6)*(x - 2)*exp(-x)")[0] == "verified"
 
 
 def test_untrusted_check_that_runs_too_long_times_out():

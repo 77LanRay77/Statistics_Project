@@ -177,6 +177,7 @@ SAFE_NAMES = {
     "sin", "cos", "tan", "cot", "sec", "csc", "asin", "acos", "atan", "acot",
     "sinh", "cosh", "tanh", "exp", "log", "ln", "pi", "E", "oo", "zoo", "nan",
     "Rational", "Tuple", "Max", "Min", "factorial", "idiff", "solve", "subs",
+    "factor", "simplify", "expand",
     "x", "y", "z", "t", "h", "n", "k", "a",
 }
 
