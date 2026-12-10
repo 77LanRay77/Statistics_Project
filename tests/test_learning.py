@@ -161,3 +161,10 @@ def test_shuffle_keeps_the_right_answer(bank):
 
 def test_every_node_has_a_lesson(bank):
     assert set(bank.lessons) == set(bank.nodes)
+
+
+def test_dont_know_counts_as_wrong(bank):
+    from engine.choices import DONT_KNOW
+    learning = LearningSession(bank, ["L07"], ["L07"], seed=3)
+    assert learning.answer(learning.question(), DONT_KNOW) is False
+    assert learning.stage() == "tier1" and learning.use_alt()

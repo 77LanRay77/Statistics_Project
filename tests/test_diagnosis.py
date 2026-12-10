@@ -95,3 +95,15 @@ def test_options_are_shuffled_and_stay_put_until_answered(bank):
         assert item["original"][item["answer"]] == data["answer"]
         answers.append(item["answer"])
     assert len(set(answers)) > 1
+
+
+def test_dont_know_counts_as_wrong_and_checks_the_prerequisites(bank):
+    from engine.choices import DONT_KNOW
+    session = session_for(bank, bank.targets["NYCU-103-2.6-S1"], 2, seed=0)
+    item = session.next_question()
+    session.answer(DONT_KNOW)
+    record = session.records[-1]
+    assert not record.correct and record.points_to is None
+    assert session.status[item["node"]] == "gap"
+    nxt = session.next_question()                      # goes on to a prerequisite
+    assert nxt is not None and nxt["node"] in bank.nodes[item["node"]]["prereqs"]

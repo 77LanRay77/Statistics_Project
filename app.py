@@ -7,6 +7,7 @@ import uuid
 import streamlit as st
 
 from engine import llm, load_bank, session_for
+from engine.choices import DONT_KNOW, DONT_KNOW_LABEL
 from engine.learning import (DECISION_TEXT, MASTERY_NEED, MASTERY_WINDOW, LearningSession,
                              tier_label)
 from engine.learning_map import (LEGEND, COLORS, learning_order, node_states, required_nodes, to_dot,
@@ -124,11 +125,20 @@ def ask(item, key):
     """Render a probe question; return the chosen key once submitted, else None."""
     md(item["statement"], "#### ")
     show_choices(item["choices"])  # rendered once, with math; the radio only carries the letters
-    pick = st.radio("選擇答案", list(item["choices"]), index=None, horizontal=True,
+    pick = st.radio("選擇答案", [*item["choices"], DONT_KNOW], index=None, horizontal=True,
+                    format_func=lambda k: DONT_KNOW_LABEL if k == DONT_KNOW else k,
                     key=f"{key}_{item['id']}")
+    st.caption("不確定就選「不知道」：猜對的話，系統會以為你已經會，跳過你需要補的內容。")
     if st.button("送出", type="primary", disabled=pick is None, key=f"{key}_submit_{item['id']}"):
         return pick
     return None
+
+
+def answer_text(item, pick):
+    """Feedback after an answer: right, wrong, or 不知道."""
+    if pick == item["answer"]:
+        return "答對了！"
+    return ("沒關係，" if pick == DONT_KNOW else "") + f"正確答案是 ({item['answer']})。"
 
 
 def feedback():
@@ -399,7 +409,7 @@ elif state.stage == "check":
             correct = pick == item["answer"]
             log().answer("check", item, pick)
             session.answer(pick)
-            state.feedback = (correct, "答對了。" if correct else f"正確答案是 ({item['answer']})。")
+            state.feedback = (correct, answer_text(item, pick))
             st.rerun()
 
 # ── 4. 學習路徑 ────────────────────────────────────────────────────
@@ -520,7 +530,7 @@ elif state.stage == "learn":
         if pick:
             log().answer("learn", item, pick)
             correct = learning.answer(item, pick)
-            msg = ("答對了！" if correct else f"正確答案是 ({item['answer']})。") + " " + item.get("explain", "")
+            msg = answer_text(item, pick) + " " + item.get("explain", "")
             state.feedback = (correct, msg)
             st.rerun()
         if stage != "recheck":

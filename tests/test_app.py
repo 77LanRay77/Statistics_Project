@@ -115,3 +115,16 @@ def test_learning_shows_tiers_decisions_and_the_learning_record():
     assert at.session_state.stage == "solve"
     assert node in at.session_state.mastered
     assert any(bank.node_name(node) in m.value for m in at.sidebar.markdown)
+
+
+def test_dont_know_is_offered_and_answered_as_wrong():
+    from engine.choices import DONT_KNOW
+    at = pick_group(AppTest.from_file(APP, default_timeout=30).run())
+    at.selectbox(key="target_pick").set_value(list(load_bank().targets)[0]).run()
+    click(at, "看看這題需要哪些能力")
+    click(at, "開始檢查")
+    assert at.radio[0].options[-1] == "不知道"         # shown after the letters
+    at.radio[0].set_value(DONT_KNOW).run()
+    click(at, "送出")
+    assert not at.session_state.check.records[0].correct
+    assert any("沒關係，正確答案是" in w.value for w in at.warning)

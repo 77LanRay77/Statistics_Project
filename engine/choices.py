@@ -17,3 +17,10 @@ def shuffle_choices(item, rng):
     out["distractors"] = {relabel[k]: v for k, v in (item.get("distractors") or {}).items()}
     out["original"] = {new: old for old, new in relabel.items()}
     return out
+
+
+# Offered under every single-choice question, so a student who doesn't know need not guess:
+# a lucky guess in the diagnosis marks the node and all its prerequisites as known.
+# The engines treat it like any other wrong answer (no distractor, so no points_to).
+DONT_KNOW = "?"
+DONT_KNOW_LABEL = "不知道"
