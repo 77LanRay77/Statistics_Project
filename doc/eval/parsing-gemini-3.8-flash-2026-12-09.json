@@ -1,0 +1,2991 @@
+{
+ "summary": {
+  "model": "gemini-3.8-flash",
+  "date": "2026-12-09",
+  "problems": 44,
+  "failed": 0,
+  "out_of_scope": 0,
+  "strict_precision": 0.738,
+  "strict_recall": 0.915,
+  "lenient_precision": 0.923,
+  "lenient_recall": 0.975,
+  "checks": {
+   "verified": 36,
+   "none": 7,
+   "unsafe": 1
+  },
+  "same_answer": "39/42",
+  "mean_seconds": 25.6,
+  "tokens": {
+   "input": 224325,
+   "output": 59811
+  }
+ },
+ "rows": [
+  {
+   "id": "NYCU-100-2.3-S1",
+   "gold": [
+    "L02",
+    "L05",
+    "P04b",
+    "P08c"
+   ],
+   "seconds": 35.3,
+   "usage": {
+    "input": 5007,
+    "output": 758
+   },
+   "error": null,
+   "in_scope": true,
+   "pred": [
+    "L02",
+    "L05",
+    "P04b",
+    "P08c"
+   ],
+   "steps": [
+    {
+     "do": "利用餘弦函數的值域有界性，對任意 x ≠ 0 有 −1 ≤ cos(3/x⁴) ≤ 1",
+     "skills": [
+      "P08c"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "因為 x² ≥ 0，同乘 x² 不改變不等號方向，得 −x² ≤ x² cos(3/x⁴) ≤ x²",
+     "skills": [
+      "P04b"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "計算兩側邊界的極限：lim_{x→0} (−x²) = 0 且 lim_{x→0} x² = 0",
+     "skills": [
+      "L02"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "由夾擠定理得原式極限為 0",
+     "skills": [
+      "L05"
+     ],
+     "outside": ""
+    }
+   ],
+   "check": "verified",
+   "same_answer": true,
+   "answer": {
+    "gold": "A",
+    "model": "A",
+    "check_expr": "limit(x**2 * cos(3/x**4), x, 0)",
+    "check_expect": "0"
+   },
+   "hit": 4,
+   "lenient_hit_pred": 4,
+   "lenient_hit_gold": 4
+  },
+  {
+   "id": "NYCU-103-2.6-S1",
+   "gold": [
+    "L11",
+    "L12",
+    "L14",
+    "L15",
+    "P03a",
+    "P03b"
+   ],
+   "seconds": 10.6,
+   "usage": {
+    "input": 5106,
+    "output": 1302
+   },
+   "error": null,
+   "in_scope": true,
+   "pred": [
+    "L11",
+    "L12",
+    "L14",
+    "L15",
+    "L16",
+    "P03b",
+    "P05b"
+   ],
+   "steps": [
+    {
+     "do": "找垂直漸近線：令分母 3x − 5 = 0 得 x = 5/3，此時分子不為 0，且 x→5/3 時單邊極限為 ±∞，故 x = 5/3 為垂直漸近線（共 1 條）",
+     "skills": [
+      "L14",
+      "P05b"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "計算 x→∞ 的極限：提出 x 得 lim[x√(3 + 1/x²)] / [x(3 − 5/x)] = √3/3，得水平漸近線 y = √3/3",
+     "skills": [
+      "L11",
+      "L15"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "計算 x→−∞ 的極限：利用 √(x²) = |x| = −x，提出 −x 得極限為 −√3/3，得水平漸近線 y = −√3/3（水平漸近線共 2 條）",
+     "skills": [
+      "P03b",
+      "L12",
+      "L15"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "因為在 x→±∞ 兩端皆有水平漸近線，無其他非水平的斜漸近線，故漸近線總數為 1 + 2 = 3 條",
+     "skills": [
+      "L15",
+      "L16"
+     ],
+     "outside": ""
+    }
+   ],
+   "check": "verified",
+   "same_answer": true,
+   "answer": {
+    "gold": "C",
+    "model": "C",
+    "check_expr": "Tuple(limit(sqrt(3*x**2+1)/(3*x-5), x, oo), limit(sqrt(3*x**2+1)/(3*x-5), x, -oo))",
+    "check_expect": "(sqrt(3)/3, -sqrt(3)/3)"
+   },
+   "hit": 5,
+   "lenient_hit_pred": 6,
+   "lenient_hit_gold": 6
+  },
+  {
+   "id": "NYCU-101-2.6-M1",
+   "gold": [
+    "L05",
+    "L11",
+    "L14",
+    "L15",
+    "P08c"
+   ],
+   "seconds": 37.3,
+   "usage": {
+    "input": 5111,
+    "output": 1700
+   },
+   "error": null,
+   "in_scope": true,
+   "pred": [
+    "L02",
+    "L05",
+    "L11",
+    "L14",
+    "L15",
+    "P06a",
+    "P08c"
+   ],
+   "steps": [
+    {
+     "do": "檢查垂直漸近線的候選點 x = 0：因 |sin(1/x)| ≤ 1 且 x/(x-1) → 0，由夾擠定理得極限為 0，故 x = 0 不是垂直漸近線",
+     "skills": [
+      "P08c",
+      "L05",
+      "L14"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "檢查垂直漸近線的候選點 x = 1：x→1 時 x/(x-1) → ±∞ 且 sin(1) ≠ 0，故極限為無窮大，x = 1 是垂直漸近線",
+     "skills": [
+      "L14",
+      "L02"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "計算水平漸近線：考慮 x→±∞ 時的極限，x/(x-1) → 1 且 sin(1/x) → sin(0) = 0",
+     "skills": [
+      "L11",
+      "P06a",
+      "L02"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "乘積極限為 1 · 0 = 0，因此 y = 0 是水平漸近線",
+     "skills": [
+      "L15",
+      "L02"
+     ],
+     "outside": ""
+    }
+   ],
+   "check": "verified",
+   "same_answer": true,
+   "answer": {
+    "gold": "BC",
+    "model": "B, C",
+    "check_expr": "Tuple(limit(x/(x-1)*sin(1/x), x, 1, '+'), limit(x/(x-1)*sin(1/x), x, oo))",
+    "check_expect": "Tuple(oo, 0)"
+   },
+   "hit": 5,
+   "lenient_hit_pred": 6,
+   "lenient_hit_gold": 5
+  },
+  {
+   "id": "NYCU-104-2.6-M2",
+   "gold": [
+    "L12",
+    "L13",
+    "L14",
+    "L16",
+    "P03a",
+    "P03b",
+    "P07b"
+   ],
+   "seconds": 42.0,
+   "usage": {
+    "input": 5115,
+    "output": 1752
+   },
+   "error": null,
+   "in_scope": true,
+   "pred": [
+    "L02",
+    "L12",
+    "L13",
+    "L14",
+    "L15",
+    "L16",
+    "P03b",
+    "P03c"
+   ],
+   "steps": [
+    {
+     "do": "找垂直漸近線：令分母 eˣ − 1 = 0 得 x = 0，此時分子 √(1+0) = 1 ≠ 0，故 x→0 時極限為 ±∞，x = 0 為垂直漸近線",
+     "skills": [
+      "L14",
+      "L02"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "找 x→∞ 的水平漸近線：分子分母同除以 eˣ，得 lim[√(1 + x²/e²ˣ) / (1 − e⁻ˣ)] = 1，故 y = 1 為水平漸近線",
+     "skills": [
+      "L15",
+      "L13",
+      "P03b"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "求 x→−∞ 時的斜率 m：lim_{x→−∞} f(x)/x，分子提出 √(x²) = |x| = −x，化簡得極限為 1，故斜率 m = 1",
+     "skills": [
+      "L16",
+      "L12",
+      "P03b"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "求截距 b：計算 lim_{x→−∞} [f(x) − x]，分子利用有理化 √(x²+e²ˣ) + x = e²ˣ / (√(x²+e²ˣ) − x) → 0，得 b = 0，故 y = x 為斜漸近線",
+     "skills": [
+      "L16",
+      "P03c",
+      "L12"
+     ],
+     "outside": ""
+    }
+   ],
+   "check": "verified",
+   "same_answer": true,
+   "answer": {
+    "gold": "ABD",
+    "model": "ABD",
+    "check_expr": "Tuple(limit(sqrt(exp(2*x)+x**2)/(exp(x)-1), x, oo), limit((sqrt(exp(2*x)+x**2)/(exp(x)-1))/x, x, -oo), limit(sqrt(exp(2*x)+x**2)/(exp(x)-1) - x, x, -oo))",
+    "check_expect": "Tuple(1, 1, 0)"
+   },
+   "hit": 5,
+   "lenient_hit_pred": 7,
+   "lenient_hit_gold": 7
+  },
+  {
+   "id": "NYCU-102-2.6-F1",
+   "gold": [
+    "L11",
+    "L16",
+    "P02d"
+   ],
+   "seconds": 11.6,
+   "usage": {
+    "input": 5091,
+    "output": 1132
+   },
+   "error": null,
+   "in_scope": true,
+   "pred": [
+    "L11",
+    "L16",
+    "P02d"
+   ],
+   "steps": [
+    {
+     "do": "以多項式長除法將分子除以分母，求出商式與餘式：(9x⁴ + x³ + 6x² + 5) ÷ (x³ + 2x² + x + 5) 得商式 9x − 17，餘式 31x² − 28x + 90",
+     "skills": [
+      "P02d"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "將原式改寫為 f(x) = (9x − 17) + (31x² − 28x + 90)/(x³ + 2x² + x + 5)，分母次數大於分子次數，當 x → ±∞ 時分數項極限為 0",
+     "skills": [
+      "L11"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "由 lim[f(x) − (9x − 17)] = 0 得斜漸近線方程式為 y = 9x − 17",
+     "skills": [
+      "L16"
+     ],
+     "outside": ""
+    }
+   ],
+   "check": "verified",
+   "same_answer": true,
+   "answer": {
+    "gold": "y = 9x - 17",
+    "model": "y = 9x - 17",
+    "check_expr": "limit((9*x**4 + x**3 + 6*x**2 + 5)/(x**3 + 2*x**2 + x + 5) - (9*x - 17), x, oo)",
+    "check_expect": "0"
+   },
+   "hit": 3,
+   "lenient_hit_pred": 3,
+   "lenient_hit_gold": 3
+  },
+  {
+   "id": "NYCU-114-S1",
+   "gold": [
+    "D02",
+    "D03",
+    "L02",
+    "L07",
+    "P02a",
+    "P05c",
+    "P06a",
+    "P08b"
+   ],
+   "seconds": 26.4,
+   "usage": {
+    "input": 4919,
+    "output": 905
+   },
+   "error": null,
+   "in_scope": true,
+   "pred": [
+    "D02",
+    "L02",
+    "L07",
+    "P02a",
+    "P05c",
+    "P06a",
+    "P08b"
+   ],
+   "steps": [
+    {
+     "do": "依導數定義寫出極限式：f'(0) = \\lim_{x\\to 0} \\frac{f(x) - f(0)}{x - 0} = \\lim_{x\\to 0} \\frac{1-\\cos(kx)}{x^2}",
+     "skills": [
+      "D02",
+      "P05c"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "分子分母同乘 1 + \\cos(kx)，利用 1 - \\cos^2(kx) = \\sin^2(kx) 改寫為 \\lim_{x\\to 0} \\frac{\\sin^2(kx)}{x^2 (1+\\cos(kx))}",
+     "skills": [
+      "P08b",
+      "P02a"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "湊出特殊極限形式：k^2 \\left(\\frac{\\sin(kx)}{kx}\\right)^2 \\frac{1}{1+\\cos(kx)}",
+     "skills": [
+      "L07",
+      "P06a"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "代入極限：k^2 \\cdot 1^2 \\cdot \\frac{1}{1+1} = \\frac{k^2}{2}",
+     "skills": [
+      "L02"
+     ],
+     "outside": ""
+    }
+   ],
+   "check": "verified",
+   "same_answer": true,
+   "answer": {
+    "gold": "C",
+    "model": "C",
+    "check_expr": "limit((1 - cos(k*x))/x**2, x, 0)",
+    "check_expect": "k**2/2"
+   },
+   "hit": 7,
+   "lenient_hit_pred": 7,
+   "lenient_hit_gold": 7
+  },
+  {
+   "id": "NTU-110-M1-0105-1a",
+   "gold": [
+    "D02",
+    "L01",
+    "L06",
+    "P01b",
+    "P04b",
+    "P07a"
+   ],
+   "seconds": 13.8,
+   "usage": {
+    "input": 5080,
+    "output": 1759
+   },
+   "error": null,
+   "in_scope": true,
+   "pred": [
+    "D02",
+    "L01",
+    "L02",
+    "L06",
+    "P01b",
+    "P02b"
+   ],
+   "steps": [
+    {
+     "do": "因式分解分母，並分左右兩邊去絕對值：|x² − x| = |x(x − 1)|。當 x→1⁺ 時為 x(x − 1)；當 x→1⁻ 時為 −x(x − 1)",
+     "skills": [
+      "P01b",
+      "P02b",
+      "L06"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "將式子拆成 (1/x) · [(2ˣ − 2)/(x − 1)]，其中後者為 f(x) = 2ˣ 在 x = 1 的導數 f'(1) = 2 ln 2",
+     "skills": [
+      "D02"
+     ],
+     "outside": "指數函數的導數"
+    },
+    {
+     "do": "分別計算左右極限：右極限為 1 · 2 ln 2 = 2 ln 2，左極限為 −1 · 2 ln 2 = −2 ln 2",
+     "skills": [
+      "L02"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "因為左右極限不相等（2 ln 2 ≠ −2 ln 2），故極限不存在",
+     "skills": [
+      "L01"
+     ],
+     "outside": ""
+    }
+   ],
+   "check": "verified",
+   "same_answer": true,
+   "answer": {
+    "gold": "極限不存在（右極限 2ln2，左極限 −2ln2）",
+    "model": "極限不存在（右極限為 2 ln 2，左極限為 −2 ln 2）",
+    "check_expr": "(limit((2**x - 2)/Abs(x**2 - x), x, 1, '+'), limit((2**x - 2)/Abs(x**2 - x), x, 1, '-'))",
+    "check_expect": "(2*log(2), -2*log(2))"
+   },
+   "hit": 4,
+   "lenient_hit_pred": 6,
+   "lenient_hit_gold": 4
+  },
+  {
+   "id": "NTU-110-M1-0105-1b",
+   "gold": [
+    "L02",
+    "L05",
+    "P01b",
+    "P04b",
+    "P08c"
+   ],
+   "seconds": 14.7,
+   "usage": {
+    "input": 5084,
+    "output": 881
+   },
+   "error": null,
+   "in_scope": true,
+   "pred": [
+    "L02",
+    "L05",
+    "P01b",
+    "P04b",
+    "P08c"
+   ],
+   "steps": [
+    {
+     "do": "觀察到當 x→0 時，sin(1/x) 在 −1 與 1 之間震盪、極限不存在，不能將乘積拆開各自取極限",
+     "skills": [
+      "L02"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "利用正弦函數的值域建立不等式：−1 ≤ sin(1/x) ≤ 1",
+     "skills": [
+      "P08c"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "因為 |sin x| ≥ 0，各邊同乘 |sin x| 不等號不變向：−|sin x| ≤ |sin x| sin(1/x) ≤ |sin x|",
+     "skills": [
+      "P01b",
+      "P04b"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "由於 lim(x→0) (−|sin x|) = 0 且 lim(x→0) |sin x| = 0，上下界極限相同，由夾擠定理得所求極限為 0",
+     "skills": [
+      "L05",
+      "L02"
+     ],
+     "outside": ""
+    }
+   ],
+   "check": "verified",
+   "same_answer": true,
+   "answer": {
+    "gold": "0",
+    "model": "0",
+    "check_expr": "limit(Abs(sin(x))*sin(1/x), x, 0)",
+    "check_expect": "0"
+   },
+   "hit": 5,
+   "lenient_hit_pred": 5,
+   "lenient_hit_gold": 5
+  },
+  {
+   "id": "NTU-114-M1-0104-1a",
+   "gold": [
+    "L05",
+    "L11",
+    "P04b",
+    "P08c",
+    "P08d"
+   ],
+   "seconds": 6.6,
+   "usage": {
+    "input": 5081,
+    "output": 793
+   },
+   "error": null,
+   "in_scope": true,
+   "pred": [
+    "L02",
+    "L05",
+    "L11",
+    "P08c",
+    "P08d"
+   ],
+   "steps": [
+    {
+     "do": "分子分母同除以 x，改寫為 (1 + (cos x)/x) / (tan⁻¹x)",
+     "skills": [
+      "L11"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "因為 −1 ≤ cos x ≤ 1，且 x→∞ 時 ±1/x → 0，由夾擠定理得 (cos x)/x → 0",
+     "skills": [
+      "P08c",
+      "L05"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "當 x→∞ 時 tan⁻¹x → π/2",
+     "skills": [
+      "P08d"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "利用商與和的極限運算律，得到極限值為 (1 + 0) / (π/2) = 2/π",
+     "skills": [
+      "L02"
+     ],
+     "outside": ""
+    }
+   ],
+   "check": "verified",
+   "same_answer": true,
+   "answer": {
+    "gold": "2/π",
+    "model": "2/π",
+    "check_expr": "limit((x + cos(x))/(x*atan(x)), x, oo)",
+    "check_expect": "2/pi"
+   },
+   "hit": 4,
+   "lenient_hit_pred": 5,
+   "lenient_hit_gold": 5
+  },
+  {
+   "id": "NTU-114-M1-0104-1b",
+   "gold": [
+    "L01",
+    "L04",
+    "L06",
+    "P01a",
+    "P01b",
+    "P03c"
+   ],
+   "seconds": 8.2,
+   "usage": {
+    "input": 5088,
+    "output": 1251
+   },
+   "error": null,
+   "in_scope": true,
+   "pred": [
+    "L01",
+    "L02",
+    "L04",
+    "L06",
+    "P01a",
+    "P01b",
+    "P03c"
+   ],
+   "steps": [
+    {
+     "do": "通分化成單一分式：\\frac{1-\\sqrt{1+|x|}}{x\\sqrt{1+|x|}}",
+     "skills": [
+      "P01a"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "分子乘上共軛式 (1 + \\sqrt{1+|x|}) 進行有理化，化簡分子得 1 - (1 + |x|) = -|x|，原式變為 \\frac{-|x|}{x\\sqrt{1+|x|}(1+\\sqrt{1+|x|})}",
+     "skills": [
+      "P03c",
+      "L04"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "因含絕對值，分左右極限計算：x→0⁺ 時 |x| = x，得極限為 -1/2；x→0⁻ 時 |x| = -x，得極限為 1/2",
+     "skills": [
+      "P01b",
+      "L06",
+      "L02"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "左右極限不相等，故極限不存在",
+     "skills": [
+      "L01"
+     ],
+     "outside": ""
+    }
+   ],
+   "check": "verified",
+   "same_answer": true,
+   "answer": {
+    "gold": "極限不存在（右極限 −1/2，左極限 1/2）",
+    "model": "極限不存在（右極限為 -1/2，左極限為 1/2）",
+    "check_expr": "(limit(1/(x*sqrt(1+Abs(x))) - 1/x, x, 0, '+'), limit(1/(x*sqrt(1+Abs(x))) - 1/x, x, 0, '-'))",
+    "check_expect": "(-1/2, 1/2)"
+   },
+   "hit": 6,
+   "lenient_hit_pred": 7,
+   "lenient_hit_gold": 6
+  },
+  {
+   "id": "NTU-114-M1-0104-3a",
+   "gold": [
+    "L08",
+    "L09",
+    "P04b"
+   ],
+   "seconds": 81.9,
+   "usage": {
+    "input": 5139,
+    "output": 1070
+   },
+   "error": null,
+   "in_scope": true,
+   "pred": [
+    "L08",
+    "L09",
+    "P01b",
+    "P04b"
+   ],
+   "steps": [
+    {
+     "do": "任取 c ∈ [a, b]，要證 f 在 c 連續，即對任意 ε > 0，需找到 δ > 0 使得當 x ∈ [a, b] 且 |x − c| < δ 時，恆有 |f(x) − f(c)| < ε",
+     "skills": [
+      "L09",
+      "L08"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "由壓縮映射條件可知 |f(x) − f(c)| ≤ K|x − c|；為使 |f(x) − f(c)| < ε，只需令 K|x − c| < ε，即 |x − c| < ε/K",
+     "skills": [
+      "P04b",
+      "P01b"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "因為 K > 0，對任意給定的 ε > 0，取 δ = ε/K > 0；當 x ∈ [a, b] 且 |x − c| < δ 時，|f(x) − f(c)| ≤ K|x − c| < K(ε/K) = ε",
+     "skills": [
+      "L08"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "依定義 lim_{x→c} f(x) = f(c)，由 c 的任意性得證 f 在 [a, b] 上連續",
+     "skills": [
+      "L09"
+     ],
+     "outside": ""
+    }
+   ],
+   "check": "none",
+   "same_answer": null,
+   "answer": {
+    "gold": "對任意 c 與 ε > 0，取 δ = ε/K，則 |x − c| < δ 時 |f(x) − f(c)| ≤ K|x − c| < ε",
+    "model": "依 ε-δ 定義，取 δ = ε/K，即可證明 f 在 [a,b] 上每一點皆連續",
+    "check_expr": "",
+    "check_expect": ""
+   },
+   "hit": 3,
+   "lenient_hit_pred": 4,
+   "lenient_hit_gold": 3
+  },
+  {
+   "id": "NTU-113-M1-0104-1a",
+   "gold": [
+    "L02",
+    "L05",
+    "L11",
+    "P08c"
+   ],
+   "seconds": 5.2,
+   "usage": {
+    "input": 5077,
+    "output": 689
+   },
+   "error": null,
+   "in_scope": true,
+   "pred": [
+    "L02",
+    "L05",
+    "L11",
+    "P08c"
+   ],
+   "steps": [
+    {
+     "do": "這是 ∞/∞ 型，將分子與分母同除以最高次項 x，改寫為 (1 + (sin x)/x) / (1 + (cos x)/x)",
+     "skills": [
+      "L11"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "利用 −1 ≤ sin x ≤ 1 與 −1 ≤ cos x ≤ 1 的有界性",
+     "skills": [
+      "P08c"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "由夾擠定理得知 lim[x→∞] (sin x)/x = 0 且 lim[x→∞] (cos x)/x = 0",
+     "skills": [
+      "L05"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "利用極限運算律得 (1 + 0) / (1 + 0) = 1",
+     "skills": [
+      "L02"
+     ],
+     "outside": ""
+    }
+   ],
+   "check": "verified",
+   "same_answer": true,
+   "answer": {
+    "gold": "1",
+    "model": "1",
+    "check_expr": "limit((x + sin(x))/(x + cos(x)), x, oo)",
+    "check_expect": "1"
+   },
+   "hit": 4,
+   "lenient_hit_pred": 4,
+   "lenient_hit_gold": 4
+  },
+  {
+   "id": "NTU-113-M1-0104-2ab",
+   "gold": [
+    "D02",
+    "D03",
+    "L06",
+    "L07",
+    "L09",
+    "P05c",
+    "P07a"
+   ],
+   "seconds": 44.6,
+   "usage": {
+    "input": 5171,
+    "output": 1397
+   },
+   "error": null,
+   "in_scope": true,
+   "pred": [
+    "D02",
+    "D03",
+    "D05",
+    "L01",
+    "L07",
+    "L09",
+    "P01a",
+    "P05c",
+    "P07a",
+    "P07b"
+   ],
+   "steps": [
+    {
+     "do": "計算左極限與右極限：左極限 \\lim_{x\\to 0^-} \\frac{\\sin x}{x} = 1；右極限改寫為 \\lim_{x\\to 0^+} e^{-x^2 \\ln x}，因為 -x^2 \\ln x \\to 0，所以極限為 e^0 = 1",
+     "skills": [
+      "L07",
+      "P07b",
+      "P05c"
+     ],
+     "outside": "羅必達法則"
+    },
+    {
+     "do": "因為左極限 = 右極限 = f(0) = 1，所以 f 在 x = 0 連續",
+     "skills": [
+      "L09",
+      "L01"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "計算左導數：\\lim_{x\\to 0^-} \\frac{\\frac{\\sin x}{x} - 1}{x} = \\lim_{x\\to 0^-} \\frac{\\sin x - x}{x^2} = 0",
+     "skills": [
+      "D02",
+      "P01a"
+     ],
+     "outside": "羅必達法則"
+    },
+    {
+     "do": "計算右導數：\\lim_{x\\to 0^+} \\frac{x^{-x^2} - 1}{x} = \\lim_{x\\to 0^+} \\frac{e^{-x^2 \\ln x} - 1}{x} = 0",
+     "skills": [
+      "D02",
+      "P07a"
+     ],
+     "outside": "羅必達法則"
+    },
+    {
+     "do": "因為左右導數皆存在且相等（均為 0），故 f 在 x = 0 可微，且 f'(0) = 0",
+     "skills": [
+      "D03",
+      "D05"
+     ],
+     "outside": ""
+    }
+   ],
+   "check": "verified",
+   "same_answer": false,
+   "answer": {
+    "gold": "(a) 連續；(b) 左右都是 0，可微且 f′(0) = 0",
+    "model": "(a) 是，f 在 x = 0 連續；(b) 右極限為 0，左極限為 0，f 在 x = 0 可微（f'(0) = 0）",
+    "check_expr": "Tuple(limit((sin(x)/x - 1)/x, x, 0, '-'), limit((exp(-x**2*log(x)) - 1)/x, x, 0, '+'))",
+    "check_expect": "(0, 0)"
+   },
+   "hit": 6,
+   "lenient_hit_pred": 8,
+   "lenient_hit_gold": 7
+  },
+  {
+   "id": "NTU-112-M1-0104-1a",
+   "gold": [
+    "L02",
+    "L04",
+    "L07",
+    "P03c",
+    "P08b"
+   ],
+   "seconds": 83.8,
+   "usage": {
+    "input": 5081,
+    "output": 1439
+   },
+   "error": null,
+   "in_scope": true,
+   "pred": [
+    "L02",
+    "L04",
+    "L07",
+    "P03c",
+    "P08b"
+   ],
+   "steps": [
+    {
+     "do": "代入 x = 0 發現分子與分母皆為 0，為 0/0 不定型",
+     "skills": [
+      "L02"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "分母有理化：分子分母同乘 (√(3x²+4) + √(x²+4))，分母化簡為 (3x²+4) − (x²+4) = 2x²",
+     "skills": [
+      "P03c",
+      "L04"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "利用倍角公式將分子改寫：1 − cos(2x) = 2 sin²x",
+     "skills": [
+      "P08b"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "將式子重新組合為 (sin x / x)² · (√(3x²+4) + √(x²+4))，利用特殊極限與直接代入得 1² · (2 + 2) = 4",
+     "skills": [
+      "L07",
+      "L02"
+     ],
+     "outside": ""
+    }
+   ],
+   "check": "verified",
+   "same_answer": true,
+   "answer": {
+    "gold": "4",
+    "model": "4",
+    "check_expr": "limit((1 - cos(2*x))/(sqrt(3*x**2 + 4) - sqrt(x**2 + 4)), x, 0)",
+    "check_expect": "4"
+   },
+   "hit": 5,
+   "lenient_hit_pred": 5,
+   "lenient_hit_gold": 5
+  },
+  {
+   "id": "NTU-114-M1-0509-A3",
+   "gold": [
+    "D02",
+    "D03",
+    "D05",
+    "L06",
+    "L07",
+    "L09"
+   ],
+   "seconds": 10.5,
+   "usage": {
+    "input": 5166,
+    "output": 1643
+   },
+   "error": null,
+   "in_scope": true,
+   "pred": [
+    "D02",
+    "D03",
+    "D05",
+    "L02",
+    "L07",
+    "L09",
+    "P05c",
+    "P08b"
+   ],
+   "steps": [
+    {
+     "do": "對於 (a)，檢查 f 在 x = 1 的連續性：左極限為 1，右極限為 2，左右極限不相等故在 x = 1 不連續；由「可微必連續」，不連續則必定不可微，不能直接比較分段各別求導的數值",
+     "skills": [
+      "D05",
+      "L09",
+      "P05c"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "對於 (b)，依定義計算 x = 0 的右導數：lim_{h→0⁺} [f(h) − f(0)] / h = lim_{h→0⁺} h² / h = lim_{h→0⁺} h = 0",
+     "skills": [
+      "D03",
+      "D02",
+      "P05c"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "依定義列出 x = 0 的左導數：lim_{h→0⁻} [f(h) − f(0)] / h = lim_{h→0⁻} (1 − cos h) / h",
+     "skills": [
+      "D03",
+      "D02",
+      "P05c"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "分子分母同乘 1 + cos h，化為 sin²h / [h(1 + cos h)]，利用 (sin h)/h → 1 算出極限為 0",
+     "skills": [
+      "P08b",
+      "L07",
+      "L02"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "左右導數皆存在且都等於 0，因此 f′(0) = 0 存在，證明 f 在 x = 0 可微",
+     "skills": [
+      "D03"
+     ],
+     "outside": ""
+    }
+   ],
+   "check": "none",
+   "same_answer": null,
+   "answer": {
+    "gold": "(a) f 在 x = 1 不連續（左極限 1，右極限 2），所以不可微；(b) 左右導數都是 0",
+    "model": "(a) f 在 x = 1 不連續（左極限 1 ≠ 右極限 2），由可微必連續知 f 在 x = 1 不可微；(b) 左導數與右導數皆為 0，故 f 在 x = 0 可微且 f′(0) = 0。",
+    "check_expr": "",
+    "check_expect": ""
+   },
+   "hit": 5,
+   "lenient_hit_pred": 8,
+   "lenient_hit_gold": 6
+  },
+  {
+   "id": "NTU-108-1A-1a",
+   "gold": [
+    "L02",
+    "L07",
+    "P02a",
+    "P06a",
+    "P08b"
+   ],
+   "seconds": 14.8,
+   "usage": {
+    "input": 5068,
+    "output": 857
+   },
+   "error": null,
+   "in_scope": true,
+   "pred": [
+    "L02",
+    "L07",
+    "P02a",
+    "P06a",
+    "P08b"
+   ],
+   "steps": [
+    {
+     "do": "直接代入 x = 0，分子為 sin(0) = 0，分母為 1 − cos(0) = 0，為 0/0 不定型",
+     "skills": [
+      "L02"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "分子分母同乘 (1 + cos x)，分母化為 (1 − cos x)(1 + cos x) = 1 − cos²x = sin²x",
+     "skills": [
+      "P02a",
+      "P08b"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "將式子重新分組為 [sin(x²)/x²] · [x/sin x]² · (1 + cos x)",
+     "skills": [
+      "P06a"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "利用特殊極限 lim[sin θ / θ] = 1 及極限運算律，分別求各項極限：1 · 1² · (1 + 1) = 2",
+     "skills": [
+      "L07",
+      "L02"
+     ],
+     "outside": ""
+    }
+   ],
+   "check": "verified",
+   "same_answer": true,
+   "answer": {
+    "gold": "2",
+    "model": "2",
+    "check_expr": "limit(sin(x**2)/(1 - cos(x)), x, 0)",
+    "check_expect": "2"
+   },
+   "hit": 5,
+   "lenient_hit_pred": 5,
+   "lenient_hit_gold": 5
+  },
+  {
+   "id": "NTU-108-1A-1b",
+   "gold": [
+    "L01",
+    "L04",
+    "L06",
+    "L07",
+    "P01b",
+    "P03c"
+   ],
+   "seconds": 26.8,
+   "usage": {
+    "input": 5021,
+    "output": 953
+   },
+   "error": null,
+   "in_scope": true,
+   "pred": [
+    "L01",
+    "L04",
+    "L06",
+    "L07",
+    "P01b",
+    "P03c"
+   ],
+   "steps": [
+    {
+     "do": "分子分母同乘分母的共軛式 (1 + √(1+2x))，將分母有理化為 −2x",
+     "skills": [
+      "L04",
+      "P03c"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "式子含有絕對值，需分開討論左右極限；當 x→0⁺ 時 tan x > 0，|tan x| = tan x，代入得右極限為 −1",
+     "skills": [
+      "L06",
+      "P01b",
+      "L07"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "當 x→0⁻ 時 tan x < 0，|tan x| = −tan x，代入得左極限為 1",
+     "skills": [
+      "L06",
+      "P01b"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "左極限與右極限不相等，故極限不存在",
+     "skills": [
+      "L01"
+     ],
+     "outside": ""
+    }
+   ],
+   "check": "unsafe",
+   "same_answer": false,
+   "answer": {
+    "gold": "極限不存在（右極限 −1，左極限 1）",
+    "model": "不存在",
+    "check_expr": "limit(Abs(tan(x))/(1 - sqrt(1 + 2*x)), x, 0)",
+    "check_expect": "None"
+   },
+   "hit": 6,
+   "lenient_hit_pred": 6,
+   "lenient_hit_gold": 6
+  },
+  {
+   "id": "NYCU-103-2.8-S1",
+   "gold": [
+    "D02",
+    "D03",
+    "L06",
+    "P01b",
+    "P05c"
+   ],
+   "seconds": 137.6,
+   "usage": {
+    "input": 5128,
+    "output": 1689
+   },
+   "error": null,
+   "in_scope": true,
+   "pred": [
+    "D02",
+    "D03",
+    "L03",
+    "P01b",
+    "P02b",
+    "P05c"
+   ],
+   "steps": [
+    {
+     "do": "把 x|x| 依正負拆開：在 [0, 1] 為 x²，在 [-1, 0) 為 −x²；需要檢查的接點為 x = 0, 1, -1",
+     "skills": [
+      "P01b",
+      "P05c"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "檢查 x = 0 與 x = 1：x = 0 處左右導數皆為 0（可微）；x = 1 兩側皆為 x²，左右導數皆為 2（可微）",
+     "skills": [
+      "D03",
+      "D02"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "用導數定義求 x = -1 的右導數：lim_{x→-1⁺} [-x² - (-1)] / (x + 1) = lim_{x→-1⁺} (1 - x) = 2",
+     "skills": [
+      "D03",
+      "L03",
+      "P02b"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "用導數定義求 x = -1 的左導數：lim_{x→-1⁻} [x³ - (-1)] / (x + 1) = lim_{x→-1⁻} (x² - x + 1) = 3；左右導數不相等，故在 x = -1 不可微",
+     "skills": [
+      "D03",
+      "L03",
+      "P02b"
+     ],
+     "outside": ""
+    }
+   ],
+   "check": "verified",
+   "same_answer": true,
+   "answer": {
+    "gold": "A",
+    "model": "A",
+    "check_expr": "limit((x**3 - (-1))/(x - (-1)), x, -1, '-') - limit((-x**2 - (-1))/(x - (-1)), x, -1, '+')",
+    "check_expect": "1"
+   },
+   "hit": 4,
+   "lenient_hit_pred": 6,
+   "lenient_hit_gold": 5
+  },
+  {
+   "id": "NYCU-102-2.8-M2",
+   "gold": [
+    "D05",
+    "L09",
+    "L14",
+    "L15",
+    "P01b",
+    "P06a",
+    "P08c"
+   ],
+   "seconds": 9.3,
+   "usage": {
+    "input": 5234,
+    "output": 1405
+   },
+   "error": null,
+   "in_scope": true,
+   "pred": [
+    "D05",
+    "L09",
+    "L14",
+    "L15",
+    "P01b",
+    "P06a",
+    "P08c"
+   ],
+   "steps": [
+    {
+     "do": "判斷 (A)：絕對值函數 g(u) = |u| 為連續函數，由連續函數的複合性質（或不等式 ||f(x)| - |f(a)|| ≤ |f(x) - f(a)|）可知，若 f 在 a 連續，則 |f| 在 a 也連續，故 (A) 正確",
+     "skills": [
+      "L09",
+      "P06a",
+      "P01b"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "判斷 (B)：垂直漸近線的定義只需至少一個單邊極限為 +∞ 或 −∞，與該點是否有定義無關（例如 f(x) = 1/x 在 x ≠ 0 且 f(0) = 1，x = 0 仍為垂直漸近線），故 (B) 正確",
+     "skills": [
+      "L14",
+      "L09"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "判斷 (C)：可微必連續是微積分的基本定理（由 lim [f(x) − f(a)] = lim [(f(x) − f(a))/(x − a)] · (x − a) = f'(a) · 0 = 0 可得 lim f(x) = f(a)），故 (C) 正確",
+     "skills": [
+      "D05"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "判斷 (D)：考慮反例 f(x) = sin x，在 [0, ∞) 上沒有水平漸近線，但當 x → ∞ 時震盪，極限不存在且不為 ±∞，故 (D) 錯誤",
+     "skills": [
+      "L15",
+      "P08c"
+     ],
+     "outside": ""
+    }
+   ],
+   "check": "none",
+   "same_answer": true,
+   "answer": {
+    "gold": "ABC",
+    "model": "ABC",
+    "check_expr": "",
+    "check_expect": ""
+   },
+   "hit": 7,
+   "lenient_hit_pred": 7,
+   "lenient_hit_gold": 7
+  },
+  {
+   "id": "NYCU-99-2.8-M1",
+   "gold": [
+    "D03",
+    "D05",
+    "L05",
+    "L09",
+    "P08c"
+   ],
+   "seconds": 13.2,
+   "usage": {
+    "input": 5182,
+    "output": 1537
+   },
+   "error": null,
+   "in_scope": true,
+   "pred": [
+    "D02",
+    "D03",
+    "L01",
+    "L05",
+    "L09",
+    "P08c"
+   ],
+   "steps": [
+    {
+     "do": "檢查接點 x=0 的連續性：由 −x² ≤ x² sin(1/x³) ≤ x² 與夾擠定理得右極限為 0，等於左極限與 f(0)，因此 f 在全實數上連續，(A) 正確",
+     "skills": [
+      "P08c",
+      "L05",
+      "L09"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "在接點 x=0 用導數定義檢驗左右導數：左導數為 0；右導數為 lim_{h→0⁺} [h² sin(1/h³)]/h = lim_{h→0⁺} h sin(1/h³)，由夾擠定理極限為 0",
+     "skills": [
+      "D02",
+      "D03",
+      "L05"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "左右導數皆為 0，故 f'(0) = 0 存在，且在 x=0 可微（其餘點顯然可微），(B)、(C) 正確",
+     "skills": [
+      "D02",
+      "D03"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "對 x > 0 求導得 f'(x) = 2x sin(1/x³) − (3/x²) cos(1/x³)，當 x→0⁺ 時第二項振幅發散震盪、極限不存在，故 f' 在 x=0 不連續，(D) 錯誤",
+     "skills": [
+      "L01",
+      "L09"
+     ],
+     "outside": "乘法法則、連鎖律"
+    }
+   ],
+   "check": "none",
+   "same_answer": true,
+   "answer": {
+    "gold": "ABC",
+    "model": "A, B, C",
+    "check_expr": "",
+    "check_expect": ""
+   },
+   "hit": 4,
+   "lenient_hit_pred": 6,
+   "lenient_hit_gold": 4
+  },
+  {
+   "id": "NTU-109-M1-0612-1a",
+   "gold": [
+    "L02",
+    "L11",
+    "L12",
+    "P03b",
+    "P03c"
+   ],
+   "seconds": 9.2,
+   "usage": {
+    "input": 5071,
+    "output": 1045
+   },
+   "error": null,
+   "in_scope": true,
+   "pred": [
+    "L02",
+    "L11",
+    "L12",
+    "P02a",
+    "P02c",
+    "P03b",
+    "P03c"
+   ],
+   "steps": [
+    {
+     "do": "判斷型態：當 x→−∞ 時，√(x²+x+1) → ∞ 且 x → −∞，為 ∞ − ∞ 不定型",
+     "skills": [
+      "L02",
+      "L11"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "乘共軛式有理化：分子分母同乘 √(x²+x+1) − x，分子化簡為 (x²+x+1) − x² = x + 1",
+     "skills": [
+      "P03c",
+      "P02a"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "處理分母在 x→−∞ 時的根號：因為 x < 0，提出 x² 時 √(x²) = |x| = −x，分母變為 −x√(1 + 1/x + 1/x²) − x",
+     "skills": [
+      "P03b",
+      "L12"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "分子分母同除以 x（或約去 x），化為 (1 + 1/x) / (−√(1 + 1/x + 1/x²) − 1)",
+     "skills": [
+      "P02c",
+      "L11"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "令 x→−∞，1/x 與 1/x² 皆趨近於 0，得極限值為 1 / (−1 − 1) = −1/2",
+     "skills": [
+      "L11",
+      "L02"
+     ],
+     "outside": ""
+    }
+   ],
+   "check": "verified",
+   "same_answer": true,
+   "answer": {
+    "gold": "−1/2",
+    "model": "-\\frac{1}{2}",
+    "check_expr": "limit(sqrt(x**2 + x + 1) + x, x, -oo)",
+    "check_expect": "-1/2"
+   },
+   "hit": 5,
+   "lenient_hit_pred": 6,
+   "lenient_hit_gold": 5
+  },
+  {
+   "id": "NTU-109-M1-0612-1b",
+   "gold": [
+    "L05",
+    "L07",
+    "P04b",
+    "P08b",
+    "P08c"
+   ],
+   "seconds": 10.6,
+   "usage": {
+    "input": 5099,
+    "output": 1109
+   },
+   "error": null,
+   "in_scope": true,
+   "pred": [
+    "L02",
+    "L05",
+    "L07",
+    "P04b",
+    "P08b",
+    "P08c"
+   ],
+   "steps": [
+    {
+     "do": "利用高斯函數的性質，對 1/x² 建立不等式：1/x² − 1 < [[1/x²]] ≤ 1/x²",
+     "skills": [
+      "P04b"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "因為當 x 接近 0 時 1 − cos x ≥ 0，同乘 1 − cos x 不等號不變向：(1 − cos x)(1/x² − 1) < (1 − cos x)[[1/x²]] ≤ (1 − cos x)/x²",
+     "skills": [
+      "P04b",
+      "P08c"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "計算 (1 − cos x)/x² 的極限：分子分母同乘 1 + cos x 化為 (sin x / x)² · [1/(1 + cos x)]，由特殊極限得 1² · (1/2) = 1/2",
+     "skills": [
+      "P08b",
+      "L07",
+      "L02"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "左邊極限為 1/2 − (1 − 1) = 1/2，右邊極限也是 1/2，由夾擠定理得原極限為 1/2",
+     "skills": [
+      "L05"
+     ],
+     "outside": ""
+    }
+   ],
+   "check": "verified",
+   "same_answer": true,
+   "answer": {
+    "gold": "1/2",
+    "model": "1/2",
+    "check_expr": "limit((1 - cos(x))/x**2, x, 0)",
+    "check_expect": "1/2"
+   },
+   "hit": 5,
+   "lenient_hit_pred": 6,
+   "lenient_hit_gold": 5
+  },
+  {
+   "id": "NTU-109-M1-0612-1c",
+   "gold": [
+    "L01",
+    "L06",
+    "P01b",
+    "P03b",
+    "P08b"
+   ],
+   "seconds": 11.3,
+   "usage": {
+    "input": 5068,
+    "output": 1299
+   },
+   "error": null,
+   "in_scope": true,
+   "pred": [
+    "L01",
+    "L06",
+    "P01b",
+    "P03b",
+    "P04b",
+    "P08b"
+   ],
+   "steps": [
+    {
+     "do": "利用倍角公式將分母改寫：1 − cos(2x) = 2 sin²x，因此分母為 √(2 sin²x) = √2 |sin x|",
+     "skills": [
+      "P08b",
+      "P03b"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "式子化為 (sin x) / (√2 |sin x|)，由於含有絕對值，需計算左右極限",
+     "skills": [
+      "P01b",
+      "L06"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "當 x→0⁺ 時 sin x > 0，|sin x| = sin x，極限為 1/√2；當 x→0⁻ 時 sin x < 0，|sin x| = −sin x，極限為 −1/√2",
+     "skills": [
+      "P04b",
+      "L06"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "左右極限不相等，故極限不存在",
+     "skills": [
+      "L01"
+     ],
+     "outside": ""
+    }
+   ],
+   "check": "verified",
+   "same_answer": true,
+   "answer": {
+    "gold": "極限不存在（右極限 1/√2，左極限 −1/√2）",
+    "model": "極限不存在（右極限 1/√2，左極限 −1/√2）",
+    "check_expr": "(limit(sin(x)/sqrt(1 - cos(2*x)), x, 0, '+'), limit(sin(x)/sqrt(1 - cos(2*x)), x, 0, '-'))",
+    "check_expect": "(sqrt(2)/2, -sqrt(2)/2)"
+   },
+   "hit": 5,
+   "lenient_hit_pred": 5,
+   "lenient_hit_gold": 5
+  },
+  {
+   "id": "NTU-104-1A1-1c",
+   "gold": [
+    "L07",
+    "L11",
+    "P03c",
+    "P06a"
+   ],
+   "seconds": 19.4,
+   "usage": {
+    "input": 5091,
+    "output": 1259
+   },
+   "error": null,
+   "in_scope": true,
+   "pred": [
+    "L02",
+    "L04",
+    "L07",
+    "L11",
+    "L12",
+    "P03b",
+    "P03c",
+    "P06a"
+   ],
+   "steps": [
+    {
+     "do": "分母有理化：分子分母同乘共軛式 √(x²+2) + √(x²−1)，分母變為 (x²+2) − (x²−1) = 3",
+     "skills": [
+      "P03c",
+      "L04"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "利用特殊極限 sin u / u → 1（其中 u = 1/√(x²+1) → 0），將式子湊成 [sin(1/√(x²+1)) / (1/√(x²+1))] · [(√(x²+2) + √(x²−1)) / (3√(x²+1))]",
+     "skills": [
+      "L07",
+      "P06a"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "計算第二項的極限：分子分母同除以 x，得 (√(1+2/x²) + √(1−1/x²)) / (3√(1+1/x²)) → (1+1)/3 = 2/3",
+     "skills": [
+      "L11",
+      "L12",
+      "P03b"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "利用極限運算律，兩項相乘得 1 · (2/3) = 2/3",
+     "skills": [
+      "L02"
+     ],
+     "outside": ""
+    }
+   ],
+   "check": "verified",
+   "same_answer": true,
+   "answer": {
+    "gold": "2/3",
+    "model": "\\frac{2}{3}",
+    "check_expr": "limit(sin(1/sqrt(x**2+1))/(sqrt(x**2+2)-sqrt(x**2-1)), x, oo)",
+    "check_expect": "2/3"
+   },
+   "hit": 4,
+   "lenient_hit_pred": 6,
+   "lenient_hit_gold": 4
+  },
+  {
+   "id": "NTU-102-1A1-1a",
+   "gold": [
+    "L11",
+    "P01a",
+    "P03a",
+    "P03c"
+   ],
+   "seconds": 43.6,
+   "usage": {
+    "input": 5083,
+    "output": 1720
+   },
+   "error": null,
+   "in_scope": true,
+   "pred": [
+    "L02",
+    "L12",
+    "P01a",
+    "P03a",
+    "P03c"
+   ],
+   "steps": [
+    {
+     "do": "將括號內的分組寫成 (√(x+2) − √(x+1)) − (√(x+1) − √x)，分別乘共軛式有理化為 1/(√(x+2) + √(x+1)) − 1/(√(x+1) + √x)",
+     "skills": [
+      "P03c"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "兩分式通分相減，分子整理得 √x − √(x+2)，分母為 (√(x+2) + √(x+1))(√(x+1) + √x)",
+     "skills": [
+      "P01a"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "對分子再次有理化：√x − √(x+2) = −2 / (√(x+2) + √x)，整式乘上 x^(3/2) 後分子為 −2x^(3/2)",
+     "skills": [
+      "P03c",
+      "P01a"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "分母三個括號各提出 √x，乘積提出 x^(3/2) 與分子約分，當 x→∞ 時每個根式和都趨近於 2，極限為 −2 / (2 · 2 · 2) = −1/4",
+     "skills": [
+      "L12",
+      "P03a",
+      "L02"
+     ],
+     "outside": ""
+    }
+   ],
+   "check": "verified",
+   "same_answer": true,
+   "answer": {
+    "gold": "−1/4",
+    "model": "-1/4",
+    "check_expr": "limit(x**Rational(3, 2)*(sqrt(x+2) - 2*sqrt(x+1) + sqrt(x)), x, oo)",
+    "check_expect": "-1/4"
+   },
+   "hit": 3,
+   "lenient_hit_pred": 4,
+   "lenient_hit_gold": 4
+  },
+  {
+   "id": "NTU-102-1A1-1b",
+   "gold": [
+    "L02",
+    "L14",
+    "P06a"
+   ],
+   "seconds": 32.3,
+   "usage": {
+    "input": 5079,
+    "output": 1562
+   },
+   "error": null,
+   "in_scope": true,
+   "pred": [
+    "L02",
+    "L14",
+    "P01a",
+    "P06a"
+   ],
+   "steps": [
+    {
+     "do": "令 t = 1/x，當 x→∞ 時 t→0⁺，將式子通分改寫為 lim (t→0⁺) [t + ln(1 − 2t)] / t²",
+     "skills": [
+      "P06a",
+      "P01a"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "代入 t = 0 得 0/0 不定型，使用羅必達法則對分子分母微分",
+     "skills": [
+      "L02"
+     ],
+     "outside": "羅必達法則、對數函數的導數"
+    },
+    {
+     "do": "分子微分得 1 − 2/(1−2t) = (−1−2t)/(1−2t)，分母微分得 2t，化簡為 lim (t→0⁺) (−1−2t) / [2t(1−2t)]",
+     "skills": [
+      "P01a"
+     ],
+     "outside": "羅必達法則"
+    },
+    {
+     "do": "當 t→0⁺ 時，分子趨近於 −1，分母趨近於 0⁺，因此極限為 −∞",
+     "skills": [
+      "L14"
+     ],
+     "outside": ""
+    }
+   ],
+   "check": "verified",
+   "same_answer": true,
+   "answer": {
+    "gold": "−∞",
+    "model": "-\\infty",
+    "check_expr": "limit(x + x**2*log(1 - 2/x), x, oo)",
+    "check_expect": "-oo"
+   },
+   "hit": 3,
+   "lenient_hit_pred": 4,
+   "lenient_hit_gold": 3
+  },
+  {
+   "id": "NTU-112-M1-1114-1c",
+   "gold": [
+    "L13",
+    "P07b"
+   ],
+   "seconds": 9.2,
+   "usage": {
+    "input": 5107,
+    "output": 1212
+   },
+   "error": null,
+   "in_scope": true,
+   "pred": [
+    "L02",
+    "L13",
+    "P03a",
+    "P07b"
+   ],
+   "steps": [
+    {
+     "do": "計算第一式（x→∞）：分子分母同除以 eˣ，式子變為 [(x²/eˣ) + 2e⁻²ˣ] / [e⁻²ˣ + 3]",
+     "skills": [
+      "P03a",
+      "L13"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "當 x→∞ 時，x²/eˣ → 0 且 e⁻²ˣ → 0，因此分子趨近於 0、分母趨近於 3，第一式極限為 0",
+     "skills": [
+      "P07b",
+      "L13",
+      "L02"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "計算第二式（x→−∞）：分子分母同除以 e⁻ˣ（或同乘 eˣ），式子變為 [x²eˣ + 2] / [1 + 3e²ˣ]",
+     "skills": [
+      "P03a",
+      "L13"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "當 x→−∞ 時，eˣ → 0、e²ˣ → 0 且 x²eˣ → 0，因此分子趨近於 2、分母趨近於 1，第二式極限為 2",
+     "skills": [
+      "P07b",
+      "L13",
+      "L02"
+     ],
+     "outside": ""
+    }
+   ],
+   "check": "verified",
+   "same_answer": true,
+   "answer": {
+    "gold": "x→∞ 時 0；x→−∞ 時 2",
+    "model": "0，2",
+    "check_expr": "Tuple(limit((x**2 + 2*exp(-x))/(exp(-x) + 3*exp(x)), x, oo), limit((x**2 + 2*exp(-x))/(exp(-x) + 3*exp(x)), x, -oo))",
+    "check_expect": "Tuple(0, 2)"
+   },
+   "hit": 2,
+   "lenient_hit_pred": 4,
+   "lenient_hit_gold": 2
+  },
+  {
+   "id": "NTU-107-1A-1a",
+   "gold": [
+    "L05",
+    "P01b",
+    "P04b",
+    "P08c"
+   ],
+   "seconds": 39.9,
+   "usage": {
+    "input": 5078,
+    "output": 1043
+   },
+   "error": null,
+   "in_scope": true,
+   "pred": [
+    "L02",
+    "L05",
+    "P01b",
+    "P04b",
+    "P08c"
+   ],
+   "steps": [
+    {
+     "do": "利用正弦函數的值域有界性：對任意 x ≠ 0，均有 −1 ≤ sin(sin(1/|x|)) ≤ 1",
+     "skills": [
+      "P08c"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "取絕對值放大縮小，可得 0 ≤ |∛x · sin(sin(1/|x|))| ≤ |∛x|",
+     "skills": [
+      "P01b",
+      "P04b"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "因為 lim_{x→0} |∛x| = 0，由夾擠定理得 lim_{x→0} ∛x · sin(sin(1/|x|)) = 0",
+     "skills": [
+      "L05",
+      "L02"
+     ],
+     "outside": ""
+    }
+   ],
+   "check": "verified",
+   "same_answer": true,
+   "answer": {
+    "gold": "0",
+    "model": "0",
+    "check_expr": "limit(x**Rational(1,3)*sin(sin(1/Abs(x))), x, 0)",
+    "check_expect": "0"
+   },
+   "hit": 4,
+   "lenient_hit_pred": 5,
+   "lenient_hit_gold": 4
+  },
+  {
+   "id": "NTU-107-1A-1b",
+   "gold": [
+    "L07",
+    "L11",
+    "P01b",
+    "P03a",
+    "P06a"
+   ],
+   "seconds": 27.4,
+   "usage": {
+    "input": 5055,
+    "output": 1635
+   },
+   "error": null,
+   "in_scope": true,
+   "pred": [
+    "L02",
+    "L07",
+    "L11",
+    "P01b",
+    "P03a",
+    "P06a"
+   ],
+   "steps": [
+    {
+     "do": "因為 x → ∞，所以 x > 0 且 |x| = x。將式子改寫湊出特殊極限形式：x^(1/3) · [sin(sin(1/x)) / sin(1/x)] · [sin(1/x) / (1/x)] · (1/x) = [sin(sin(1/x)) / sin(1/x)] · [sin(1/x) / (1/x)] · (1/x^(2/3))",
+     "skills": [
+      "P01b",
+      "P03a",
+      "P06a"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "當 x → ∞ 時，1/x → 0 且 sin(1/x) → 0，利用特殊極限 lim[θ→0] (sin θ / θ) = 1，可得前兩項的極限皆為 1",
+     "skills": [
+      "L07",
+      "P06a"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "由於 1/x^(2/3) → 0，由極限運算律相乘得到極限為 1 · 1 · 0 = 0",
+     "skills": [
+      "L11",
+      "L02"
+     ],
+     "outside": ""
+    }
+   ],
+   "check": "verified",
+   "same_answer": true,
+   "answer": {
+    "gold": "0",
+    "model": "0",
+    "check_expr": "limit(x**(1/3) * sin(sin(1/Abs(x))), x, oo)",
+    "check_expect": "0"
+   },
+   "hit": 5,
+   "lenient_hit_pred": 6,
+   "lenient_hit_gold": 5
+  },
+  {
+   "id": "NTU-109-M1-1317-1a",
+   "gold": [
+    "L02",
+    "L13",
+    "P07b"
+   ],
+   "seconds": 26.8,
+   "usage": {
+    "input": 5070,
+    "output": 746
+   },
+   "error": null,
+   "in_scope": true,
+   "pred": [
+    "L02",
+    "L13",
+    "P07b"
+   ],
+   "steps": [
+    {
+     "do": "判斷當 x → −∞ 時，指數函數 eˣ → 0",
+     "skills": [
+      "P07b",
+      "L13"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "分母極限為 3 − 0 = 3 ≠ 0，並非不定型，可直接使用極限商運算律代入：(2·0 + 5) / (3 − 0) = 5/3",
+     "skills": [
+      "L02"
+     ],
+     "outside": ""
+    }
+   ],
+   "check": "verified",
+   "same_answer": true,
+   "answer": {
+    "gold": "5/3",
+    "model": "5/3",
+    "check_expr": "limit((2*exp(x) + 5)/(3 - exp(x)), x, -oo)",
+    "check_expect": "5/3"
+   },
+   "hit": 3,
+   "lenient_hit_pred": 3,
+   "lenient_hit_gold": 3
+  },
+  {
+   "id": "NTU-109-M1-1317-1b",
+   "gold": [
+    "P06a",
+    "P07b",
+    "P08d"
+   ],
+   "seconds": 22.6,
+   "usage": {
+    "input": 5064,
+    "output": 739
+   },
+   "error": null,
+   "in_scope": true,
+   "pred": [
+    "L01",
+    "P06a",
+    "P07b",
+    "P08d"
+   ],
+   "steps": [
+    {
+     "do": "分析內層函數的趨勢：當 x → 0⁺ 時，ln x → −∞，因此 1 + ln x → −∞",
+     "skills": [
+      "P07b",
+      "L01"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "以複合函數的角度進行代換：令 u = 1 + ln x，當 x → 0⁺ 時 u → −∞，原極限化為 lim_{u→−∞} tan⁻¹(u)",
+     "skills": [
+      "P06a"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "利用反正切函數在負無窮遠處的極限值，得 lim_{u→−∞} tan⁻¹(u) = −π/2",
+     "skills": [
+      "P08d"
+     ],
+     "outside": ""
+    }
+   ],
+   "check": "verified",
+   "same_answer": true,
+   "answer": {
+    "gold": "−π/2",
+    "model": "-\\frac{\\pi}{2}",
+    "check_expr": "limit(atan(1 + log(x)), x, 0, '+')",
+    "check_expect": "-pi/2"
+   },
+   "hit": 3,
+   "lenient_hit_pred": 3,
+   "lenient_hit_gold": 3
+  },
+  {
+   "id": "NTU-109-M1-1317-1c",
+   "gold": [
+    "L02",
+    "P07a",
+    "P07b"
+   ],
+   "seconds": 10.2,
+   "usage": {
+    "input": 5072,
+    "output": 1341
+   },
+   "error": null,
+   "in_scope": true,
+   "pred": [
+    "L02",
+    "L11",
+    "L13",
+    "P07a",
+    "P07b"
+   ],
+   "steps": [
+    {
+     "do": "判斷底數與指數的趨勢：當 x→∞ 時，e/x→0，底數趨近於 1/e + 0 = 1/e，指數趨近於 ∞。注意 1/e < 1，這不是 1^∞ 不定型",
+     "skills": [
+      "L11",
+      "L02",
+      "P07b"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "令 y = (1/e + e/x)ˣ，兩邊取自然對數化簡為相乘：ln y = x ln(1/e + e/x)",
+     "skills": [
+      "P07a"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "計算對數的極限：當 x→∞ 時，ln(1/e + e/x) → ln(1/e) = −1，因此 ln y → (∞) · (−1) = −∞",
+     "skills": [
+      "P07a",
+      "L02"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "由於 ln y → −∞，原極限 y = e^(ln y) → 0",
+     "skills": [
+      "P07b",
+      "L13"
+     ],
+     "outside": ""
+    }
+   ],
+   "check": "verified",
+   "same_answer": true,
+   "answer": {
+    "gold": "0",
+    "model": "0",
+    "check_expr": "limit((1/E + E/x)**x, x, oo)",
+    "check_expect": "0"
+   },
+   "hit": 3,
+   "lenient_hit_pred": 3,
+   "lenient_hit_gold": 3
+  },
+  {
+   "id": "NTU-113-M1-1013-2a",
+   "gold": [
+    "L09",
+    "L11",
+    "P03c",
+    "P06a",
+    "P07a"
+   ],
+   "seconds": 8.1,
+   "usage": {
+    "input": 5067,
+    "output": 1102
+   },
+   "error": null,
+   "in_scope": true,
+   "pred": [
+    "L11",
+    "L12",
+    "P02a",
+    "P03c",
+    "P06a",
+    "P07b"
+   ],
+   "steps": [
+    {
+     "do": "先考慮指數部分 \\lim_{x\\to\\infty} (\\sqrt{x} - \\sqrt{x-1})，這屬於 \\infty - \\infty 不定型，將分子有理化乘以共軛式",
+     "skills": [
+      "P03c",
+      "L12"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "分子平方差化簡為 x - (x - 1) = 1，式子變為 1 / (\\sqrt{x} + \\sqrt{x-1})；當 x → ∞ 時，分母趨近於 ∞，極限為 0",
+     "skills": [
+      "P02a",
+      "L11"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "由指數函數連續性，將極限帶入指數，得到 e^0 = 1",
+     "skills": [
+      "P06a",
+      "P07b"
+     ],
+     "outside": ""
+    }
+   ],
+   "check": "verified",
+   "same_answer": true,
+   "answer": {
+    "gold": "1",
+    "model": "1",
+    "check_expr": "limit(exp(sqrt(x) - sqrt(x - 1)), x, oo)",
+    "check_expect": "1"
+   },
+   "hit": 3,
+   "lenient_hit_pred": 4,
+   "lenient_hit_gold": 4
+  },
+  {
+   "id": "NTU-110-M1-1316-1a",
+   "gold": [
+    "L02",
+    "L11",
+    "P03a"
+   ],
+   "seconds": 6.4,
+   "usage": {
+    "input": 5078,
+    "output": 706
+   },
+   "error": null,
+   "in_scope": true,
+   "pred": [
+    "L02",
+    "L11",
+    "P03a"
+   ],
+   "steps": [
+    {
+     "do": "判斷分子與分母在 x→∞ 時皆趨近於 ∞，為 ∞/∞ 型的不定型，找出最高次項為 x^(3/2)",
+     "skills": [
+      "L11",
+      "P03a"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "分子分母同除以最高次項 x^(3/2)，改寫為 (−1 + 2/x^(1/2)) / (3 + 3/x^(1/2) − 5/x^(3/2))",
+     "skills": [
+      "P03a",
+      "L11"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "當 x→∞ 時，各 1/x^p (p > 0) 項皆趨近於 0，利用極限運算律代入求得極限值為 −1/3",
+     "skills": [
+      "L02",
+      "L11"
+     ],
+     "outside": ""
+    }
+   ],
+   "check": "verified",
+   "same_answer": true,
+   "answer": {
+    "gold": "−1/3",
+    "model": "-\\frac{1}{3}",
+    "check_expr": "limit((-x**Rational(3,2) + 2*x)/(3*x**Rational(3,2) + 3*x - 5), x, oo)",
+    "check_expect": "-1/3"
+   },
+   "hit": 3,
+   "lenient_hit_pred": 3,
+   "lenient_hit_gold": 3
+  },
+  {
+   "id": "NTU-110-M1-1316-1b",
+   "gold": [
+    "L02",
+    "L07",
+    "P06a",
+    "P07b"
+   ],
+   "seconds": 10.7,
+   "usage": {
+    "input": 5075,
+    "output": 1023
+   },
+   "error": null,
+   "in_scope": true,
+   "pred": [
+    "L02",
+    "L07",
+    "P06a",
+    "P07b"
+   ],
+   "steps": [
+    {
+     "do": "利用極限加法律，將極限拆成兩部分分別計算：\\lim_{x\\to 0^+} \\frac{\\tan 2x}{x} 與 \\lim_{x\\to 0^+} \\frac{1}{\\ln x}",
+     "skills": [
+      "L02"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "計算第一項：改寫為 2 · [\\sin(2x)/(2x)] · [1/\\cos(2x)]，利用特殊極限得 2 · 1 · 1 = 2",
+     "skills": [
+      "L07",
+      "P06a"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "計算第二項：當 x → 0⁺ 時，\\ln x → −∞，因此 1/\\ln x → 0",
+     "skills": [
+      "P07b",
+      "L02"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "兩項極限相加，得 2 + 0 = 2",
+     "skills": [
+      "L02"
+     ],
+     "outside": ""
+    }
+   ],
+   "check": "verified",
+   "same_answer": true,
+   "answer": {
+    "gold": "2",
+    "model": "2",
+    "check_expr": "limit(tan(2*x)/x + 1/log(x), x, 0, '+')",
+    "check_expect": "2"
+   },
+   "hit": 4,
+   "lenient_hit_pred": 4,
+   "lenient_hit_gold": 4
+  },
+  {
+   "id": "NTU-106-1A-1b",
+   "gold": [
+    "L06",
+    "L07",
+    "P01b",
+    "P03b",
+    "P08b"
+   ],
+   "seconds": 10.9,
+   "usage": {
+    "input": 5068,
+    "output": 1169
+   },
+   "error": null,
+   "in_scope": true,
+   "pred": [
+    "L01",
+    "L06",
+    "L07",
+    "P01b",
+    "P03b",
+    "P06a",
+    "P08b"
+   ],
+   "steps": [
+    {
+     "do": "利用三角恆等式 1 − cos 3x = 2 sin²(3x/2) 化簡根號：√(1 − cos 3x) = √2 |sin(3x/2)|",
+     "skills": [
+      "P08b",
+      "P03b"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "因為分母出現絕對值，必須分左右極限討論正負號",
+     "skills": [
+      "P01b",
+      "L06"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "利用 tan x / x → 1 與 sin(3x/2)/(3x/2) → 1 的特殊極限，算得右極限為 √2/3，左極限為 −√2/3",
+     "skills": [
+      "L07",
+      "P06a"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "由於左右極限不相等，極限不存在",
+     "skills": [
+      "L01"
+     ],
+     "outside": ""
+    }
+   ],
+   "check": "verified",
+   "same_answer": true,
+   "answer": {
+    "gold": "極限不存在（右極限 √2/3，左極限 −√2/3）",
+    "model": "極限不存在（右極限為 √2/3，左極限為 −√2/3）",
+    "check_expr": "(limit(tan(x)/sqrt(1 - cos(3*x)), x, 0, '+'), limit(tan(x)/sqrt(1 - cos(3*x)), x, 0, '-'))",
+    "check_expect": "(sqrt(2)/3, -sqrt(2)/3)"
+   },
+   "hit": 5,
+   "lenient_hit_pred": 7,
+   "lenient_hit_gold": 5
+  },
+  {
+   "id": "NTU-106-1A-1d",
+   "gold": [
+    "L11",
+    "P03a",
+    "P03c"
+   ],
+   "seconds": 29.6,
+   "usage": {
+    "input": 5075,
+    "output": 787
+   },
+   "error": null,
+   "in_scope": true,
+   "pred": [
+    "L02",
+    "L11",
+    "L12",
+    "P02a",
+    "P03a",
+    "P03c"
+   ],
+   "steps": [
+    {
+     "do": "判斷型態為 ∞ − ∞ 不定型，分子分母同乘共軛式 √(x+√x) + √(x−√x) 進行有理化",
+     "skills": [
+      "P03c",
+      "L12"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "分子展開化簡：(x + √x) − (x − √x) = 2√x，式子變為 2√x / [√(x+√x) + √(x−√x)]",
+     "skills": [
+      "P02a"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "因為 x > 0，分子分母同除以最高次方項 √x：分子得 2，分母得 √(1 + 1/√x) + √(1 − 1/√x)",
+     "skills": [
+      "P03a",
+      "L12"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "當 x→+∞ 時，1/√x → 0，直接代入得 2 / (√1 + √1) = 1",
+     "skills": [
+      "L11",
+      "L02"
+     ],
+     "outside": ""
+    }
+   ],
+   "check": "verified",
+   "same_answer": true,
+   "answer": {
+    "gold": "1",
+    "model": "1",
+    "check_expr": "limit(sqrt(x + sqrt(x)) - sqrt(x - sqrt(x)), x, oo)",
+    "check_expect": "1"
+   },
+   "hit": 3,
+   "lenient_hit_pred": 5,
+   "lenient_hit_gold": 3
+  },
+  {
+   "id": "NTU-111-M1-0105-1a",
+   "gold": [
+    "L07",
+    "L12",
+    "P03b",
+    "P06a"
+   ],
+   "seconds": 17.9,
+   "usage": {
+    "input": 5074,
+    "output": 1313
+   },
+   "error": null,
+   "in_scope": true,
+   "pred": [
+    "L02",
+    "L07",
+    "L11",
+    "L12",
+    "P03b",
+    "P06a"
+   ],
+   "steps": [
+    {
+     "do": "將式子配成特殊極限的形式：改寫為 \\frac{\\sin\\left(\\frac{1}{\\sqrt{4x^2+1}}\\right)}{\\frac{1}{\\sqrt{4x^2+1}}} \\cdot \\frac{x}{\\sqrt{4x^2+1}}",
+     "skills": [
+      "L07",
+      "P06a"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "當 x→−∞ 時，1/√(4x²+1) → 0，由特殊極限 \\lim_{u\\to 0} \\frac{\\sin u}{u} = 1，得知前半部極限為 1",
+     "skills": [
+      "L07",
+      "L02"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "處理後半部極限：因為 x→−∞ 時 x < 0，所以 √(x²) = |x| = −x，將分母提出 −x 得 √(4x²+1) = −x√(4 + 1/x²)",
+     "skills": [
+      "P03b",
+      "L12"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "約去 x 得 \\frac{x}{-x\\sqrt{4+1/x^2}} = -\\frac{1}{\\sqrt{4+1/x^2}}，當 x→−∞ 時極限為 −1/2，兩部分相乘得極限為 −1/2",
+     "skills": [
+      "L11",
+      "L02"
+     ],
+     "outside": ""
+    }
+   ],
+   "check": "verified",
+   "same_answer": true,
+   "answer": {
+    "gold": "−1/2",
+    "model": "-\\frac{1}{2}",
+    "check_expr": "limit(x*sin(1/sqrt(4*x**2 + 1)), x, -oo)",
+    "check_expect": "-1/2"
+   },
+   "hit": 4,
+   "lenient_hit_pred": 6,
+   "lenient_hit_gold": 4
+  },
+  {
+   "id": "NTU-114-M1-1013-1a",
+   "gold": [
+    "L05",
+    "L11",
+    "P04b",
+    "P08c"
+   ],
+   "seconds": 5.9,
+   "usage": {
+    "input": 5081,
+    "output": 847
+   },
+   "error": null,
+   "in_scope": true,
+   "pred": [
+    "L02",
+    "L05",
+    "L11",
+    "P01a",
+    "P04b",
+    "P08c"
+   ],
+   "steps": [
+    {
+     "do": "分子分母同除以分母最高次項 x²，改寫為 [10000/x + 1/x²] / [1 − (cos x)/x²]",
+     "skills": [
+      "L11",
+      "P01a"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "因為 −1 ≤ cos x ≤ 1，兩邊同除以 x² > 0 得 −1/x² ≤ (cos x)/x² ≤ 1/x²；由於兩端在 x→−∞ 時極限皆為 0，由夾擠定理得 lim (cos x)/x² = 0",
+     "skills": [
+      "P08c",
+      "P04b",
+      "L05"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "分子 10000/x 與 1/x² 在 x→−∞ 時極限皆為 0，分母極限為 1 − 0 = 1，由極限運算律得 (0 + 0)/(1 − 0) = 0",
+     "skills": [
+      "L02",
+      "L11"
+     ],
+     "outside": ""
+    }
+   ],
+   "check": "verified",
+   "same_answer": true,
+   "answer": {
+    "gold": "0",
+    "model": "0",
+    "check_expr": "limit((10000*x + 1)/(x**2 - cos(x)), x, -oo)",
+    "check_expect": "0"
+   },
+   "hit": 4,
+   "lenient_hit_pred": 5,
+   "lenient_hit_gold": 4
+  },
+  {
+   "id": "NTU-114-M1-1013-1b",
+   "gold": [
+    "L11",
+    "P03a",
+    "P03c"
+   ],
+   "seconds": 36.4,
+   "usage": {
+    "input": 5084,
+    "output": 794
+   },
+   "error": null,
+   "in_scope": true,
+   "pred": [
+    "L02",
+    "L11",
+    "L12",
+    "P02a",
+    "P03b",
+    "P03c"
+   ],
+   "steps": [
+    {
+     "do": "判斷當 x→∞ 時為 ∞ − ∞ 不定型，分子分母同乘共軛式 √(x⁴+6x²+1) + x² 進行有理化",
+     "skills": [
+      "P03c",
+      "L12"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "分子利用平方差公式化簡：(x⁴+6x²+1) − (x²)² = 6x² + 1",
+     "skills": [
+      "P02a"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "分子分母同除以 x²（根號內除以 x⁴）：得到 (6 + 1/x²) / [√(1 + 6/x² + 1/x⁴) + 1]",
+     "skills": [
+      "P03b",
+      "L11"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "當 x→∞ 時，1/x² 與 1/x⁴ 均趨近於 0，計算極限值為 (6 + 0) / (√(1 + 0 + 0) + 1) = 6/2 = 3",
+     "skills": [
+      "L02",
+      "L11"
+     ],
+     "outside": ""
+    }
+   ],
+   "check": "verified",
+   "same_answer": true,
+   "answer": {
+    "gold": "3",
+    "model": "3",
+    "check_expr": "limit(sqrt(x**4 + 6*x**2 + 1) - x**2, x, oo)",
+    "check_expect": "3"
+   },
+   "hit": 2,
+   "lenient_hit_pred": 5,
+   "lenient_hit_gold": 3
+  },
+  {
+   "id": "NYCU-110-S1",
+   "gold": [
+    "L02",
+    "L03",
+    "L04",
+    "P02b",
+    "P02c",
+    "P03c"
+   ],
+   "seconds": 9.6,
+   "usage": {
+    "input": 5100,
+    "output": 1296
+   },
+   "error": null,
+   "in_scope": true,
+   "pred": [
+    "L02",
+    "L03",
+    "L04",
+    "P01a",
+    "P02a",
+    "P02c",
+    "P03c"
+   ],
+   "steps": [
+    {
+     "do": "觀察到 x→2 時分子 x − 2 → 0，而極限值為非零實數 9，因此分母必須同時趨近於 0，得 √(2a + b) − 3 = 0，即 2a + b = 9（b = 9 − 2a）",
+     "skills": [
+      "L02"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "對原式分子分母同乘共軛式 √(ax+b) + 3 有理化分母，得分母為 (ax + b) − 9；代入 b − 9 = −2a 化簡為 a(x − 2)",
+     "skills": [
+      "P03c",
+      "L04",
+      "P02a"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "約去分子分母造成 0/0 的公因式 (x − 2)，化為 [√(ax+b) + 3] / a，再直接代入 x = 2 求得極限為 6/a",
+     "skills": [
+      "P02c",
+      "L03",
+      "L02"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "由 6/a = 9 解得 a = 2/3，代入得 b = 23/3，最後計算 a − b = 2/3 − 23/3 = −7",
+     "skills": [
+      "P01a"
+     ],
+     "outside": ""
+    }
+   ],
+   "check": "verified",
+   "same_answer": true,
+   "answer": {
+    "gold": "A",
+    "model": "A",
+    "check_expr": "Rational(2,3) - Rational(23,3)",
+    "check_expect": "-7"
+   },
+   "hit": 5,
+   "lenient_hit_pred": 7,
+   "lenient_hit_gold": 6
+  },
+  {
+   "id": "NYCU-110-M12",
+   "gold": [
+    "D05",
+    "L09",
+    "L10",
+    "L14",
+    "P06a"
+   ],
+   "seconds": 62.8,
+   "usage": {
+    "input": 5246,
+    "output": 7471
+   },
+   "error": null,
+   "in_scope": true,
+   "pred": [
+    "D02",
+    "D05",
+    "L09",
+    "L10",
+    "L14",
+    "P01b",
+    "P06a"
+   ],
+   "steps": [
+    {
+     "do": "分析 (A)：中間值定理（勘根定理）的前提是 f 在 [1, 4] 連續。若 f 未必連續（例如在區間內有跳躍不連續點），則不保證存在根，故 (A) 錯誤",
+     "skills": [
+      "L10",
+      "L09"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "分析 (B)：絕對值函數 g(u) = |u| 在全實數上連續，連續函數的複合 g(f(x)) = |f(x)| 仍為連續函數，故 (B) 正確",
+     "skills": [
+      "L09",
+      "P01b",
+      "P06a"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "分析 (C)：可微必連續。由 lim [f(x) − f(c)] = lim {[(f(x) − f(c))/(x − c)] · (x − c)} = f'(c) · 0 = 0，可得 lim f(x) = f(c)，故 (C) 正確",
+     "skills": [
+      "D05",
+      "D02"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "分析 (D)：微積分教材對垂直漸近線的標準定義為至少有一單邊極限 lim f(x) = +∞ 或 −∞。若 f 在去心鄰域連續，由中間值定理知符號不能在正負間跳動，單邊極限必為 +∞ 或 −∞（滿足定義）；但在未假設連續的嚴格定義下，可能構造出在 ±∞ 震盪的反例（例如有理數取 1/(x-a)、無理數取 −1/(x-a)）使得無單邊極限為 ±∞，故嚴格來說不一定成立（若教材將 |f| → ∞ 直接定義為垂直漸近線，則 (D) 亦成立）",
+     "skills": [
+      "L14",
+      "L10"
+     ],
+     "outside": ""
+    }
+   ],
+   "check": "none",
+   "same_answer": false,
+   "answer": {
+    "gold": "BC",
+    "model": "B, C（若題目預設函數在去心鄰域連續或採用幾何定義，則為 B, C, D）",
+    "check_expr": "",
+    "check_expect": ""
+   },
+   "hit": 5,
+   "lenient_hit_pred": 7,
+   "lenient_hit_gold": 5
+  },
+  {
+   "id": "NYCU-107-M11",
+   "gold": [
+    "L10",
+    "L11",
+    "L15"
+   ],
+   "seconds": 10.6,
+   "usage": {
+    "input": 5261,
+    "output": 1430
+   },
+   "error": null,
+   "in_scope": true,
+   "pred": [
+    "L02",
+    "L10",
+    "L14",
+    "L15",
+    "P05a"
+   ],
+   "steps": [
+    {
+     "do": "分析 (A)：\\infty - \\infty 為未定型，例如取 f(x) = 1/x² + 1, g(x) = 1/x²，則差的極限為 1 不是 0，故 (A) 錯誤",
+     "skills": [
+      "L02",
+      "L14"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "分析 (B)：設 h(x) = x¹⁰ - 10x² + 8 為連續函數，代入 h(0) = 8 > 0 且 h(1) = -1 < 0，由中間值定理知在 (0, 1) 必有根，因此在 (0, 10) 亦有根，故 (B) 正確",
+     "skills": [
+      "P05a",
+      "L10"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "分析 (C)：考慮狄利克雷函數的變形，在有理數為 1、無理數為 -1，其絕對值為常數函數 1（可積），但原函數不可積，故 (C) 錯誤",
+     "skills": [],
+     "outside": "黎曼積分的可積性"
+    },
+    {
+     "do": "分析 (D)：水平漸近線由 x → ∞ 與 x → -∞ 的極限決定，分別最多各有一條常數極限，因此最多只有兩條水平漸近線，故 (D) 正確",
+     "skills": [
+      "L15"
+     ],
+     "outside": ""
+    }
+   ],
+   "check": "none",
+   "same_answer": true,
+   "answer": {
+    "gold": "BD",
+    "model": "B, D",
+    "check_expr": "",
+    "check_expect": ""
+   },
+   "hit": 2,
+   "lenient_hit_pred": 4,
+   "lenient_hit_gold": 3
+  },
+  {
+   "id": "NYCU-107-M12",
+   "gold": [
+    "D04"
+   ],
+   "seconds": 21.4,
+   "usage": {
+    "input": 5230,
+    "output": 2251
+   },
+   "error": null,
+   "in_scope": true,
+   "pred": [
+    "D01",
+    "D04"
+   ],
+   "steps": [
+    {
+     "do": "由函數與導函數的關係配對曲線：曲線 A 遞增，故其導函數恆非負；曲線 B 在 x = 5 有最大值，可知曲線 A 為 f、曲線 B 為 f'、曲線 C 為 f''",
+     "skills": [
+      "D04"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "檢驗 (A)、(B)：f 為曲線 A，曲線 A 處處遞增，在 x = 5 沒有局部極大，故 (A)、(B) 均錯誤",
+     "skills": [
+      "D04"
+     ],
+     "outside": ""
+    },
+    {
+     "do": "檢驗 (C)：在 (0, 5) 區間內，曲線 B (f') 遞增，即二階導數 f'' > 0，因此 f 在 (0, 5) 凹口向上，故 (C) 正確",
+     "skills": [],
+     "outside": "二階導數與凹凸性"
+    },
+    {
+     "do": "檢驗 (D)：f 的切線斜率即為導函數 f' (曲線 B)，因為曲線 B 在 x = 5 有最大值，所以 f 在 x = 5 斜率最大，故 (D) 正確",
+     "skills": [
+      "D01",
+      "D04"
+     ],
+     "outside": ""
+    }
+   ],
+   "check": "none",
+   "same_answer": true,
+   "answer": {
+    "gold": "CD",
+    "model": "C, D",
+    "check_expr": "",
+    "check_expect": ""
+   },
+   "hit": 1,
+   "lenient_hit_pred": 2,
+   "lenient_hit_gold": 1
+  }
+ ]
+}
