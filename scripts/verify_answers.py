@@ -81,6 +81,12 @@ def probe_errors(p, pid):
             errs.append(f"{pid}: distractor {key} points_to unknown node {target}")
         elif target and node_ids and (why := points_to_error(p.get("node"), target)):
             errs.append(f"{pid}: distractor {key} {why}")
+    # A gap no option points to needs a wrong option that is the node's own error: the engine then
+    # opens every prerequisite. A choice with no distractors entry counts as the node's own error.
+    wrong = [k for k in choices if k != p.get("answer")]
+    distractors = p.get("distractors") or {}
+    if p.get("kind") == "應用" and wrong and all(distractors.get(k, {}).get("points_to") for k in wrong):
+        errs.append(f"{pid}: every wrong option has points_to; make one the node's own error")
     return errs
 
 

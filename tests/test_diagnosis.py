@@ -82,6 +82,17 @@ def test_every_node_has_one_concept_and_two_application_probes(bank):
         assert count[(node, "概念")] >= 1 and count[(node, "應用")] >= 2, node
 
 
+def test_every_application_probe_has_a_wrong_option_of_its_own(bank):
+    """A gap that no option points to must still reach the prerequisites: a wrong option without
+    points_to (or with no distractors entry) makes the engine open them all."""
+    for item in bank.probes.values():
+        if item["kind"] != "應用":
+            continue
+        distractors = item.get("distractors") or {}
+        wrong = [k for k in item["choices"] if k != item["answer"]]
+        assert any(not distractors.get(k, {}).get("points_to") for k in wrong), item["id"]
+
+
 def test_options_are_shuffled_and_stay_put_until_answered(bank):
     # most probe items have the right answer at A in the data file
     target = bank.targets["NYCU-103-2.6-S1"]
