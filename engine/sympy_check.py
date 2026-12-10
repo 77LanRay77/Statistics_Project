@@ -202,6 +202,24 @@ def is_safe(text):
     return all(name in SAFE_NAMES for name in _IDENT.findall(text))
 
 
+def part_of(claimed, gold):
+    """Is the model-written value `claimed` one entry of the tuple `gold`, or a run of
+    consecutive entries? Our checks often verify a tuple of intermediate values, e.g.
+    (1, 1, 0, 0) for "continuous, and both one-sided derivatives are 0", while the model
+    checks only the part that is the final answer, (0, 0)."""
+    if not is_safe(claimed):
+        return False
+    try:
+        c, g = sp.sympify(claimed, locals=safe_ns), sp.sympify(gold, locals=ns)
+    except Exception:  # noqa: BLE001 - unparsable text is not a part
+        return False
+    if not isinstance(g, (sp.Tuple, tuple)):
+        return False
+    c, g = (list(c) if isinstance(c, (sp.Tuple, tuple)) else [c]), list(g)
+    return any(all(same(a, b) for a, b in zip(c, g[i:i + len(c)]))
+               for i in range(len(g) - len(c) + 1))
+
+
 def check_untrusted(expr, expect, timeout=15):
     """Verify a model-written check. Returns (status, computed):
     status is "verified", "mismatch", "unsafe", "error" or "timeout".

@@ -2,7 +2,7 @@
 import pytest
 import sympy as sp
 
-from engine.sympy_check import check_untrusted, equivalent, evaluate, ns, same
+from engine.sympy_check import check_untrusted, equivalent, evaluate, ns, part_of, same
 
 x, y, a, n = ns["x"], ns["y"], ns["a"], ns["n"]
 
@@ -74,3 +74,13 @@ def test_nth_derivative_formulas_are_compared_at_whole_n():
 def test_untrusted_oscillating_limit_is_a_mismatch_not_an_error():
     # Interval is not in SAFE_NAMES; the model can still reach a non-number through a limit
     assert check_untrusted("limit(sin(1/x), x, 0)", "0") == ("mismatch", "AccumBounds(-1, 1)")
+
+
+def test_part_of_matches_an_entry_or_a_run_of_entries():
+    assert part_of("(0, 0)", "(1, 1, 0, 0)")
+    assert part_of("Tuple(1, 0)", "(1, 1, 0, 0)")
+    assert part_of("1/2", "(sqrt(2)/2, 1/2)")
+    assert not part_of("(0, 1)", "(1, 1, 0, 0)")      # not consecutive in this order
+    assert not part_of("(0, 0, 0)", "(1, 1, 0, 0)")
+    assert not part_of("0", "0")                      # gold is not a tuple: compared elsewhere
+    assert not part_of("__import__('os')", "(0, 0)")  # unsafe text is never parsed

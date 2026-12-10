@@ -25,7 +25,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from engine import load_bank, llm  # noqa: E402
-from engine.sympy_check import evaluate, is_safe, ns, safe_ns  # noqa: E402
+from engine.sympy_check import evaluate, is_safe, ns, part_of, safe_ns  # noqa: E402
 
 bank = load_bank()
 targets = list(bank.targets.values())[:int(sys.argv[1]) if len(sys.argv) > 1 else None]
@@ -57,10 +57,12 @@ def letters(text):
     return "".join(sorted(c for c in str(text).upper() if c in "ABCDEFGH"))
 
 
-def same_answer(target, data):
+def same_answer(target, data, verified=False):
     """Does the model's answer equal ours? Choice questions compare the letters (our checks
     there verify intermediate values); others compare check_expect with our expect by SymPy.
-    None when there is nothing to compare (proofs)."""
+    `verified`: the model's own check computed its check_expect, which then also counts when
+    it is one entry, or a run of entries, of our expect tuple. None when there is nothing to
+    compare (proofs)."""
     if target.get("choices"):
         return letters(data.get("answer")) == letters(target["answer"])
     gold = (target.get("check") or {}).get("expect")
@@ -80,7 +82,7 @@ def same_answer(target, data):
                     return True
             except Exception:  # noqa: BLE001 - unparsable text just does not match
                 pass
-    return False
+    return verified and part_of(claimed, gold)
 
 
 def normalize(text):
@@ -103,7 +105,7 @@ def evaluate_one(target):
     row["pred"] = sorted(pred)
     row["steps"] = data.get("steps", [])
     row["check"] = llm.verify(data)[0] if row["in_scope"] else "none"
-    row["same_answer"] = same_answer(target, data)
+    row["same_answer"] = same_answer(target, data, row["check"] == "verified")
     row["answer"] = {"gold": str(target["answer"]), "model": data.get("answer"),
                      "check_expr": data.get("check_expr"), "check_expect": data.get("check_expect")}
     gold_closure = gold | {a for g in gold for a in bank.ancestors(g)}

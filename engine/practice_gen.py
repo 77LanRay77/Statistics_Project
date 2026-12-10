@@ -2944,6 +2944,8 @@ def A04_second_test(r):
     mid = sp.Rational(p + q, 2)
     f2 = sp.diff(f, x, 2)
     fq = f.subs(x, q)
+    if len({f.subs(x, p), sp.Integer(q), f2.subs(x, q)}) < 3:  # merged wrong options leave 3 choices
+        raise Retry
     return Q(f"f(x) = {L(f)} 的臨界點是 x = {p} 和 x = {q}。用二階導數檢定求相對極小值。", fq,
              [W(f.subs(x, p), f"f″({p}) < 0 是凹向下，對應相對極大；把兩者對反了"),
               W(sp.Integer(q), "答的是發生的位置 x，不是函數值"),
@@ -2988,11 +2990,13 @@ def A08_fence(r):
 def A08_box(r):
     s = r.choice(range(6, 42, 6))
     best = sp.Integer(2 * s ** 3) / 27
+    V = x * (s - 2 * x) ** 2  # expanded in the explanation: A08 has no product rule (R03)
     return Q(f"邊長 {s} 的正方形紙板，四個角各剪去邊長 x 的小正方形，折成無蓋的盒子。盒子的最大體積是多少？", best,
              [W(sp.Integer(4 * s ** 3) / 27, f"盒底邊長寫成 {s} − x；兩邊各剪去 x，應該是 {s} − 2x", "P10a"),
               W(sp.Integer(s) / 6, f"答的是剪去的邊長 x = {s // 6}，不是體積"),
               W(sp.Integer(0), f"x = {s // 2} 時 V′ 也是 0，但那時盒子沒有底，體積是最小值 0；沒有確認是最大還是最小")],
-             f"V(x) = x({s} − 2x)²，0 < x < {s // 2}。V′(x) = ({s} − 2x)({s} − 6x)，臨界點 x = {s // 6}"
+             f"V(x) = x({s} − 2x)² = {L(sp.expand(V))}，0 < x < {s // 2}。"
+             f"V′(x) = {L(sp.expand(sp.diff(V, x)))} = {L(sp.factor(sp.diff(V, x)))}，臨界點 x = {s // 6}"
              f"（x = {s // 2} 是端點）。V({s // 6}) = {L(best)}，端點的體積趨近 0，所以最大體積是 {L(best)}。",
              check(f"maximum(x*({s} - 2*x)**2, x, Interval(0, {s // 2}))", best))
 
