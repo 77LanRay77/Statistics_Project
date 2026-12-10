@@ -30,6 +30,8 @@ class FakeModels:
 
     def generate_content(self, model, contents, config):
         self.calls.append(SimpleNamespace(model=model, contents=contents, config=config))
+        if isinstance(self.reply, Exception):
+            raise self.reply
         return SimpleNamespace(text=json.dumps(self.reply, ensure_ascii=False),
                                usage_metadata=SimpleNamespace(prompt_token_count=10, candidates_token_count=5,
                                                               thoughts_token_count=2))
@@ -60,6 +62,7 @@ def test_split_problem_sends_schema_and_returns_a_runnable_target():
     data, usage = llm.split_problem("lim (x²−4)/(x−2), x→2", B, client)
     call = client.models.calls[0]
     assert call.config.response_mime_type == "application/json"
+    assert call.config.http_options.timeout == llm.REQUEST_TIMEOUT_S * 1000  # a stuck call gives up
     skill_enum = call.config.response_json_schema["properties"]["steps"]["items"]["properties"]["skills"]
     assert set(skill_enum["items"]["enum"]) == set(B.nodes)
     assert usage == {"input": 10, "output": 7}
@@ -207,6 +210,23 @@ def test_pasted_problem_goes_through_map_check_and_solution(monkeypatch):
     for _ in GOOD["steps"]:
         click(at, "看下一步")
     assert any("答案" in m.value for m in at.markdown)
+
+
+class ReadTimeout(Exception):  # stands in for httpx.ReadTimeout
+    pass
+
+
+def test_timeouts_are_told_apart_from_other_errors():
+    assert llm.is_timeout(ReadTimeout("The read operation timed out"))
+    assert llm.is_timeout(RuntimeError("504 DEADLINE_EXCEEDED"))
+    assert not llm.is_timeout(PermissionError("403 PERMISSION_DENIED"))
+
+
+def test_slow_ai_says_to_retry_not_that_it_cannot_connect(monkeypatch):
+    at = run_app(monkeypatch, ReadTimeout("The read operation timed out"))
+    send_text(at, "求 x→2 時 (x²−4)/(x−2) 的極限（測試逾時）")
+    assert any(f"{llm.REQUEST_TIMEOUT_S} 秒沒有回應" in e.value for e in at.error)
+    assert not any("連不上" in e.value for e in at.error)
 
 
 def test_out_of_scope_problem_stays_on_the_pick_page(monkeypatch):

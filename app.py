@@ -237,14 +237,17 @@ def split_pasted(text, image):
         show_image(image.getvalue(), mime)
     if text:
         st.text(text)  # the box empties on send; show what is being split (plain: raw LaTeX)
-    with st.spinner("AI 正在拆解題目，大約 10 秒…"):
+    with st.spinner("AI 正在拆解題目，大約 10–30 秒…"):
         try:
             target, note = analyze(text, image.getvalue() if image else None, mime)
         except llm.SplitError as e:
             st.error(f"AI 的回答格式有問題，請再送出一次。（{e}）")
             return
         except Exception as e:  # noqa: BLE001 - network, credentials, quota
-            st.error("連不上 AI 服務。請確認網路正常，並已執行 gcloud auth application-default login。")
+            if llm.is_timeout(e):
+                st.error(f"AI 超過 {llm.REQUEST_TIMEOUT_S} 秒沒有回應，可能是服務暫時忙碌，請再送出一次。")
+            else:
+                st.error("連不上 AI 服務。請確認網路正常，並已執行 gcloud auth application-default login。")
             st.caption(f"{type(e).__name__}: {e}")
             return
     if target and image:

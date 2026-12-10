@@ -18,7 +18,7 @@ import datetime
 import json
 import sys
 import time
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -43,7 +43,8 @@ def call(target, attempts=4):
             error = f"SplitError: {e}"
         except Exception as e:  # noqa: BLE001 - rate limits and server errors: retry
             error = f"{type(e).__name__}: {e}"
-            if not any(code in str(e) for code in ("429", "503", "500", "RESOURCE_EXHAUSTED", "UNAVAILABLE")):
+            if not (llm.is_timeout(e) or any(code in str(e) for code in
+                                             ("429", "503", "500", "RESOURCE_EXHAUSTED", "UNAVAILABLE"))):
                 break
         time.sleep(2 ** i * 3)
     return None, {"input": 0, "output": 0}, 0, error, i + 1
@@ -110,8 +111,24 @@ def evaluate_one(target):
     return row
 
 
-with ThreadPoolExecutor(max_workers=4) as pool:
-    rows = list(pool.map(evaluate_one, targets))
+WORKERS = 4
+print(f"評估 {len(targets)} 題（模型 {model}，同時 {WORKERS} 題，每題約 10–30 秒，單次請求最多 "
+      f"{llm.REQUEST_TIMEOUT_S} 秒，逾時或伺服器忙碌會重試）…", flush=True)
+by_id = {}
+pool = ThreadPoolExecutor(max_workers=WORKERS)
+try:
+    futures = [pool.submit(evaluate_one, t) for t in targets]
+    for done, future in enumerate(as_completed(futures), 1):
+        r = future.result()
+        by_id[r["id"]] = r
+        note = f"  第 {r['attempts']} 次才成功" if r["attempts"] > 1 and r["error"] is None else ""
+        note += f"  失敗：{r['error']}" if r["error"] else ""
+        print(f"  [{done}/{len(targets)}] {r['id']}  {r['seconds']}s{note}", flush=True)
+except KeyboardInterrupt:
+    pool.shutdown(wait=False, cancel_futures=True)
+    sys.exit(f"\n中斷：已完成 {len(by_id)} 題，沒有寫入結果。")
+pool.shutdown()
+rows = [by_id[t["id"]] for t in targets]
 
 ok = [r for r in rows if "pred" in r]
 n_pred = sum(len(r["pred"]) for r in ok)

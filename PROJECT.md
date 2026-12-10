@@ -292,7 +292,8 @@ records/              使用紀錄 SQLite（usage.sqlite3 真實、simulated.sql
     - **延遲**：查本機 12/07 與 12/09 的評估紀錄，兩次輸出 token 幾乎一樣（含思考 token），但每秒輸出從約 112 降到約 53，個別題目 137 秒，研判是伺服器端變慢或 SDK 內部重試，不是提示造成。`evaluate_parsing.py` 加 `median_seconds`、`max_seconds`、`output_tokens_per_second`、`retried` 與分章的 `by_chapter`，下次評估直接確認。
     - **模擬資料測試**：加題後 `test_simulated_dataset_finds_planted_weaknesses` 只找到 1 個埋設弱點（批次 4 審查提醒過的門檻風險）。`seed_usage.py` 改成只從第 1–2 章目標題挑題，新增其他章不再影響；種子 7 回到 2 個（仍在門檻上），種子 1–8 都沒有誤報，5 個找到 ≥ 2 個。
     - 其他：圖譜開頭範圍說明更新、重畫 `knowledge_graph.html`；`doc/開發文件.md`、`doc/功能總覽.md`、使用說明的範圍說明同步。
-    - 結果：pytest 201 項全過；四個資料檔 0 failed（目標題 58 題驗算通過，4 題人工審）；`check_graph.py` OK。
+    - 結果：pytest 203 項全過；四個資料檔 0 failed（目標題 58 題驗算通過，4 題人工審）；`check_graph.py` OK。
+    - **評估腳本與 App 的逾時**（使用者第一次跑評估時，畫面幾分鐘沒有輸出而中斷）：`evaluate_parsing.py` 改為每題完成就印進度，Ctrl-C 乾淨停止；Gemini 單次請求加 90 秒逾時（`llm.REQUEST_TIMEOUT_S`），評估時逾時自動重試，App 顯示「超過 90 秒沒有回應，請再送出一次」而不是「連不上 AI 服務」；等待提示改為 10–30 秒。`tests/test_llm.py` 補逾時設定、逾時判斷與 App 訊息的測試。
     - **下一步（需要使用者）**：跑 `scripts/evaluate_parsing.py`（呼叫 Gemini，62 題，有 API 費用），確認第 2 章 44 題沒有退步、看第 3、4 章的結果與延遲欄位；再用 `bash scripts/deploy.sh` 部署到 Cloud Run → 里程碑 1。之後是批次 7（A01、A02、A03）。
 
 ## 未來展望

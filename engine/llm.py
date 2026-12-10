@@ -32,6 +32,17 @@ EXAMPLE_IDS = ["NYCU-100-2.3-S1", "NTU-108-1A-1b", "NTU-107-1A-1b", "NYCU-114-S1
 SPARE_IDS = ["NTU-109-M1-0612-1a", "NTU-110-M1-0105-1a", "NYCU-103-2.8-S1"]
 
 
+# A request that takes longer is abandoned: 12/09 some calls took 80–140 s, and a call with no
+# limit can hang the app (or an evaluation) indefinitely. Callers may retry once it raises.
+REQUEST_TIMEOUT_S = 90
+
+
+def is_timeout(error):
+    """Whether an exception from the SDK means the request ran past REQUEST_TIMEOUT_S."""
+    text = f"{type(error).__name__} {error}".lower()
+    return "timeout" in text or "timed out" in text or "deadline_exceeded" in text
+
+
 class SplitError(Exception):
     """The model's answer could not be used (bad JSON, unknown node, no steps)."""
 
@@ -224,6 +235,7 @@ def split_problem(text, bank, client=None, model=None, exclude=None, image=None,
             system_instruction=build_prompt(bank, exclude),
             response_mime_type="application/json",
             response_json_schema=response_schema(bank),
+            http_options=types.HttpOptions(timeout=REQUEST_TIMEOUT_S * 1000),
         ),
     )
     meta = response.usage_metadata
