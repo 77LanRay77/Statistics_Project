@@ -2889,6 +2889,127 @@ def A03_double(r):
                    f"Tuple({signs[0]}, {signs[1]}, {signs[2]})"))
 
 
+# A04's prerequisites are A03 and R09: second derivatives of polynomials and a sign chart.
+
+def A04_concavity(r):
+    """f = x³ − 3kx² + 3(k² − s²)x + d: f″ = 6(x − k), critical points k ± s."""
+    k, s, d = ri(r, -3, 3), ri(r, 1, 3), ri(r, -5, 5, exclude=())
+    f = x ** 3 - 3 * k * x ** 2 + 3 * (k * k - s * s) * x + d
+    up, down = f"({k}, \\infty)", f"(-\\infty, {k})"
+    half = sp.Rational(k, 2)
+    if r.random() < 0.5:
+        word, right, other, op, expect = "凹向上", up, down, ">", f"Interval.open({k}, oo)"
+        slip, rising = f"({L(half)}, \\infty)", f"(-\\infty, {k - s}) \\cup ({k + s}, \\infty)"
+        rising_why = "用 f′ 的正負號判斷，那是遞增區間，不是凹向上的區間"
+    else:
+        word, right, other, op, expect = "凹向下", down, up, "<", f"Interval.open(-oo, {k})"
+        slip, rising = f"(-\\infty, {L(half)})", f"({k - s}, {k + s})"
+        rising_why = "用 f′ 的正負號判斷，那是遞減區間，不是凹向下的區間"
+    return Q(f"f(x) = {L(f)} 在哪個區間{word}？", right,
+             [W(other, "把凹向上和凹向下對反了：f″ > 0 才是凹向上"),
+              W(rising, rising_why),
+              W(slip, f"f″ 算錯：({L(-3 * k * x ** 2)})″ = {-6 * k}，寫成了 {-3 * k}", "R09")],
+             f"f′(x) = {L(sp.diff(f, x))}，f″(x) = {L(sp.diff(f, x, 2))} = 6(x {'−' if k > 0 else '+'} {abs(k)})。"
+             f"x < {k} 時 f″ < 0（凹向下），x > {k} 時 f″ > 0（凹向上）。",
+             check(f"solveset(diff({f}, x, 2) {op} 0, x, Reals)", expect))
+
+
+def A04_inflection(r):
+    if r.random() < 0.6:                                   # x⁴ − 6a²x²: inflection points ±a
+        a, d = ri(r, 1, 3), ri(r, -5, 5, exclude=())
+        f = x ** 4 - 6 * a * a * x ** 2 + d
+        right = f"x = {-a}, {a}"
+        wrongs = [W(f"x = {L(-sp.sqrt(3) * a)}, 0, {L(sp.sqrt(3) * a)}", "解的是 f′ = 0，那是臨界點，不是反曲點"),
+                  W(f"只有 x = {a}", f"解 12x² − {12 * a * a} = 0 時漏了負根", "P04a"),
+                  W(f"x = {L(-a / sp.sqrt(2))}, {L(a / sp.sqrt(2))}",
+                    f"f″ 算錯：({L(-6 * a * a * x ** 2)})″ = {-12 * a * a}，寫成了 {-6 * a * a}", "R09")]
+        explain = (f"f″(x) = 12x² − {12 * a * a} = 12(x − {a})(x + {a})，在 x = ±{a} 兩邊都變號，"
+                   f"所以反曲點的 x 座標是 {-a} 和 {a}。")
+        chk = check(f"solveset(diff({f}, x, 2), x, Reals)", f"FiniteSet({-a}, {a})")
+    else:                                                  # x⁴ − 4c³x: f″ = 12x² never changes sign
+        c, d = r.choice([1, 2, -1, -2]), ri(r, -5, 5, exclude=())
+        f = x ** 4 - 4 * c ** 3 * x + d
+        right = "沒有反曲點"
+        wrongs = [W("x = 0", "f″(0) = 0 就斷定是反曲點；f″ = 12x² 在 x = 0 兩邊都是正的"),
+                  W(f"x = {c}", f"x = {c} 是臨界點（f′ = 0），不是反曲點"),
+                  W(f"x = 0, {c}", "把 f″ = 0 的點和臨界點都當成反曲點")]
+        explain = "f″(x) = 12x² ≥ 0，只有 x = 0 時等於 0，而且兩邊都是正的，圖形一直凹向上，沒有反曲點。"
+        chk = check(f"Tuple(solveset(diff({f}, x, 2), x, Reals), sign(subs(diff({f}, x, 2), x, -1)), "
+                    f"sign(subs(diff({f}, x, 2), x, 1)))", "Tuple(FiniteSet(0), 1, 1)")
+    return Q(f"f(x) = {L(f)} 的反曲點的 x 座標是什麼？", right, wrongs, explain, chk)
+
+
+def A04_second_test(r):
+    p, q, f = _cubic(r)
+    mid = sp.Rational(p + q, 2)
+    f2 = sp.diff(f, x, 2)
+    fq = f.subs(x, q)
+    return Q(f"f(x) = {L(f)} 的臨界點是 x = {p} 和 x = {q}。用二階導數檢定求相對極小值。", fq,
+             [W(f.subs(x, p), f"f″({p}) < 0 是凹向下，對應相對極大；把兩者對反了"),
+              W(sp.Integer(q), "答的是發生的位置 x，不是函數值"),
+              W(f2.subs(x, q), f"答的是 f″({q}) 的值，不是函數值")],
+             f"f″(x) = {L(f2)}。f″({p}) = {f2.subs(x, p)} < 0，x = {p} 是相對極大；"
+             f"f″({q}) = {f2.subs(x, q)} > 0，x = {q} 是相對極小，相對極小值 f({q}) = {L(fq)}。",
+             check(f"minimum({f}, x, Interval({mid}, {q + 1}))", fq))
+
+
+def A04_zero_test(r):
+    a, s = r.choice([1, 2, -1, -2]), r.choice([1, -1])
+    f = s * (x ** 4 - 4 * a * x ** 3)
+    c = 3 * a
+    ext, opp = ("相對極小", "相對極大") if s > 0 else ("相對極大", "相對極小")
+    f2 = sp.diff(f, x, 2)
+    say = lambda at_c, zero: f"x = {c} 是{at_c}；x = 0 {zero}"
+    return Q(f"f(x) = {L(f)} 的臨界點是 x = 0 和 x = {c}。用二階導數檢定，可以得到什麼結論？",
+             say(ext, "無法用二階導數檢定判斷"),
+             [W(say(ext, f"是{opp}"), "f″(0) = 0 時二階導數檢定無法判斷，不能下結論"),
+              W(say(opp, "無法用二階導數檢定判斷"), f"f″({c}) 的正負號和極大、極小的對應弄反了"),
+              W(say(ext, f"也是{ext}"), "f″(0) = 0 時二階導數檢定無法判斷；其實 f′ 在 x = 0 兩邊同號，x = 0 不是極值")],
+             f"f″(x) = {L(f2)}。f″({c}) = {f2.subs(x, c)}，所以 x = {c} 是{ext}；f″(0) = 0，二階導數檢定無法判斷。",
+             check(f"Tuple(subs(diff({f}, x, 2), x, {c}), subs(diff({f}, x, 2), x, 0))",
+                   f"Tuple({f2.subs(x, c)}, 0)"))
+
+
+# A08's prerequisites are A03 and P10a: polynomial objective functions on a bounded domain.
+# The "wrong set-up" mistakes point to P10a (geometry relations).
+
+def A08_fence(r):
+    n = r.choice(range(20, 124, 4))
+    best = sp.Integer(n * n) / 8
+    return Q(f"用 {n} 公尺的欄杆圍一塊矩形空地，其中一邊靠牆不用圍。空地的最大面積是多少平方公尺？", best,
+             [W(sp.Integer(n * n) / 16, "四邊都用欄杆圍了；靠牆那一邊不用欄杆", "P10a"),
+              W(sp.Integer(n * n) / 4, f"只扣了一邊垂直於牆的欄杆；兩邊都要扣，平行於牆的邊是 {n} − 2x", "P10a"),
+              W(sp.Integer(n) / 4, "答的是垂直於牆的邊長，不是面積")],
+             f"設垂直於牆的兩邊各長 x，平行於牆的邊長 {n} − 2x。A(x) = x({n} − 2x)，0 < x < {n // 2}。"
+             f"A′(x) = {n} − 4x = 0，x = {L(sp.Integer(n) / 4)}；端點面積趨近 0，所以最大面積是 {L(best)}。",
+             check(f"maximum(x*({n} - 2*x), x, Interval(0, {n // 2}))", best))
+
+
+def A08_box(r):
+    s = r.choice(range(6, 42, 6))
+    best = sp.Integer(2 * s ** 3) / 27
+    return Q(f"邊長 {s} 的正方形紙板，四個角各剪去邊長 x 的小正方形，折成無蓋的盒子。盒子的最大體積是多少？", best,
+             [W(sp.Integer(4 * s ** 3) / 27, f"盒底邊長寫成 {s} − x；兩邊各剪去 x，應該是 {s} − 2x", "P10a"),
+              W(sp.Integer(s) / 6, f"答的是剪去的邊長 x = {s // 6}，不是體積"),
+              W(sp.Integer(0), f"x = {s // 2} 時 V′ 也是 0，但那時盒子沒有底，體積是最小值 0；沒有確認是最大還是最小")],
+             f"V(x) = x({s} − 2x)²，0 < x < {s // 2}。V′(x) = ({s} − 2x)({s} − 6x)，臨界點 x = {s // 6}"
+             f"（x = {s // 2} 是端點）。V({s // 6}) = {L(best)}，端點的體積趨近 0，所以最大體積是 {L(best)}。",
+             check(f"maximum(x*({s} - 2*x)**2, x, Interval(0, {s // 2}))", best))
+
+
+def A08_two_numbers(r):
+    s = r.choice(range(3, 21, 3))
+    best = sp.Integer(4 * s ** 3) / 27
+    return Q(f"兩個正數 x、y 的和是 {s}。xy² 的最大值是多少？", best,
+             [W(sp.Integer(s ** 3) / 8, f"以為兩數相等（各 {L(sp.Rational(s, 2))}）時最大，沒有寫目標函數求導"),
+              W(sp.Integer(s) / 3, f"答的是 x = {s // 3}，不是 xy² 的值"),
+              W(sp.Integer(0), f"x = {s} 時導數也是 0，但那時 xy² = 0 是最小值；沒有確認是最大還是最小")],
+             f"y = {s} − x，P(x) = x({s} − x)² = {L(sp.expand(x * (s - x) ** 2))}，0 < x < {s}。"
+             f"P′(x) = {L(sp.factor(sp.diff(x * (s - x) ** 2, x)))}，臨界點 x = {s // 3}（x = {s} 是端點）。"
+             f"P({s // 3}) = {L(best)}，端點的值趨近 0，所以最大值是 {L(best)}。",
+             check(f"maximum(x*({s} - x)**2, x, Interval(0, {s}))", best))
+
+
 # A05's prerequisites are L02 and R05 only: polynomials and powers (roots included), no eˣ, sin, ln.
 
 def A05_root(r):
@@ -3078,6 +3199,8 @@ FORMS = {
     "A01": [A01_closed, A01_critical, A01_no_max],
     "A02": [A02_cubic, A02_root, A02_rolle, A02_hypotheses],
     "A03": [A03_interval, A03_extrema, A03_double],
+    "A04": [A04_concavity, A04_inflection, A04_second_test, A04_zero_test],
     "A05": [A05_root, A05_power, A05_not_indeterminate, A05_twice],
     "A06": [A06_one_inf, A06_zero_inf, A06_ratio],
+    "A08": [A08_fence, A08_box, A08_two_numbers],
 }
