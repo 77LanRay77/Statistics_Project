@@ -102,7 +102,11 @@ def _build(node, tier, raw, rng, seed):
     right = raw["right"]
     wrongs = []
     for value, why, points_to in raw["wrongs"]:
-        if _equal(value, right) or any(_equal(value, w[0]) for w in wrongs):
+        if _equal(value, right):
+            # The mistake gives the right answer here, so a student who makes it would be
+            # marked correct and the item could not detect it: draw other numbers instead.
+            raise Retry
+        if any(_equal(value, w[0]) for w in wrongs):
             continue
         wrongs.append((value, why, points_to))
     if len(wrongs) < 2:
@@ -2719,7 +2723,8 @@ def A05_twice(r):
 
 
 def A06_one_inf(r):
-    a, b = ri(r, -4, 4), ri(r, 1, 3)
+    # a = 1 or b = 1 would make "forgot the inner derivative" / "b in the denominator" right
+    a, b = ri(r, -4, 4, exclude=(0, 1)), ri(r, 2, 3)
     expr = (1 + a * x) ** (sp.Integer(b) / x)
     right = sp.exp(a * b)
     return Q(f"求 {lim(expr, 0)}", right,

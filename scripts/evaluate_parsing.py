@@ -34,20 +34,23 @@ model = llm.model_name()
 
 
 def call(target, attempts=4):
+    errors = []  # why earlier attempts failed (kept even when a later one succeeds)
     for i in range(attempts):
         try:
             start = time.time()
             data, usage = llm.split_problem(llm.problem_text(target), bank, client, model, exclude=target["id"])
-            return data, usage, time.time() - start, None, i + 1
+            return data, usage, time.time() - start, None, i + 1, errors
         except llm.SplitError as e:
             error = f"SplitError: {e}"
+            errors.append(error)
         except Exception as e:  # noqa: BLE001 - rate limits and server errors: retry
-            error = f"{type(e).__name__}: {e}"
+            error = f"{type(e).__name__}: {e}"[:200]
+            errors.append(error)
             if not (llm.is_timeout(e) or any(code in str(e) for code in
                                              ("429", "503", "500", "RESOURCE_EXHAUSTED", "UNAVAILABLE"))):
                 break
         time.sleep(2 ** i * 3)
-    return None, {"input": 0, "output": 0}, 0, error, i + 1
+    return None, {"input": 0, "output": 0}, 0, error, i + 1, errors
 
 
 def letters(text):
@@ -89,10 +92,10 @@ def normalize(text):
 
 
 def evaluate_one(target):
-    data, usage, seconds, error, attempts = call(target)
+    data, usage, seconds, error, attempts, retry_errors = call(target)
     gold = {s for step in target["steps"] for s in step["skills"]}
     row = {"id": target["id"], "chapter": str(target.get("section", "?")).split(".")[0], "gold": sorted(gold),
-           "seconds": round(seconds, 1), "attempts": attempts, "usage": usage, "error": error}
+           "seconds": round(seconds, 1), "attempts": attempts, "retry_errors": retry_errors, "usage": usage, "error": error}
     if data is None:
         return row
     row["in_scope"] = data.get("in_scope", True)
@@ -121,7 +124,8 @@ try:
     for done, future in enumerate(as_completed(futures), 1):
         r = future.result()
         by_id[r["id"]] = r
-        note = f"  第 {r['attempts']} 次才成功" if r["attempts"] > 1 and r["error"] is None else ""
+        note = (f"  第 {r['attempts']} 次才成功（{r['retry_errors'][-1][:60]}）"
+                if r["attempts"] > 1 and r["error"] is None else "")
         note += f"  失敗：{r['error']}" if r["error"] else ""
         print(f"  [{done}/{len(targets)}] {r['id']}  {r['seconds']}s{note}", flush=True)
 except KeyboardInterrupt:

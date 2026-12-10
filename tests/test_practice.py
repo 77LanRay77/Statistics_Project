@@ -67,3 +67,14 @@ def test_tier_one_uses_the_lesson_form_and_tier_three_mixes():
     tier3 = {generate("L10", 3, s)["statement"][:3] for s in range(30)}
     assert tier3 == {"下列哪", "f 在", "能用中"}                  # all three L10 forms
     assert {generate("L10", 2, s)["statement"][:3] for s in range(10)} == {"f 在"}
+
+
+def test_a_mistake_that_gives_the_right_answer_forces_new_numbers():
+    """_build drops nothing silently: if a listed mistake yields the right answer, a student who
+    makes it would be marked correct, so the whole item is drawn again (review of batch 5)."""
+    import random
+    from engine.practice_gen import Retry, Q, W, _build
+    raw = Q("求 lim_{x→2} (x² − 2)/(x − 1)", 2,
+            [W(4, "不是不定型也用了羅必達"), W(2, "只把 x 代進分子"), W(-1, "其他")], "")
+    with pytest.raises(Retry):
+        _build("A05", 3, raw, random.Random(0), 0)
