@@ -3014,6 +3014,123 @@ def A08_two_numbers(r):
              check(f"maximum(x*({s} - x)**2, x, Interval(0, {s}))", best))
 
 
+# A07's prerequisites are A04, L14, L15, L16 (R03 comes in through A04 → R09): rational functions
+# with a vertical asymptote, where the domain break splits the sign chart.
+
+def _a07_rational(r):
+    """f = (x² + s² − a²)/(x − a) = (x − a) + 2a + s²/(x − a): vertical asymptote x = a, slant
+    asymptote y = x + a, critical points a ± s, relative max 2a − 2s below relative min 2a + 2s."""
+    a, s = ri(r, -3, 3), ri(r, 1, 4)
+    return a, s, (x ** 2 + s * s - a * a) / (x - a)
+
+
+def _a07_sign_text(f, a, s):
+    return (f"定義域 x ≠ {a}（垂直漸近線 x = {a}）。f′(x) = {L(sp.factor(sp.diff(f, x)))}，"
+            f"臨界點 x = {a - s}、{a + s}。符號表要把 x = {a} 也當分界點：x < {a - s} 時 f′ > 0，"
+            f"{a - s} < x < {a} 和 {a} < x < {a + s} 時 f′ < 0，x > {a + s} 時 f′ > 0。")
+
+
+def A07_decreasing(r):
+    a, s, f = _a07_rational(r)
+    lo, hi = a - s, a + s
+    down = f"({lo}, {a}) \\cup ({a}, {hi})"
+    up = f"(-\\infty, {lo}) \\cup ({hi}, \\infty)"
+    ratio = "除法律寫成導數相除：分子、分母各自求導得 f′ = 2x"
+    if r.random() < 0.5:
+        word, right, op = "遞減", down, "<"
+        expect = f"Union(Interval.open({lo}, {a}), Interval.open({a}, {hi}))"
+        wrongs = [W(f"({lo}, {hi})", f"漏掉定義域的斷點 x = {a}：f 在 x = {a} 沒有定義，區間要在那裡分開"),
+                  W(up, "把 f′ 的正負號看反了", "P04b"),
+                  W("(-\\infty, 0)", ratio, "R03")]
+    else:
+        word, right, op = "遞增", up, ">"
+        expect = f"Union(Interval.open(-oo, {lo}), Interval.open({hi}, oo))"
+        wrongs = [W(down, "把 f′ 的正負號看反了", "P04b"),
+                  W(f"(-\\infty, {a}) \\cup ({a}, \\infty)",
+                    f"只看到分母 (x {'−' if a > 0 else '+'} {abs(a)})² > 0，就以為 f′ 恆正；分子也會變號"),
+                  W("(0, \\infty)", ratio, "R03")]
+    return Q(f"f(x) = {L(f)} 在哪些區間{word}？", right, wrongs,
+             _a07_sign_text(f, a, s) + f"{word}區間是 {right}。",
+             check(f"solveset(diff({f}, x) {op} 0, x, Reals)", expect))
+
+
+def A07_extrema(r):
+    a, s, f = _a07_rational(r)
+    lo, hi = a - s, a + s
+    big, small = 2 * a - 2 * s, 2 * a + 2 * s
+    text = lambda mx, mn: f"相對極大值 {L(mx)}，相對極小值 {L(mn)}"
+    return Q(f"求 f(x) = {L(f)} 的相對極大值與相對極小值", text(big, small),
+             [W(text(small, big), f"以為極大值一定比極小值大。x = {lo} 由增變減才是相對極大；"
+                                  f"兩點在垂直漸近線 x = {a} 的兩側，極大值可以比極小值小"),
+              W(f"x = {a} 是相對極大，相對極小值 {small}", f"x = {a} 不在定義域，是垂直漸近線，不是極值"),
+              W(f"只有相對極小值 {L(f.subs(x, 0))}", "除法律寫成導數相除：分子、分母各自求導得 f′ = 2x，"
+                                                     "只找到臨界點 x = 0", "R03")],
+             _a07_sign_text(f, a, s) + f"x = {lo} 由增變減，相對極大值 f({lo}) = {big}；"
+             f"x = {hi} 由減變增，相對極小值 f({hi}) = {small}。",
+             check(f"Tuple(maximum({f}, x, Interval({lo - 1}, {sp.Rational(2 * a - s, 2)})), "
+                   f"minimum({f}, x, Interval({sp.Rational(2 * a + s, 2)}, {hi + 1})))", f"Tuple({big}, {small})"))
+
+
+def A07_asymptotes(r):
+    if r.random() < 0.5:                                   # (x² + c)/(x − a): slant y = x + a
+        a, s, f = _a07_rational(r)
+        vert = f"垂直 x = {a}"
+        line = L(x + a)
+        right = f"{vert}，斜 y = {line}"
+        wrongs = [W(f"{vert}，水平 y = 1", "分子次數比分母高時沒有水平漸近線；只比了最高次項係數", "L15"),
+                  W(f"{vert}，斜 y = x", f"只求出斜率 1，漏了截距：長除法的商是 {line}", "L16"),
+                  W(f"x = {a - s} 和 x = {a + s}", "那是 f′ = 0 的臨界點（極值的位置），不是漸近線")]
+        explain = (f"分母在 x = {a} 為 0、分子是 {s * s} ≠ 0，所以 x = {a} 是垂直漸近線。"
+                   f"長除法：{L(f)} = {line} + {L(sp.Integer(s * s) / (x - a))}，x → ±∞ 時餘式趨近 0，"
+                   f"斜漸近線是 y = {line}。")
+        chk = check(f"Tuple(limit(({f})/x, x, oo), limit({f} - x, x, oo), limit({f}, x, {a}, '+'))",
+                    f"Tuple(1, {a}, oo)")
+    else:                                                  # kx²/(x² − b²): horizontal y = k
+        k, b = ri(r, -4, 4), ri(r, 1, 3)
+        f = k * x ** 2 / (x ** 2 - b * b)
+        right = f"垂直 x = {-b}、x = {b}，水平 y = {k}"
+        wrongs = [W(f"垂直 x = {-b}、x = {b}，水平 y = 0", "分子、分母次數相同時，水平漸近線是最高次項係數的比，不是 0", "L15"),
+                  W(f"垂直 x = {b}，水平 y = {k}", f"解 x² − {b * b} = 0 時漏了負根", "P04a"),
+                  W(f"x = 0、x = {-b}、x = {b}", "x = 0 是 f′ = 0 的臨界點（相對極值），不是漸近線")]
+        inf = "∞" if k > 0 else "−∞"
+        explain = (f"分母 x² − {b * b} 在 x = ±{b} 為 0、分子不為 0，所以 x = ±{b} 是垂直漸近線"
+                   f"（x → {b}⁺ 時 f → {inf}）。分子、分母都是二次，x → ±∞ 時 f → {k}，水平漸近線是 y = {k}。")
+        sgn = "oo" if k > 0 else "-oo"
+        chk = check(f"Tuple(limit({f}, x, oo), limit({f}, x, -oo), limit({f}, x, {b}, '+'), limit({f}, x, {-b}, '-'))",
+                    f"Tuple({k}, {k}, {sgn}, {sgn})")
+    return Q(f"f(x) = {L(f)} 的漸近線是哪些？", right, wrongs, explain, chk)
+
+
+def A07_concavity(r):
+    """f = k/(x² − b²): f″ = k(6x² + 2b²)/(x² − b²)³ never vanishes, yet concavity changes at ±b."""
+    k, b = ri(r, -4, 4), ri(r, 1, 3)
+    f = sp.Integer(k) / (x ** 2 - b * b)
+    outer, inner = f"(-\\infty, {-b}) \\cup ({b}, \\infty)", f"({-b}, {b})"
+    left, right_ = f"(-\\infty, {-b}) \\cup ({-b}, 0)", f"(0, {b}) \\cup ({b}, \\infty)"
+    whole = f"(-\\infty, {-b}) \\cup ({-b}, {b}) \\cup ({b}, \\infty)"
+    up_word = r.random() < 0.5
+    word, op = ("凹向上", ">") if up_word else ("凹向下", "<")
+    up_set, down_set = (outer, inner) if k > 0 else (inner, outer)
+    rising, falling = (left, right_) if k > 0 else (right_, left)   # sign of f′ = −2kx/(x² − b²)²
+    answer, other = (up_set, down_set) if up_word else (down_set, up_set)
+    slope_set, slope_word = (rising, "遞增") if up_word else (falling, "遞減")
+    at_zero_up = k < 0                                            # sign of f″(0) = −2k/b⁴
+    if at_zero_up == up_word:
+        guess = W(whole, f"f″ = 0 沒有解，就以為凹凸不會改變，只代 x = 0 判斷；凹凸也可能在定義域的斷點 x = ±{b} 改變")
+    else:
+        guess = W(f"沒有{word}的區間", f"f″ = 0 沒有解，就以為凹凸不會改變，只代 x = 0 判斷；凹凸也可能在定義域的斷點 x = ±{b} 改變")
+    expect = (f"Union(Interval.open(-oo, {-b}), Interval.open({b}, oo))" if answer == outer
+              else f"Interval.open({-b}, {b})")
+    return Q(f"f(x) = {L(f)} 在哪些區間{word}？", answer,
+             [W(other, "把凹向上和凹向下對反了：f″ > 0 才是凹向上"),
+              W(slope_set, f"用 f′ 的正負號判斷，那是{slope_word}區間"),
+              guess],
+             f"f″(x) = {L(sp.factor(sp.diff(f, x, 2)))}。分子恆{'正' if k > 0 else '負'}，f″ 永遠不等於 0，"
+             f"但分母 (x² − {b * b})³ 在 x = ±{b} 變號，所以凹凸在 x = ±{b} 改變。"
+             f"{word}區間是 {answer}。x = ±{b} 不在定義域（垂直漸近線），所以沒有反曲點。",
+             check(f"solveset(diff({f}, x, 2) {op} 0, x, Reals)", expect))
+
+
 # A05's prerequisites are L02 and R05 only: polynomials and powers (roots included), no eˣ, sin, ln.
 
 def A05_root(r):
@@ -3206,5 +3323,6 @@ FORMS = {
     "A04": [A04_concavity, A04_inflection, A04_second_test, A04_zero_test],
     "A05": [A05_root, A05_power, A05_not_indeterminate, A05_twice],
     "A06": [A06_one_inf, A06_zero_inf, A06_ratio],
+    "A07": [A07_decreasing, A07_extrema, A07_asymptotes, A07_concavity],
     "A08": [A08_fence, A08_box, A08_two_numbers],
 }

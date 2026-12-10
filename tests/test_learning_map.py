@@ -1,7 +1,10 @@
 """The ability map: collapsing deep prerequisites on big maps, and draft nodes."""
+import shutil
+
 import pytest
 
 from engine import load_bank
+from engine.data import DATA_DIR
 from engine.learning_map import MAP_LIMIT, SHOWN_DEPTH, required_nodes, to_dot, visible_nodes
 
 
@@ -12,7 +15,7 @@ def bank():
 
 @pytest.fixture(scope="module")
 def full():
-    """Every node, drafts included: the Chapter 4 nodes make maps big enough to collapse."""
+    """Every node, drafts included (none since batch 9): A07's map is big enough to collapse."""
     return load_bank(include_drafts=True)
 
 
@@ -22,9 +25,27 @@ def one_step(*skills):
 
 def test_drafts_are_left_out_of_the_app(bank, full):
     drafts = {n for n, node in full.nodes.items() if node.get("draft")}
-    assert drafts and not drafts & bank.nodes.keys()
+    assert not drafts & bank.nodes.keys()
     for node in bank.nodes.values():  # a published node never builds on a draft
         assert not set(node["prereqs"]) & drafts, node["id"]
+
+
+def test_a_draft_node_is_loaded_only_when_asked_for(tmp_path):
+    """Since batch 9 the graph has no drafts: add one to a copy of the data."""
+    for f in DATA_DIR.glob("*.yaml"):
+        shutil.copy(f, tmp_path / f.name)
+    graph = tmp_path / "knowledge_graph.yaml"
+    graph.write_text(graph.read_text(encoding="utf-8") + """
+  - id: A99
+    name: 測試用草稿
+    can_do: 測試
+    source: 測試
+    prereqs: [A07]
+    misconceptions: []
+    draft: true
+""", encoding="utf-8")
+    assert "A99" not in load_bank(tmp_path).nodes
+    assert "A99" in load_bank(tmp_path, include_drafts=True).nodes
 
 
 def test_small_maps_show_everything(bank):
