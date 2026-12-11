@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 
 from engine import load_bank
+from engine.learning_map import node_states, required_nodes, unchecked_skills
 from tests.conftest import pick_group
 
 AppTest = pytest.importorskip("streamlit.testing.v1").AppTest
@@ -135,3 +136,18 @@ def test_paste_tab_states_the_scope_by_chapter():
     scope = next(c.value for c in at.caption if c.value.startswith("目前範圍"))
     assert "第 2 章" in scope and "第 3 章" in scope and "第 4 章" in scope
     assert "函數圖形描繪" not in scope   # an outline, not a list of every node
+
+
+def test_plan_names_the_skills_the_check_did_not_reach():
+    at = pick_group(AppTest.from_file(APP, default_timeout=30).run())
+    at.selectbox(key="target_pick").set_value("NTU-112-M1-0104-7cd").run()
+    click(at, "看看這題需要哪些能力")
+    click(at, "開始檢查")
+    answer_until_stage_changes(at, "check", choice="?")     # 不知道: uses up the questions
+    bank, session = load_bank(), at.session_state.check
+    target = bank.targets["NTU-112-M1-0104-7cd"]
+    nodes, _ = required_nodes(bank, target)
+    missing = unchecked_skills(bank, target, node_states(session, nodes))
+    assert missing
+    note = next(i.value for i in at.info if "沒檢查到" in i.value)
+    assert f"{len(missing)} 項" in note and all(bank.node_name(n) in note for n in missing)

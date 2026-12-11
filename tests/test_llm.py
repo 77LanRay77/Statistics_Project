@@ -51,6 +51,14 @@ def test_prompt_lists_every_node_and_leaves_out_the_evaluated_problem():
     assert prompt.count("\n範例 ") == len(llm.EXAMPLE_IDS)
 
 
+def test_second_derivative_of_an_implicit_function_belongs_to_r06():
+    """R09's probes are all explicit functions (doc/微分範圍擴充計畫.md §4)."""
+    assert "隱函數求 y″" in llm.build_prompt(B)
+    for t in B.targets.values():
+        if "idiff" in (t.get("check") or {}).get("expr", ""):
+            assert all("R09" not in step["skills"] for step in t["steps"]), t["id"]
+
+
 def test_examples_are_valid_outputs():
     for target in llm.pick_examples(B):
         out = llm.as_output(target)

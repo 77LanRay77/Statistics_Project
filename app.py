@@ -11,7 +11,7 @@ from engine.choices import DONT_KNOW, DONT_KNOW_LABEL
 from engine.learning import (DECISION_TEXT, MASTERY_NEED, MASTERY_WINDOW, LearningSession,
                              tier_label)
 from engine.learning_map import (LEGEND, COLORS, learning_order, node_states, required_nodes, to_dot,
-                                 visible_nodes)
+                                 unchecked_skills, visible_nodes)
 from engine.render import to_markdown
 from engine.usage_log import UsageLog, group_code, load_schools
 
@@ -97,6 +97,14 @@ def group_box():
         state.school, state.department = state._school, state._department
         if group_missing():
             st.info("請先選擇學校與科系，才能開始。", icon=":material/info:")
+
+
+def unchecked_note(nodes):
+    """Say which direct skills the check had no questions left for, so that silence is not
+    read as "you know these"."""
+    if nodes:
+        st.info(f"題數用完，這題直接用到的能力還有 {len(nodes)} 項沒檢查到："
+                f"{'、'.join(f'「{B.node_name(n)}」' for n in nodes)}。看解法時如果卡在用到它們的步驟，就從那裡補起。")
 
 
 def md(text, prefix=""):
@@ -427,19 +435,23 @@ elif state.stage == "plan":
     nodes, _ = required_nodes(B, target)
     gaps = [n for n, s in session.status.items() if s == "gap"]
     roots = [g.node for g in result.gaps]
+    states = node_states(session, nodes, learned=set(state.mastered))
+    unchecked = unchecked_skills(B, target, states)
     left, right = st.columns([3, 2])
     with left:
-        show_map(target, node_states(session, nodes, learned=set(state.mastered)))
+        show_map(target, states)
     with right:
         outside = (target.get("ai") or {}).get("outside")
         if not gaps:
             if outside:
-                st.success("地圖上的能力你都會！")
+                st.success("檢查到的能力你都會！" if unchecked else "地圖上的能力你都會！")
                 st.warning(f"這題還需要{'、'.join(f'「{n}」' for n in outside)}，超出目前範圍，"
                            "系統還沒辦法檢查和教學。卡住的可能是這部分，建議看課本相關章節或請老師協助；"
                            "解法會標出用到它的步驟。")
             else:
-                st.success("檢查的能力你都會！卡住的地方可能是步驟之間的串接。")
+                st.success("檢查到的能力你都會！" if unchecked else
+                           "檢查的能力你都會！卡住的地方可能是步驟之間的串接。")
+            unchecked_note(unchecked)
             if st.button("直接看這題的解法", type="primary"):
                 go("solve")
                 st.rerun()
@@ -455,6 +467,7 @@ elif state.stage == "plan":
                 st.markdown(f"{i}. {B.node_name(n)}　<small>（{tag}）</small>", unsafe_allow_html=True)
             if outside:
                 st.caption(f"這題另外還需要{'、'.join(outside)}，超出目前範圍，地圖沒有包含。")
+            unchecked_note(unchecked)
             if st.button("開始學習", type="primary"):
                 state.learning = LearningSession(B, gaps, roots, [r.item_id for r in session.records])
                 go("learn")

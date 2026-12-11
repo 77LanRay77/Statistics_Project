@@ -47,3 +47,24 @@ def test_every_display_string_has_balanced_math():
 ])
 def test_cjk_inside_braces_stays_in_the_math(text, expected):
     assert to_markdown(text) == expected
+
+
+@pytest.mark.parametrize("text, expected", [
+    # TeX raises or lowers one token: without braces only "(" or "1" would move
+    ("f′ = (4x³ − x⁴)e^(−x)", "$f′ = (4x³ − x⁴)e^{−x}$"),
+    ("√(1 + x²e^(−2x)) / (1 − e^(−x)) → 1", "$√(1 + x²e^{−2x}) / (1 − e^{−x}) → 1$"),
+    ("e^(x(a + b)^(1/2))", "$e^{x(a + b)^{1/2}}$"),
+    ("lim_(u→0) tan u / u", "$lim_{u→0} tan u / u$"),
+    ("log_10 u + x^−1 + x^12", "$log_{10} u + x^{−1} + x^{12}$"),
+    (r"\lim_{x\to0^-} x^2", r"$\lim_{x\to0^-} x^2$"),                  # already fine
+    ("e^(−x", "$e^(−x$"),                                              # never closed
+    ("斜漸近線為 ______。", r"斜漸近線為 $\underline{\hspace{3em}}$。"),
+])
+def test_scripts_are_braced_for_katex(text, expected):
+    assert to_markdown(text) == expected
+
+
+def test_no_display_string_has_a_script_katex_would_cut_short():
+    for s in all_display_strings(load_bank()):
+        for math in re.findall(r"\$([^$]*)\$", to_markdown(s)):
+            assert not re.search(r"[\^_]\(|[\^_]\d\d|___", math), math

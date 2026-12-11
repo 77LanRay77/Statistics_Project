@@ -5,7 +5,7 @@ import pytest
 
 from engine import load_bank
 from engine.data import DATA_DIR
-from engine.learning_map import MAP_LIMIT, SHOWN_DEPTH, required_nodes, to_dot, visible_nodes
+from engine.learning_map import MAP_LIMIT, SHOWN_DEPTH, required_nodes, to_dot, unchecked_skills, visible_nodes
 
 
 @pytest.fixture(scope="module")
@@ -92,3 +92,12 @@ def test_shown_depth_is_measured_from_the_skills(full):
     for _ in range(SHOWN_DEPTH):
         level = {p for n in level for p in full.nodes[n]["prereqs"]}
         assert level <= shown
+
+
+def test_unchecked_skills_are_the_direct_ones_without_a_state(bank):
+    target = bank.targets["NTU-112-M1-0104-7cd"]
+    nodes, skills = required_nodes(bank, target)
+    assert set(unchecked_skills(bank, target, dict.fromkeys(nodes))) == skills
+    assert unchecked_skills(bank, target, dict.fromkeys(nodes, "ok")) == []
+    states = dict.fromkeys(nodes, "ok") | {"A04": None, "A07": None, "L01": None}
+    assert unchecked_skills(bank, target, states) == ["A04", "A07"]     # L01 is no direct skill

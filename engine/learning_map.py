@@ -70,6 +70,12 @@ def node_states(session, nodes, learned=()):
     return states
 
 
+def unchecked_skills(bank, target, states):
+    """Direct skills of the problem that the check ran out of questions for, foundations first."""
+    _, skills = required_nodes(bank, target)
+    return learning_order(bank, [n for n in skills if states.get(n) is None])
+
+
 def to_dot(bank, target, states):
     """Graphviz DOT source: foundations at the bottom, the problem at the top."""
     _, skills = required_nodes(bank, target)

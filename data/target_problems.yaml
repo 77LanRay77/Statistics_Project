@@ -1387,7 +1387,7 @@ problems:
       - do: cos²(πxy) 要用兩層連鎖律：2cos(πxy) · (−sin(πxy)) · π(y + xy′)，(xy)′ 用乘法律
         skills: [R04, R05, R03]
       - do: 代入 (1, 1)：sin π = 0，得 1 + 2y′ = 0，y′ = −1/2
-        skills: [R06, P08b]
+        skills: [R06, P08a]
       - do: 切線就是線性近似：L(x) = 1 − (x − 1)/2，f(0.98) ≈ L(0.98) = 1.01
         skills: [R11, P09a]
     wrong_answers:
@@ -1456,7 +1456,7 @@ problems:
       - do: 代入 x = 1、y = 0：2 − 0 + 0 − 2 + y′ = 0，所以 y′(1) = 0
         skills: [R06]
       - do: 對 (a) 的式子再微分一次（y′ 也是 x 的函數），代入 x = 1、y = 0、y′ = 0，得 y″(1) = −2
-        skills: [R09, R06, R03]
+        skills: [R06, R03]
     wrong_answers:
       - pick: y′(1) = 2
         likely_gap: R03
@@ -1467,7 +1467,7 @@ problems:
         reason: 求 y″ 時把 y 當成常數，再微分時漏乘 dy/dx
         evidence: 評分標準
         evidence_note: 評分標準：第二次隱函數微分有小錯最多 2 分（滿分 5 分）
-    notes: (c) 用 y′、y″ 判斷局部極值，屬第 4 章（A04，尚未完成），不收。
+    notes: (c) 用 y′、y″ 判斷局部極值，屬第 4 章（A04），不收。
 
   - id: NTU-110-M1-1316-4ab
     source: {school: 台大, exam: 110 學年微積分1（13–16 班）, number: 4(a)(b), file: "doc/raw/ntu/110__1101M1(13-16)_mid(solution).pdf"}
@@ -1542,9 +1542,9 @@ problems:
       - do: 代入 (0, 0)：0 = 1 + y′，y′ = −1
         skills: [R06]
       - do: 再微分一次：−sin(xy)(y + xy′)² + cos(xy)(2y′ + xy″) = −sin x − (y′)² sin y + y″ cos y
-        skills: [R09, R06, R04, R03]
+        skills: [R06, R04, R03]
       - do: 代入 x = y = 0、y′ = −1：2y′ = y″，y″ = −2
-        skills: [R09]
+        skills: [R06]
     wrong_answers:
       - pattern: 第二次微分時把 y′ 當成常數，沒有出現 y″
         likely_gap: R06

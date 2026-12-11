@@ -27,6 +27,34 @@ def _split_prose(text):
     return parts
 
 
+_BLANK = re.compile(r"_{3,}")            # a fill-in blank: ______
+_OPEN_SCRIPT = re.compile(r"[\^_]\(")
+_LONG_SCRIPT = re.compile(r"([\^_])([-−]?\d{2,}|[-−]\d)")
+
+
+def _closing(text, start):
+    """Index of the parenthesis closing the one at `start`, or -1."""
+    depth = 0
+    for i in range(start, len(text)):
+        depth += (text[i] == "(") - (text[i] == ")")
+        if depth == 0:
+            return i
+    return -1
+
+
+def _brace_scripts(math):
+    """TeX raises or lowers one token only, so e^(−2x) would show just "(" as the exponent and
+    log_10 just "1" as the base. Brace the whole script: e^{−2x}, log_{10}."""
+    out, pos = "", 0
+    while m := _OPEN_SCRIPT.search(math, pos):
+        end = _closing(math, m.end() - 1)
+        if end < 0:  # never closed: leave it
+            break
+        out += math[pos:m.start() + 1] + "{" + _brace_scripts(math[m.end():end]) + "}"
+        pos = end + 1
+    return _LONG_SCRIPT.sub(r"\1{\2}", out + math[pos:])
+
+
 _MD_PREFIX = re.compile(r"^(#{1,6}\s+|\d+\.\s+|[-*]\s+|\*\*[^*]+\*\*\s*)")
 
 
@@ -52,6 +80,7 @@ def to_markdown(text):
         bold = core.startswith("**") and core.endswith("**") and len(core) > 4
         if bold:
             core = core[2:-2]
+        core = _brace_scripts(_BLANK.sub(r"\\underline{\\hspace{3em}}", core))
         math = f"**${core}$**" if bold else f"${core}$"
         out.append(part[:lead] + math + (part[len(part) - trail:] if trail else ""))
     return "".join(out)

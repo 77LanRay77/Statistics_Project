@@ -130,10 +130,11 @@ def build_prompt(bank, exclude=None):
 1. 每一步只標「這一步直接用到」的 0–3 個節點（只有範圍外的步驟可以是 0 個）；不要標它的先備（先備會由圖譜自動推得）。
 2. skills 只能使用上面清單中的 id。
 3. 函數圖形的題目：某個點（f′ = 0 的解、f″ 變號處、分母為 0 處）因為不在定義域而不是臨界點、極值或反曲點，或把定義域、漸近線、遞增遞減、凹凸整合起來畫圖或列符號表，那一步要標 A07（函數圖形描繪），不要只標 A03、A04。
-4. 步驟用繁體中文（台灣用語）寫，一步做一件事，2–5 步。數學式可以用 Unicode 符號（x²、√、→）或不加 $ 的 LaTeX，不要使用 $ 符號。
-5. statement 是整理後的題目本身（LaTeX、不加 $，不含選項）；選擇題的選項放在 choices。
-6. answer 是給學生看的最終答案（選擇題寫選項字母）。
-7. check_expr／check_expect 是給 SymPy 驗算的式子，變數用 x（隱函數另用 y、相關變率可用 t；最佳化等題目的其他變數也改寫成 x），只能用 limit、diff、sqrt、sin、cos、tan、exp、log、Abs、pi、E、oo 等基本函數（整理式子可以用 factor、simplify、expand），例如 check_expr = "limit(sin(3*x)/x, x, 0)"、check_expect = "3"；單邊極限寫 limit(f, x, 0, '+') 或 '-'；有多個答案時用 Tuple(a, b)。隱函數的 dy/dx 用 idiff(左邊減右邊, y, x)（二階導數加第四個參數 2）；代入數值用 subs(式子, x, 6)，兩個變數就寫兩層 subs(subs(式子, x, 6), y, 3)，不能寫成 .subs(...)。解方程式用 solve(式子, x)，多個解時 check_expect 寫由小到大的 Tuple。選擇題的 check_expect 寫正確選項的值，不是字母。不能用中括號：不能寫 [a, b]，也不能用 [0] 取出其中一個解（要用某個解就直接寫它的值）；不能用 len。check_expr 不超過 300 字元，太長就只驗算最後答案的一部分。答案無法用一個數值或式子表達時（證明、觀念題），兩者都填空字串。
+4. 隱函數求 y″：對含 y′ 的式子再微分一次、代入求 y″ 的步驟都標 R06（隱函數微分），不要標 R09；R09 只用在 y = f(x) 這種顯函數的高階導數。
+5. 步驟用繁體中文（台灣用語）寫，一步做一件事，2–5 步。數學式可以用 Unicode 符號（x²、√、→）或不加 $ 的 LaTeX，不要使用 $ 符號。
+6. statement 是整理後的題目本身（LaTeX、不加 $，不含選項）；選擇題的選項放在 choices。
+7. answer 是給學生看的最終答案（選擇題寫選項字母）。
+8. check_expr／check_expect 是給 SymPy 驗算的式子，變數用 x（隱函數另用 y、相關變率可用 t；最佳化等題目的其他變數也改寫成 x），只能用 limit、diff、sqrt、sin、cos、tan、exp、log、Abs、pi、E、oo 等基本函數（整理式子可以用 factor、simplify、expand），例如 check_expr = "limit(sin(3*x)/x, x, 0)"、check_expect = "3"；單邊極限寫 limit(f, x, 0, '+') 或 '-'；有多個答案時用 Tuple(a, b)。隱函數的 dy/dx 用 idiff(左邊減右邊, y, x)（二階導數加第四個參數 2）；代入數值用 subs(式子, x, 6)，兩個變數就寫兩層 subs(subs(式子, x, 6), y, 3)，不能寫成 .subs(...)。解方程式用 solve(式子, x)，多個解時 check_expect 寫由小到大的 Tuple。選擇題的 check_expect 寫正確選項的值，不是字母。不能用中括號：不能寫 [a, b]，也不能用 [0] 取出其中一個解（要用某個解就直接寫它的值）；不能用 len。check_expr 不超過 300 字元，太長就只驗算最後答案的一部分。答案無法用一個數值或式子表達時（證明、觀念題），兩者都填空字串。
 
 ## 範例
 {examples}
