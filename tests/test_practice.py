@@ -98,3 +98,24 @@ def test_mvt_hypotheses_options_are_classified_correctly():
                     assert a < m < b and sp.limit(slope, h, 0, "+") != sp.limit(slope, h, 0, "-")
                 else:
                     assert not evaluate(mvt_conditions(f, a, b), "Tuple(True, True)")[0], (f, a, b)
+
+
+# These two teach how eˣ, ln x and tan⁻¹ x behave at the ends, which is written as a limit.
+END_BEHAVIOUR = {"P07b", "P08d"}
+
+
+def test_prerequisites_do_not_ask_for_limits(bank):
+    """A P node comes before every L node, so nothing a student must answer or follow there may
+    be a limit (P06a once practised sin(x − c)/(x − c), whose special limit builds on P06a)."""
+    limit = re.compile(r"\\lim|lim_|求極限")
+    for node in bank.nodes:
+        if not node.startswith("P") or node in END_BEHAVIOUR:
+            continue
+        example = bank.lessons[node]["example"]
+        items = [generate(node, tier, seed) for tier in (1, 2, 3) for seed in range(20)]
+        items += [i for i in [*bank.probes.values(), *bank.why[node]] if i["node"] == node]
+        texts = [example["question"], *example["steps"], str(example["answer"])]
+        for item in items:
+            texts += [item["statement"], *item["choices"].values(), item.get("explain", "")]
+        for text in texts:
+            assert not limit.search(str(text)), (node, text)

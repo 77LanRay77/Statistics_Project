@@ -38,7 +38,8 @@ def call(target, attempts=4):
     for i in range(attempts):
         try:
             start = time.time()
-            data, usage = llm.split_problem(llm.problem_text(target), bank, client, model, exclude=target["id"])
+            data, usage = llm.split_problem(llm.problem_text(target), bank, client, model, exclude=target["id"],
+                                            retries=0)  # retried below, so the attempts are counted
             return data, usage, time.time() - start, None, i + 1, errors
         except llm.SplitError as e:
             error = f"SplitError: {e}"

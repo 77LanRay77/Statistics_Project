@@ -396,16 +396,15 @@ def P03a_negative(r):
              check(f"(1/(x**{m}*sqrt(x)) - x**({e})).subs(x, 4)", 0))
 
 
-def P03b_limit(r):
-    a, b, c = ri(r, 1, 4), ri(r, 1, 4), ri(r, 1, 9)
-    expr = sp.sqrt(a ** 2 * x ** 2 + c) / (b * x)
-    right = sp.Rational(-a, b)
-    return Q(f"求 {lim(expr, -sp.oo)}", right,
-             [W(-right, "把 √(x²) 當成 x（x < 0 時應該是 −x）"),
-              W(sp.Integer(0), "以為分子的常數會讓極限變 0"),
-              W(DNE, "不知道可以提出 √(x²) = |x|")],
-             "√(a²x² + c) = |x|·√(a² + c/x²)，x → −∞ 時 |x| = −x。",
-             check(lim_check(expr, "-oo"), right))
+def P03b_pull(r):
+    a, c = ri(r, 2, 5), ri(r, 1, 9)
+    root = f"\\sqrt{{{a * a}+\\frac{{{c}}}{{x^{{2}}}}}}"
+    return Q(f"x < 0 時，把 \\sqrt{{{a * a}x^{{2}}+{c}}} 的 x 提出根號外，會變成什麼？", f"-x{root}",
+             [W(f"x{root}", "把 √(x²) 當成 x，x < 0 時應該是 −x"),
+              W(f"-x\\sqrt{{{a * a}+{c}}}", f"提出 x² 後，常數項 {c} 忘了除以 x²"),
+              W(f"{a}x+\\sqrt{{{c}}}", "把 √(a + b) 拆成 √a + √b")],
+             f"√({a * a}x² + {c}) = √(x²)·√({a * a} + {c}/x²) = |x|·√({a * a} + {c}/x²)，x < 0 時 |x| = −x。",
+             check(f"(sqrt({a * a}*x**2 + {c}) + x*sqrt({a * a} + {c}/x**2)).subs(x, -3)", 0))
 
 
 def P03b_abs(r):
@@ -673,16 +672,18 @@ def P06a_decompose(r):
              "先算的是內層：x 先變成 " + f"{inner}，再進入外層。")
 
 
-def P06a_substitute(r):
-    c = ri(r, -4, 4)
-    fn = r.choice([sp.sin, sp.tan])
-    expr = fn(x - c) / (x - c)
-    return Q(f"令 u = {L(x - c)}，求 {lim(expr, c)}", sp.Integer(1),
-             [W(sp.Integer(0), "只把 x = c 代進分子"),
-              W(DNE, "看到 0/0 就以為極限不存在"),
-              W(fn(sp.Integer(-c)) if c else sp.Integer(c), "代換時沒有把極限的位置一起換成 u → 0")],
-             f"令 u = {L(x - c)}，x → {c} 時 u → 0，極限變成 lim_(u→0) {fn.__name__} u / u = 1。",
-             check(lim_check(expr, c), 1))
+def P06a_rename(r):
+    """Substitution without a limit: every copy of the inner function becomes u."""
+    a, k = ri(r, 1, 4), ri(r, 1, 9)
+    inner = r.choice([x ** 2 + a, (a + 1) * x + k])
+    i, again = L(inner), L(inner.subs(x, sp.Symbol("u")))
+    form = lambda first, second: f"\\sqrt{{{first}}} + \\frac{{{k}}}{{{second}}}"
+    return Q(f"令 u = {i}，{form(i, i)} 用 u 寫會變成什麼？", form("u", "u"),
+             [W(form("u", i), "只換了一處；同一個內層出現幾次就要換幾次"),
+              W(form(again, again), "換成 u 之後，又把 u 當成 x 套一次內層"),
+              W(f"u + \\frac{{{k}}}{{u}}", "把外層的根號也吃進 u；u 只代表內層")],
+             f"每一個 {i} 都換成 u，外層的根號和分數不變。",
+             check(f"(sqrt(y) + {k}/y).subs(y, {inner}) - (sqrt({inner}) + {k}/({inner}))", 0))
 
 
 def P06b_square(r):
@@ -1403,6 +1404,19 @@ def L07_tan_cos(r):
               W(sp.Integer(0), "代入得 0/0 就當成 0")],
              f"1 − cos {a}x = 2 sin²({a}x/2)，湊出 (sin({a}x/2)/({a}x/2))² 後得 {a}²/2。",
              check(lim_check(expr, 0), sp.Rational(a * a, 2)))
+
+
+def L07_shift(r):
+    """The special limit away from 0: the substitution moves the limit point too."""
+    c = ri(r, -4, 4)
+    fn = r.choice([sp.sin, sp.tan])
+    expr = fn(x - c) / (x - c)
+    return Q(f"令 u = {L(x - c)}，求 {lim(expr, c)}", sp.Integer(1),
+             [W(sp.Integer(0), "只把 x 的值代進分子"),
+              W(DNE, "看到 0/0 就以為極限不存在", "L02"),
+              W(fn(sp.Integer(-c)), "代換時沒有把極限的位置一起換成 u → 0", "P06a")],
+             f"令 u = {L(x - c)}，x → {c} 時 u → 0，極限變成 \\lim_{{u \\to 0}} \\frac{{\\{fn.__name__} u}}{{u}} = 1。",
+             check(lim_check(expr, c), 1))
 
 
 def L08_delta(r):
@@ -3265,14 +3279,14 @@ FORMS = {
     "P02c": [P02c_basic, P02c_quadratics, P02c_split],
     "P02d": [P02d_cubic, P02d_mixed, P02d_quadratic_divisor],
     "P03a": [P03a_factor, P03a_fractional, P03a_negative],
-    "P03b": [P03b_limit, P03b_abs, P03b_negative],
+    "P03b": [P03b_pull, P03b_abs, P03b_negative],
     "P03c": [P03c_numerator, P03c_denominator, P03c_difference],
     "P04b": [P04b_quadratic, P04b_negative, P04b_rational],
     "P05a": [P05a_shift, P05a_scale, P05a_reciprocal],
     "P05b": [P05b_sqrt_frac, P05b_log_or_root, P05b_two_sided],
     "P05c": [P05c_two_points, P05c_boundary],
     "P05d": [P05d_read, P05d_write, P05d_reflect],
-    "P06a": [P06a_substitute, P06a_compose, P06a_decompose],
+    "P06a": [P06a_compose, P06a_decompose, P06a_rename],
     "P06b": [P06b_square, P06b_quadratic, P06b_reciprocal],
     "P07a": [P07a_log_rules, P07a_value, P07a_inverse],
     "P07b": [P07b_left, P07b_trends, P07b_inverse],
@@ -3289,7 +3303,7 @@ FORMS = {
     "L04": [L04_basic, L04_shifted, L04_denominator],
     "L05": [L05_oscillate, L05_infinity, L05_choose_bounds],
     "L06": [L06_ratio, L06_one_side, L06_square],
-    "L07": [L07_ratio, L07_linear, L07_tan_cos],
+    "L07": [L07_ratio, L07_linear, L07_tan_cos, L07_shift],
     "L08": [L08_delta, L08_simplify, L08_numeric],
     "L09": [L09_fill, L09_join, L09_judge],
     "L10": [L10_interval, L10_statement, L10_discontinuous],

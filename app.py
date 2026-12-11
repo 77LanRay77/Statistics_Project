@@ -294,8 +294,8 @@ def ai_note(target):
     if ai["check"] == "verified":
         st.success("這題由 AI 拆解，答案已用 SymPy 驗算。")
     elif ai["check"] == "mismatch":
-        st.warning(f"這題由 AI 拆解，但 AI 的答案和 SymPy 算出來的不一致（SymPy：`{ai['computed']}`），"
-                   "解法可能有錯。")
+        st.warning(f"這題由 AI 拆解，但 AI 給的驗算值和 SymPy 算出來的不一致（AI：`{ai.get('expect', '')}`，"
+                   f"SymPy：`{ai['computed']}`），解法可能有錯。")
     elif ai["check"] == "none":
         st.info("這題由 AI 拆解，屬於無法自動驗算的題型（證明、觀念），解法可能有錯。")
     else:

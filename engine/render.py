@@ -29,7 +29,11 @@ def _split_prose(text):
 
 _BLANK = re.compile(r"_{3,}")            # a fill-in blank: ______
 _OPEN_SCRIPT = re.compile(r"[\^_]\(")
-_LONG_SCRIPT = re.compile(r"([\^_])([-−]?\d{2,}|[-−]\d)")
+_LONG_SCRIPT = re.compile(r"([\^_])(\d{2,}|[-−](?:\d+|[A-Za-z]))")
+_E_MINUS = re.compile(r"(?<![A-Za-z\\])e\^([-−]\d*[A-Za-z][²³]?)")   # e^-2x: the x is in the exponent
+# f^(n)(x), y^(4): an nth derivative keeps its parentheses, or it would read as a power
+_DERIVATIVE = re.compile(r"(?<![A-Za-z\\])[fgyFG]$")
+_ORDER = re.compile(r"\s*(\d|[nk](\s*[+−-]\s*\d)?)\s*")
 
 
 def _closing(text, start):
@@ -50,9 +54,12 @@ def _brace_scripts(math):
         end = _closing(math, m.end() - 1)
         if end < 0:  # never closed: leave it
             break
-        out += math[pos:m.start() + 1] + "{" + _brace_scripts(math[m.end():end]) + "}"
+        script = _brace_scripts(math[m.end():end])
+        if m.group()[0] == "^" and _DERIVATIVE.search(math[:m.start()]) and _ORDER.fullmatch(script):
+            script = f"({script})"
+        out += math[pos:m.start() + 1] + "{" + script + "}"
         pos = end + 1
-    return _LONG_SCRIPT.sub(r"\1{\2}", out + math[pos:])
+    return _LONG_SCRIPT.sub(r"\1{\2}", _E_MINUS.sub(r"e^{\1}", out + math[pos:]))
 
 
 _MD_PREFIX = re.compile(r"^(#{1,6}\s+|\d+\.\s+|[-*]\s+|\*\*[^*]+\*\*\s*)")

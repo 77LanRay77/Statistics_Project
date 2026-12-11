@@ -221,6 +221,20 @@ def _matched(claimed, gold):
     return any(same(first, g) and _matched(rest, gold[:i] + gold[i + 1:]) for i, g in enumerate(gold))
 
 
+def implicit_curve(expr):
+    """The F of the idiff(F, y, x, …) calls in `expr` (the curve is F = 0), or None when there
+    is none or they differ. A y″ such as −1/y³ equals SymPy's result only on the curve."""
+    curves = set()
+    for m in re.finditer(r"\bidiff\s*\(", expr):
+        depth = 0
+        for i in range(m.end(), len(expr)):
+            if expr[i] == "," and depth == 0:
+                curves.add(re.sub(r"\s", "", expr[m.end():i]))
+                break
+            depth += (expr[i] == "(") - (expr[i] == ")")
+    return curves.pop() if len(curves) == 1 else None
+
+
 def part_of(claimed, gold):
     """Is the model-written value `claimed` part of our expect `gold`, a tuple or a finite set?
     Our checks often verify a tuple of intermediate values, e.g. (1, 1, 0, 0) for "continuous,
@@ -255,6 +269,7 @@ def checks_something_else(claimed, gold):
 def check_untrusted(expr, expect, timeout=15):
     """Verify a model-written check. Returns (status, computed):
     status is "verified", "mismatch", "unsafe", "error" or "timeout".
+    A check that uses idiff is compared on its own curve.
     Runs in a separate Python process because some SymPy limits never finish."""
     if not (is_safe(expr) and is_safe(expect)):
         return "unsafe", ""
@@ -277,6 +292,6 @@ if __name__ == "__main__":  # child process of check_untrusted: re-checks safety
     try:
         if not (is_safe(expr) and is_safe(expect)):
             raise ValueError("unsafe expression")
-        print(json.dumps(["ok", *evaluate(expr, expect, safe_ns)]))
+        print(json.dumps(["ok", *evaluate(expr, expect, safe_ns, implicit_curve(expr))]))
     except Exception as e:  # noqa: BLE001 - any SymPy failure means "not verified"
         print(json.dumps(["error", False, f"{type(e).__name__}: {e}"]))

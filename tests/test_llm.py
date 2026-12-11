@@ -9,7 +9,7 @@ import pytest
 
 from engine import llm, load_bank
 from engine.learning_map import required_nodes
-from engine.sympy_check import check_untrusted, is_safe
+from engine.sympy_check import check_untrusted, implicit_curve, is_safe
 from tests.conftest import pick_group
 
 B = load_bank()
@@ -79,6 +79,41 @@ def test_split_problem_sends_schema_and_returns_a_runnable_target():
     assert target["steps"][1]["skills"] == ["P02b", "L03"]  # duplicates dropped
     nodes, skills = required_nodes(B, target)
     assert skills == {"L02", "P02b", "L03"} and "P02a" in nodes  # prerequisites added
+
+
+class FlakyModels(FakeModels):
+    """Gives the replies in turn, the last one from then on."""
+
+    def generate_content(self, model, contents, config):
+        self.reply = self.replies[min(len(self.calls), len(self.replies) - 1)]
+        return super().generate_content(model, contents, config)
+
+    def __init__(self, *replies):
+        super().__init__(replies[0])
+        self.replies = replies
+
+
+UNLABELLED = {**GOOD, "steps": [{"do": "化簡", "skills": [], "outside": ""}]}
+
+
+@pytest.mark.parametrize("image", [None, b"img"])
+def test_unusable_answer_is_asked_for_again(image):
+    models = FlakyModels(UNLABELLED, GOOD)
+    data, usage = llm.split_problem("題目", B, SimpleNamespace(models=models), image=image, mime_type="image/png")
+    assert data["steps"][0]["skills"] and usage == {"input": 20, "output": 14}     # both calls cost
+    first, second = (c.contents if image is None else c.contents[1] for c in models.calls)
+    assert first == "題目" and second.startswith("題目") and "沒有標節點" in second
+
+
+def test_retries_give_up_with_the_last_reason():
+    models = FlakyModels(UNLABELLED)
+    with pytest.raises(llm.SplitError, match="沒有標節點"):
+        llm.split_problem("題目", B, SimpleNamespace(models=models))
+    assert len(models.calls) == llm.SPLIT_RETRIES + 1
+    models = FlakyModels(UNLABELLED)
+    with pytest.raises(llm.SplitError):      # the evaluation counts attempts itself
+        llm.split_problem("題目", B, SimpleNamespace(models=models), retries=0)
+    assert len(models.calls) == 1
 
 
 @pytest.mark.parametrize("bad, message", [
@@ -161,6 +196,22 @@ def test_untrusted_implicit_differentiation_and_solve():
     assert check_untrusted("solve(x**2 - 4, x)", "Tuple(-2, 2)")[0] == "verified"  # increasing order
     assert check_untrusted("solve(2*x - 6, x)", "3")[0] == "verified"            # one solution: itself
     assert check_untrusted("factor(diff(x**4*exp(-x), x, 2))", "x**2*(x - 6)*(x - 2)*exp(-x)")[0] == "verified"
+
+
+def test_implicit_second_derivative_is_compared_on_its_curve():
+    """−1/y³ uses x² − y² = 1, so it equals SymPy's y″ on the curve only."""
+    for curve, right, wrong in [("x**2 - y**2 - 1", "-1/y**3", "1/y**3"),
+                                ("x**3 + y**3 - 1", "-2*x/y**5", "2*x/y**5"),
+                                ("x**2 + y**2 - 4", "-4/y**3", "-4/y**2")]:
+        assert check_untrusted(f"idiff({curve}, y, x, 2)", right)[0] == "verified"
+        assert check_untrusted(f"idiff({curve}, y, x, 2)", wrong)[0] == "mismatch"
+
+
+def test_implicit_curve():
+    assert implicit_curve("subs(idiff(sin(x*y) - y, y, x), x, 0)") == "sin(x*y)-y"
+    assert implicit_curve("Tuple(idiff(x*y - 1, y, x), idiff(x*y-1, y, x, 2))") == "x*y-1"
+    assert implicit_curve("Tuple(idiff(x*y - 1, y, x), idiff(x + y, y, x))") is None   # which one?
+    assert implicit_curve("diff(x**2, x)") is None
 
 
 def test_untrusted_check_that_runs_too_long_times_out():

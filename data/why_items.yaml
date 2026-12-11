@@ -65,16 +65,16 @@ items:
     node: P02b
     kind: 概念
     format: 單選
-    statement: 求極限時，為什麼常常要先把分子分母因式分解？
+    statement: 化簡 (x² − 4)/(x − 2)（x ≠ 2）時，為什麼要先把分子因式分解？
     choices:
-      A: 為了找出分子分母共同的因式，約掉造成 0/0 的那一項
+      A: 分子寫成乘積，才看得出和分母共同的因式 x − 2，可以約掉
       B: 因為因式分解後數字比較小，比較好算
-      C: 因為極限只能對乘積計算
-      D: 因為因式分解會改變函數的值，讓 0/0 消失
+      C: 因為 x² 和 x 可以直接約掉，分解只是為了檢查
+      D: 因為因式分解會改變式子的值，讓分母消失
     answer: A
     distractors:
       B: {why: "沒有看出因式分解的目的"}
-      C: {why: "誤解極限運算律"}
+      C: {why: "約分只能約整個分子和分母共同的因式，不能只約其中一項"}
       D: {why: "以為因式分解會改變函數值，其實只是換個寫法"}
     explain: 因式分解不改變式子的值，只是把它寫成乘積，才看得出能約掉的共同因式。
 
@@ -252,18 +252,18 @@ items:
     node: P06a
     kind: 概念
     format: 單選
-    statement: 求 lim_{x→0} sin(4x)/(4x) 時，為什麼可以令 u = 4x，改算 lim_{u→0} sin u / u？
+    statement: f(x) = x²，g(x) = x + 1。為什麼 f(g(x)) 和 g(f(x)) 不一樣？
     choices:
-      A: x → 0 時 u = 4x 也 → 0，而式子只透過 u 依賴 x
-      B: 因為 4 是常數，可以直接刪掉
-      C: 因為 u 和 x 是同一個數
-      D: 因為代換後極限一定是 1
+      A: 內層先算，順序不同，做的事就不同：一個先加 1 再平方，一個先平方再加 1
+      B: 其實一樣，合成和乘法一樣可以交換順序
+      C: 因為 f(g(x)) 是 f(x) 乘 g(x)，g(f(x)) 是 f(x) 加 g(x)
+      D: 因為 f 和 g 裡的 x 是不同的數
     answer: A
     distractors:
-      B: {why: "4 沒有被刪掉，是被包進 u"}
-      C: {why: "u = 4x，不等於 x"}
-      D: {why: "代換後的極限要另外算"}
-    explain: 代換時要同時換掉式子和極限的位置：x → 0 對應 u → 0。
+      B: {why: "合成不能交換：x = 1 時，f(g(1)) = 4，g(f(1)) = 2"}
+      C: {why: "把合成當成相乘或相加"}
+      D: {why: "兩個 x 是同一個輸入，差別在先經過哪個函數"}
+    explain: f(g(x)) = (x + 1)²，g(f(x)) = x² + 1。先算內層，再把結果整個放進外層，所以順序不能換。
 
   - id: WHY-P06b
     node: P06b
@@ -337,18 +337,18 @@ items:
     node: P08b
     kind: 概念
     format: 單選
-    statement: 求 lim_{x→0} (1 − cos x)/x² 時，為什麼要用恆等式改寫 1 − cos x？
+    statement: 化簡 (1 − cos x)/sin²x 時，為什麼要把 sin²x 改寫成 1 − cos²x？
     choices:
-      A: 改寫成含 sin 的形式，才能湊出已知的 sin x / x → 1
-      B: 因為 1 − cos x 在 x = 0 沒有定義
-      C: 因為恆等式會讓極限變成 0
-      D: 不用改寫，直接代入就好
+      A: 1 − cos²x = (1 − cos x)(1 + cos x)，才看得出可以和分子約掉的因式
+      B: 因為 sin²x 在分母時沒有定義
+      C: 因為改寫後式子的值會變小
+      D: 不用改寫，1 − cos x 就等於 sin x，直接約掉就好
     answer: A
     distractors:
-      B: {why: "1 − cos 0 = 0，有定義"}
-      C: {why: "恆等式不改變值，極限是 1/2"}
-      D: {why: "直接代入得 0/0"}
-    explain: 例：1 − cos x = sin²x/(1 + cos x)，就能寫成 (sin x / x)² · 1/(1 + cos x)。
+      B: {why: "只有 sin x = 0 的地方沒有定義，其他地方都可以"}
+      C: {why: "恆等式只是換寫法，不會改變值"}
+      D: {why: "1 − cos²x 才等於 sin²x，少了平方就不成立"}
+    explain: (1 − cos x)/[(1 − cos x)(1 + cos x)] = 1/(1 + cos x)。恆等式的用途是換成看得出共同因式的樣子。
 
   - id: WHY-P08c
     node: P08c

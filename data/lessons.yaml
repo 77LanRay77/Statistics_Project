@@ -131,15 +131,15 @@ lessons:
     concept: |
       根號的值一定 ≥ 0，所以 **√(x²) = |x|**，不一定等於 x。
       x ≥ 0 時 √(x²) = x；x < 0 時 √(x²) = −x。
-      這在求 x → −∞ 的極限時特別重要：提出 √(x²) 時要寫成 −x。
+      所以 x < 0 時，從根號裡提出 √(x²) 要寫成 −x。
     example:
-      question: 求 lim_{x→−∞} √(x² + 4) / x
+      question: x < 0 時，化簡 √(x² + 4) / x，把 x 約掉
       steps:
         - √(x² + 4) = √(x²)·√(1 + 4/x²) = |x|·√(1 + 4/x²)
         - x < 0，所以 |x| = −x
-        - 原式 = −x·√(1 + 4/x²) / x = −√(1 + 4/x²) → −1
-      answer: −1
-      check: {expr: "limit(sqrt(x**2 + 4)/x, x, -oo)", expect: "-1"}
+        - 原式 = −x·√(1 + 4/x²) / x = −√(1 + 4/x²)
+      answer: −√(1 + 4/x²)
+      check: {expr: "(sqrt(x**2 + 4)/x + sqrt(1 + 4/x**2)).subs(x, -3)", expect: "0"}
     alt: |
       代一個數字看看：x = −5，√(x²) = √25 = 5，不是 −5。
       根號只會給「非負」的答案，所以它其實是把負號「吃掉」了；要把負號找回來，就要寫成 −x。
@@ -240,15 +240,16 @@ lessons:
   - node: P06a
     concept: |
       複合函數 f(g(x))：**先算裡面的 g，再把結果放進 f**，順序不能換。
-      做極限時常用「代換」：令 u = g(x)，同時把趨近點也換掉（x → a 時 u → g(a)）。
+      反過來，看到 √(x² + 1) 也要能拆：內層 u = x² + 1，外層 √u。
+      「代換」就是把內層取名 u，再把式子裡**每一個**內層都換成 u。
     example:
-      question: 用代換求 lim_{x→0} sin(4x)/(4x)
+      question: f(x) = x² + 1，g(x) = 2x − 3，求 f(g(x))
       steps:
-        - 令 u = 4x
-        - x → 0 時 u → 0
-        - 原式 = lim_{u→0} sin u / u = 1
-      answer: "1"
-      check: {expr: "limit(sin(4*x)/(4*x), x, 0)", expect: "1"}
+        - 先看內層：g(x) = 2x − 3
+        - 把整個 2x − 3 放進 f 裡 x 的位置：f(g(x)) = (2x − 3)² + 1
+        - 展開：4x² − 12x + 9 + 1 = 4x² − 12x + 10
+      answer: 4x² − 12x + 10
+      check: {expr: "expand((x**2 + 1).subs(x, 2*x - 3))", expect: "4*x**2 - 12*x + 10"}
     alt: |
       複合函數像「兩台機器串在一起」：g 機器先加工，產品再送進 f 機器。
       代換就是把 g 機器的輸出取個名字 u，讓式子看起來只剩一台機器。
@@ -320,15 +321,15 @@ lessons:
     concept: |
       核心恆等式 sin²x + cos²x = 1，由它可得 1 − cos²x = sin²x。
       倍角：sin 2x = 2 sin x cos x、cos 2x = 1 − 2sin²x = 2cos²x − 1。
-      處理 1 − cos x 型的極限時，常**乘以 1 + cos x**，變成 sin²x。
+      看到 1 − cos x，常**乘以 1 + cos x**，變成 sin²x。
     example:
       question: 把 (1 − cos x)/x² 改寫成含 sin x / x 的形式
       steps:
         - 分子分母同乘 1 + cos x
         - 分子 (1 − cos x)(1 + cos x) = 1 − cos²x = sin²x
         - 得 (sin x / x)² · 1/(1 + cos x)
-      answer: (sin x / x)² · 1/(1 + cos x)，所以極限是 1 · 1/2 = 1/2
-      check: {expr: "limit((1 - cos(x))/x**2, x, 0)", expect: "1/2"}
+      answer: (sin x / x)² · 1/(1 + cos x)
+      check: {expr: "simplify((1 - cos(x))/x**2 - (sin(x)/x)**2/(1 + cos(x)))", expect: "0"}
     alt: |
       sin²x + cos²x = 1 就是畢氏定理：單位圓上的點 (cos x, sin x) 到圓心距離是 1。
       1 − cos x 和 1 + cos x 是一對「平方差搭檔」，乘起來剛好用到這個畢氏定理。
@@ -518,6 +519,7 @@ lessons:
     concept: |
       **特殊極限 lim_{θ→0} sin θ / θ = 1**（θ 用弧度）。使用時要**湊成同一個式子**：
       sin(□)/□，而且 □ → 0。例如 sin 5x / x = 5 · sin 5x/(5x) → 5。
+      「湊」就是代換：令 u = 5x，**趨近點也要一起換**（x → 0 時 u → 0），極限變成 sin u / u。
       延伸：(1 − cos x)/x² → 1/2、tan x / x → 1。
     example:
       question: 求 lim_{x→0} sin 3x / sin 2x
