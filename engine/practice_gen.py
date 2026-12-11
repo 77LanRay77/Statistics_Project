@@ -401,8 +401,8 @@ def P03b_pull(r):
     root = f"\\sqrt{{{a * a}+\\frac{{{c}}}{{x^{{2}}}}}}"
     return Q(f"x < 0 時，把 \\sqrt{{{a * a}x^{{2}}+{c}}} 的 x 提出根號外，會變成什麼？", f"-x{root}",
              [W(f"x{root}", "把 √(x²) 當成 x，x < 0 時應該是 −x"),
-              W(f"-x\\sqrt{{{a * a}+{c}}}", f"提出 x² 後，常數項 {c} 忘了除以 x²"),
-              W(f"{a}x+\\sqrt{{{c}}}", "把 √(a + b) 拆成 √a + √b")],
+              W(-x * sp.sqrt(a * a + c), f"提出 x² 後，常數項 {c} 忘了除以 x²"),
+              W(a * x + sp.sqrt(c), "把 √(a + b) 拆成 √a + √b")],
              f"√({a * a}x² + {c}) = √(x²)·√({a * a} + {c}/x²) = |x|·√({a * a} + {c}/x²)，x < 0 時 |x| = −x。",
              check(f"(sqrt({a * a}*x**2 + {c}) + x*sqrt({a * a} + {c}/x**2)).subs(x, -3)", 0))
 
@@ -1414,7 +1414,7 @@ def L07_shift(r):
     return Q(f"令 u = {L(x - c)}，求 {lim(expr, c)}", sp.Integer(1),
              [W(sp.Integer(0), "只把 x 的值代進分子"),
               W(DNE, "看到 0/0 就以為極限不存在", "L02"),
-              W(fn(sp.Integer(-c)), "代換時沒有把極限的位置一起換成 u → 0", "P06a")],
+              W(fn(sp.Integer(c)) / c, f"代換時沒有把極限的位置一起換成 u → 0，算成了 u → {c}", "P06a")],
              f"令 u = {L(x - c)}，x → {c} 時 u → 0，極限變成 \\lim_{{u \\to 0}} \\frac{{\\{fn.__name__} u}}{{u}} = 1。",
              check(lim_check(expr, c), 1))
 

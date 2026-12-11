@@ -57,7 +57,9 @@ def test_cjk_inside_braces_stays_in_the_math(text, expected):
     ("lim_(u→0) tan u / u", "$lim_{u→0} tan u / u$"),
     ("log_10 u + x^−1 + x^12", "$log_{10} u + x^{−1} + x^{12}$"),
     (r"\lim_{x\to0^-} x^2", r"$\lim_{x\to0^-} x^2$"),                  # already fine
-    # an nth derivative is not a power; x^(2) is
+    # an nth derivative is not a power; x^(2) is, and so is y^(2) unless it is applied to x
+    ("x^(2) + y^(2) = 1", "$x^{2} + y^{2} = 1$"),
+    ("y^(2)(0) + f^(2)(x) + y^(3)", "$y^{(2)}(0) + f^{(2)}(x) + y^{(3)}$"),
     ("y^(4) + f^(n)(x) + f^(n+1)(0)", "$y^{(4)} + f^{(n)}(x) + f^{(n+1)}(0)$"),
     (r"x^(2) + e^(n) + \log^(2) x", r"$x^{2} + e^{n} + \log^{2} x$"),
     ("e^-2x + e^−x² + 2^-n + x^-1", "$e^{-2x} + e^{−x²} + 2^{-n} + x^{-1}$"),

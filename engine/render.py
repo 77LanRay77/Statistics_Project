@@ -31,8 +31,10 @@ _BLANK = re.compile(r"_{3,}")            # a fill-in blank: ______
 _OPEN_SCRIPT = re.compile(r"[\^_]\(")
 _LONG_SCRIPT = re.compile(r"([\^_])(\d{2,}|[-−](?:\d+|[A-Za-z]))")
 _E_MINUS = re.compile(r"(?<![A-Za-z\\])e\^([-−]\d*[A-Za-z][²³]?)")   # e^-2x: the x is in the exponent
-# f^(n)(x), y^(4): an nth derivative keeps its parentheses, or it would read as a power
+# f^(n)(x), y^(4): an nth derivative keeps its parentheses, or it would read as a power.
+# y^(2) alone is a square (x^(2) + y^(2) = 1): a second derivative is always written y″ here.
 _DERIVATIVE = re.compile(r"(?<![A-Za-z\\])[fgyFG]$")
+_Y_SQUARED = re.compile(r"(?<![A-Za-z\\])y\^\(\s*2\s*\)(?!\s*\()")
 _ORDER = re.compile(r"\s*(\d|[nk](\s*[+−-]\s*\d)?)\s*")
 
 
@@ -55,7 +57,8 @@ def _brace_scripts(math):
         if end < 0:  # never closed: leave it
             break
         script = _brace_scripts(math[m.end():end])
-        if m.group()[0] == "^" and _DERIVATIVE.search(math[:m.start()]) and _ORDER.fullmatch(script):
+        if m.group()[0] == "^" and _DERIVATIVE.search(math[:m.start()]) and _ORDER.fullmatch(script) \
+                and not _Y_SQUARED.match(math, m.start() - 1):
             script = f"({script})"
         out += math[pos:m.start() + 1] + "{" + script + "}"
         pos = end + 1
