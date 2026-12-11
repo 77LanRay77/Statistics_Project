@@ -195,6 +195,9 @@ def test_untrusted_implicit_differentiation_and_solve():
     assert check_untrusted(swapped, "-3/4")[0] == "mismatch"
     assert check_untrusted("solve(x**2 - 4, x)", "Tuple(-2, 2)")[0] == "verified"  # increasing order
     assert check_untrusted("solve(2*x - 6, x)", "3")[0] == "verified"            # one solution: itself
+    assert check_untrusted("solve(2*x - 6, x)", "Tuple(3)")[0] == "verified"     # or a Tuple of one
+    assert check_untrusted("solve(2*x - 6, x)", "Tuple(4)")[0] == "mismatch"
+    assert check_untrusted("solve(x**2 - 4, x)", "Tuple(2)")[0] == "mismatch"    # a solution is missing
     assert check_untrusted("factor(diff(x**4*exp(-x), x, 2))", "x**2*(x - 6)*(x - 2)*exp(-x)")[0] == "verified"
 
 

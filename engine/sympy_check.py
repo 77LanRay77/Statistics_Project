@@ -120,6 +120,8 @@ def equivalent(ans, ref, curve=None, samples=8, tries=30, tol=1e-9, seed=0):
 
 
 def same(a, b, curve=None):
+    # a Tuple with one entry is that entry: solve() returns a single solution bare
+    a, b = (v[0] if isinstance(v, sp.Tuple) and len(v) == 1 else v for v in (a, b))
     if a == b:
         return True
     if isinstance(a, sp.Tuple) and isinstance(b, sp.Tuple):
